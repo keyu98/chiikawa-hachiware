@@ -240,10 +240,22 @@
 // 版本数据：与 GitHub Releases（-hachiware 标签）保持一致，新增版本时在 RELEASES 前部追加。
 const RELEASES = [
   {
+    version: "v5.1.9",
+    tag: "v5.1.9-hachiware",
+    date: "2026-12-07",
+    latest: true,
+    notes: ["移动鼠标时，小八会像打字一样趴在桌前。停止键鼠输入后，小八会站起露出全身。"],
+    assets: [
+      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.1.9.exe", size: "4.7 MB" },
+      { name: "macOS Universal DMG", file: "KuroCatHachiware-macOS-universal-v5.1.9.dmg", size: "5.7 MB" },
+      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.1.9.app.tar.gz", size: "5.3 MB" }
+    ]
+  },
+  {
     version: "v5.1.8",
     tag: "v5.1.8-hachiware",
     date: "2026-12-07",
-    latest: true,
+    latest: false,
     notes: ["修复小八应用内更新检查，并更新桌面图标。"],
     assets: [
       { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.1.8.exe", size: "4.7 MB" },
