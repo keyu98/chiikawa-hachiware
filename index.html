@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chiikawa 小八桌宠 — 下载与版本记录</title>
-<meta name="description" content="在线试玩 Chiikawa 小八桌宠，体验打字、摸头、贴边探头、逗猫棒和钓鱼。提供 Windows x64 与 macOS Universal 安装包。">
+<meta name="description" content="在线试玩 Chiikawa 小八桌宠。小八会坐在纸箱上陪你打字、用鼠标，还能摸头、探头、逗猫和钓鱼。提供 Windows x64 与 macOS Universal 安装包。">
 <link rel="stylesheet" href="./assets/demo.css">
 <script type="module" src="./assets/demo.ts"></script>
 <style>
@@ -144,7 +144,7 @@
     <div class="hero-text">
       <span class="hero-badge"><img src="assets/app-icon.png" alt="" width="26" height="26"> HACHIWARE DESKTOP PET</span>
       <h1><span class="accent">小八</span>桌宠</h1>
-      <p class="sub">打字时陪你敲键盘，摸摸头就眯眼笑。也可以带小八去钓鱼，或者看它追着羽毛跑。</p>
+      <p class="sub">小八坐在纸箱上陪你敲键盘、用鼠标。摸摸头就眯眼笑，还可以带它去钓鱼或追羽毛。</p>
       <div class="hero-links">
         <a class="btn primary" href="#latest">下载小八 <span aria-hidden="true">↓</span></a>
       </div>
@@ -157,7 +157,7 @@
       </div>
       <div class="demo-stage" role="group" aria-label="小八试玩区" aria-describedby="demo-help">
         <div class="demo-floor" aria-hidden="true"></div>
-        <img class="demo-preview" src="assets/hachiware-idle.png" alt="小八与它的键盘" width="840" height="880">
+        <img class="demo-preview" src="assets/hachiware-typing.png" alt="小八坐在纸箱上敲键盘" width="840" height="880">
         <canvas id="demo-desk" aria-hidden="true" hidden></canvas>
         <canvas id="demo-edge" aria-hidden="true" hidden></canvas>
         <div class="demo-paws" aria-hidden="true" hidden><span></span><span></span></div>
@@ -172,7 +172,7 @@
           <button type="button" data-play="wand">逗猫棒</button>
           <button type="button" data-play="fish">钓鱼</button>
         </div>
-        <p id="demo-help" role="status" hidden>点小八摸头，拖向两侧探头。点击试玩区后可以按键打字。</p>
+        <p id="demo-help" role="status" hidden>移动鼠标，或点进来按键。点小八摸头，拖向两侧探头。</p>
         <noscript><p class="demo-message">启用 JavaScript 即可试玩小八。</p></noscript>
       </div>
     </section>
@@ -181,11 +181,11 @@
   <div class="wrap">
     <div class="latest" id="latest">
       <h2>
-        最新版本 <span id="latest-version">v5.1.11</span>
+        最新版本 <span id="latest-version">v5.1.12</span>
         <span class="tag">Latest</span>
         <span class="tag ghost" id="latest-date">2026-12-08</span>
       </h2>
-      <p class="meta" id="latest-notes">修复小八耳机造型（天蓝色涂装、麦克杆与耳罩穿模），新增隐藏键盘选项，并优化隐藏键盘与鼠标跟随时的姿态。</p>
+      <p class="meta" id="latest-notes">小八会坐到展开的纸箱上打字或用鼠标，停下后起身收起纸箱。</p>
       <div class="dl-row" id="latest-downloads"></div>
     </div>
   </div>
@@ -199,15 +199,15 @@
     <div class="showcase">
       <div class="shot">
         <img src="assets/hachiware-idle.png" alt="小八站姿正面" width="840" height="880" loading="lazy">
-        <div class="cap">站姿正面 · 蓝帽与「八」字白缝</div>
+        <div class="cap">待机 · 小八站起，纸箱收起</div>
       </div>
       <div class="shot">
-        <img src="assets/hachiware-prone-front.png" alt="小八趴键盘打字" width="840" height="880" loading="lazy">
-        <div class="cap">趴键盘打字 · 双手搭键、按键提示</div>
+        <img src="assets/hachiware-typing.png" alt="小八坐在展开的纸箱上，两只爪搭着键盘" width="840" height="880" loading="lazy">
+        <div class="cap">坐姿打字 · 双爪交替敲键盘</div>
       </div>
       <div class="shot">
-        <img src="assets/hachiware-profile.png" alt="小八侧面" width="840" height="880" loading="lazy">
-        <div class="cap">侧面 · 脸颊厚度与短蓝尾</div>
+        <img src="assets/hachiware-mouse.png" alt="小八坐在纸箱上，一爪托脸，一爪搭在鼠标上" width="840" height="880" loading="lazy">
+        <div class="cap">跟随鼠标 · 一爪托脸，一爪用鼠标</div>
       </div>
     </div>
   </section>
@@ -217,8 +217,8 @@
     <p class="hint">这是一条独立的发行线，设置、开机自启、OBS 端口和应用内更新互不影响。</p>
     <div class="features">
       <div class="feature">
-        <h3>趴键盘打字</h3>
-        <p>双手搭键、左右交替触键，配合专注脸；停下来会恢复全身。</p>
+        <h3>坐在纸箱上陪你工作</h3>
+        <p>小八跟着键鼠输入坐下、托腮或敲键盘。桌面版可在设置里调节小八的朝向。</p>
       </div>
       <div class="feature">
         <h3>摸头与表情</h3>
@@ -275,10 +275,26 @@
 const MAX_RELEASES = 4;
 const RELEASES = [
   {
+    version: "v5.1.12",
+    tag: "v5.1.12-hachiware",
+    date: "2026-12-08",
+    latest: true,
+    notes: [
+      "小八会坐到展开的纸箱上打字或用鼠标，停下后起身收起纸箱。",
+      "打字时双爪交替触键，用鼠标时会一爪托腮。",
+      "桌面设置新增「朝向角度」，可调整小八面向哪一侧。"
+    ],
+    assets: [
+      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.1.12.exe" },
+      { name: "macOS Universal DMG", file: "KuroCatHachiware-macOS-universal-v5.1.12.dmg" },
+      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.1.12.app.tar.gz" }
+    ]
+  },
+  {
     version: "v5.1.11",
     tag: "v5.1.11-hachiware",
     date: "2026-12-08",
-    latest: true,
+    latest: false,
     notes: [
       "修复小八耳机造型：天蓝色涂装、单一深色麦克杆，耳罩不再穿模脸颊。",
       "新增隐藏键盘选项；隐藏键盘时保持头部水平，并抑制打字与鼠标爪尾动画。",
@@ -313,18 +329,6 @@ const RELEASES = [
       { name: "macOS Universal DMG", file: "KuroCatHachiware-macOS-universal-v5.1.9.dmg", size: "5.7 MB" },
       { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.1.9.app.tar.gz", size: "5.3 MB" }
     ]
-  },
-  {
-    version: "v5.1.8",
-    tag: "v5.1.8-hachiware",
-    date: "2026-12-07",
-    latest: false,
-    notes: ["修复小八应用内更新检查，并更新桌面图标。"],
-    assets: [
-      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.1.8.exe", size: "4.7 MB" },
-      { name: "macOS Universal DMG", file: "KuroCatHachiware-macOS-universal-v5.1.8.dmg", size: "5.7 MB" },
-      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.1.8.app.tar.gz", size: "5.3 MB" }
-    ]
   }
 ];
 
@@ -333,9 +337,10 @@ const assetUrl = (tag, file) => `https://github.com/${RELEASE_REPO}/releases/dow
 const releaseUrl = (tag) => `https://github.com/${RELEASE_REPO}/releases/tag/${tag}`;
 
 function downloadButtons(release, primary) {
-  return release.assets.map(a =>
-    `<a class="btn ${primary ? "primary" : "secondary"}" href="${assetUrl(release.tag, a.file)}">${a.name}<span class="size">${a.size}</span></a>`
-  ).join("") +
+  return release.assets.map(a => {
+    const size = a.size ? `<span class="size">${a.size}</span>` : "";
+    return `<a class="btn ${primary ? "primary" : "secondary"}" href="${assetUrl(release.tag, a.file)}">${a.name}${size}</a>`;
+  }).join("") +
   `<a class="btn secondary" href="${releaseUrl(release.tag)}" target="_blank" rel="noopener">Release 页面</a>`;
 }
 
