@@ -1,0 +1,3 @@
+[submodule "vendor/kurocat"]
+	path = vendor/kurocat
+	url = https://github.com/keyu98/kurocat.git

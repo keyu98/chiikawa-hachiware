@@ -4,7 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chiikawa 小八桌宠 — 下载与版本记录</title>
-<meta name="description" content="Chiikawa 小八桌宠官方下载页：Windows x64 与 macOS Universal 安装包、版本记录与更新说明。粉丝制作分享，与官方无关。">
+<meta name="description" content="在线试玩 Chiikawa 小八桌宠，体验打字、摸头、贴边探头、逗猫棒和钓鱼。提供 Windows x64 与 macOS Universal 安装包。">
+<link rel="stylesheet" href="./assets/demo.css">
+<script type="module" src="./assets/demo.ts"></script>
 <style>
   :root {
     --blue: #6db3e0;
@@ -26,23 +28,21 @@
   }
   .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
 
-  header.hero { padding: 56px 0 40px; }
-  .hero-inner { display: flex; align-items: center; gap: 36px; }
-  .hero-text { flex: 1; min-width: 0; }
+  header.hero { padding: 52px 0 12px; }
+  .hero-inner { max-width: 1120px; display: grid; grid-template-columns: .78fr 1fr; align-items: center; gap: clamp(24px, 5vw, 68px); }
+  .hero-text { min-width: 0; }
   .hero-badge {
-    display: inline-block; padding: 4px 14px; border-radius: 999px;
-    background: var(--blue-soft); color: var(--blue-deep);
-    font-size: 13px; letter-spacing: 2px; margin-bottom: 16px;
+    display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px;
+    color: #386988; font-size: 12px; font-weight: 700; letter-spacing: .11em;
   }
-  .hero h1 { font-size: 34px; letter-spacing: 1px; }
-  .hero h1 .accent { color: var(--blue-deep); }
-  .hero p.sub { color: var(--ink-soft); margin-top: 12px; }
-  .hero-img { flex: 0 0 240px; text-align: center; }
-  .hero-img img {
-    width: 240px; height: auto; border-radius: 16px;
-    border: 1px solid var(--line); box-shadow: var(--shadow); background: #fff;
-  }
-  .hero-img .caption { font-size: 12px; color: var(--ink-soft); margin-top: 8px; }
+  .hero-badge img { width: 26px; height: 26px; }
+  .hero h1 { font-size: clamp(38px, 6vw, 72px); letter-spacing: -.055em; line-height: 1.15; }
+  .hero h1 .accent { color: #286e9b; }
+  .hero p.sub { color: var(--ink-soft); max-width: 22em; margin-top: 18px; font-size: 16px; }
+  .hero-links { display: flex; align-items: center; gap: 18px; margin-top: 26px; }
+  .hero-links .btn.primary { background: #286e9b; }
+  .hero-links .btn.primary:hover { background: #205b81; }
+  .hero-platforms { margin-top: 10px; color: var(--ink-soft); font-size: 13px; }
 
   .latest {
     margin: 36px auto 0;
@@ -124,9 +124,16 @@
   }
 
   @media (max-width: 640px) {
-    .hero-inner { flex-direction: column; text-align: center; }
-    .hero h1 { font-size: 26px; }
+    header.hero { padding-top: 24px; }
+    .hero-inner { grid-template-columns: 1fr; gap: 22px; }
+    .hero p.sub { margin-top: 10px; font-size: 15px; }
+    .hero-links { margin-top: 14px; }
     .btn { width: 100%; justify-content: center; }
+    .hero-links .btn { width: auto; }
+    .latest { margin-top: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
   }
 </style>
 </head>
@@ -135,14 +142,40 @@
 <header class="hero">
   <div class="wrap hero-inner">
     <div class="hero-text">
-      <span class="hero-badge">Hachiware Desktop Pet</span>
-      <h1>Chiikawa <span class="accent">小八桌宠</span></h1>
-      <p class="sub">以「小八（Hachiware）」为默认形象的透明置顶桌宠：趴键盘打字、摸头表情、屏幕边缘探头、逗猫棒、钓鱼与鱼类图鉴、OBS 浏览器源与隐私模式。支持 Windows x64 与 macOS Universal。</p>
+      <span class="hero-badge"><img src="assets/app-icon.png" alt="" width="26" height="26"> HACHIWARE DESKTOP PET</span>
+      <h1><span class="accent">小八</span>桌宠</h1>
+      <p class="sub">打字时陪你敲键盘，摸摸头就眯眼笑。也可以带小八去钓鱼，或者看它追着羽毛跑。</p>
+      <div class="hero-links">
+        <a class="btn primary" href="#latest">下载小八 <span aria-hidden="true">↓</span></a>
+      </div>
+      <p class="hero-platforms">Windows x64 · macOS Universal</p>
     </div>
-    <div class="hero-img">
-      <img src="assets/hachiware-idle.png" alt="小八桌宠实机渲染：站姿">
-      <div class="caption">实机渲染 · 站姿</div>
-    </div>
+    <section class="pet-demo" id="pet-demo" aria-labelledby="demo-title" data-mode="desk">
+      <div class="demo-header">
+        <h2 id="demo-title"><span aria-hidden="true"></span>在线试玩</h2>
+        <button class="demo-auto" type="button" hidden><span aria-hidden="true">▶</span> <span id="demo-auto-label">自动演示</span></button>
+      </div>
+      <div class="demo-stage" role="group" aria-label="小八试玩区" aria-describedby="demo-help">
+        <div class="demo-floor" aria-hidden="true"></div>
+        <img class="demo-preview" src="assets/hachiware-idle.png" alt="小八与它的键盘" width="840" height="880">
+        <canvas id="demo-desk" aria-hidden="true" hidden></canvas>
+        <canvas id="demo-edge" aria-hidden="true" hidden></canvas>
+        <div class="demo-paws" aria-hidden="true" hidden><span></span><span></span></div>
+        <canvas id="demo-wand" aria-hidden="true" hidden></canvas>
+        <canvas id="demo-fishing" aria-hidden="true" hidden></canvas>
+      </div>
+      <div class="demo-body">
+        <div class="demo-controls" role="group" aria-label="试玩功能" hidden>
+          <button type="button" data-play="type">敲键盘</button>
+          <button type="button" data-play="pat">摸摸头</button>
+          <button type="button" data-play="peek">贴边探头</button>
+          <button type="button" data-play="wand">逗猫棒</button>
+          <button type="button" data-play="fish">钓鱼</button>
+        </div>
+        <p id="demo-help" role="status" hidden>点小八摸头，拖向两侧探头。点击试玩区后可以按键打字。</p>
+        <noscript><p class="demo-message">启用 JavaScript 即可试玩小八。</p></noscript>
+      </div>
+    </section>
   </div>
 
   <div class="wrap">
@@ -165,15 +198,15 @@
     <p class="hint">以下均为程序实机渲染截图，非官方素材。</p>
     <div class="showcase">
       <div class="shot">
-        <img src="assets/hachiware-idle.png" alt="小八站姿正面">
+        <img src="assets/hachiware-idle.png" alt="小八站姿正面" width="840" height="880" loading="lazy">
         <div class="cap">站姿正面 · 蓝帽与「八」字白缝</div>
       </div>
       <div class="shot">
-        <img src="assets/hachiware-prone-front.png" alt="小八趴键盘打字">
+        <img src="assets/hachiware-prone-front.png" alt="小八趴键盘打字" width="840" height="880" loading="lazy">
         <div class="cap">趴键盘打字 · 双手搭键、按键提示</div>
       </div>
       <div class="shot">
-        <img src="assets/hachiware-profile.png" alt="小八侧面">
+        <img src="assets/hachiware-profile.png" alt="小八侧面" width="840" height="880" loading="lazy">
         <div class="cap">侧面 · 脸颊厚度与短蓝尾</div>
       </div>
     </div>

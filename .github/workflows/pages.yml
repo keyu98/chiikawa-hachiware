@@ -6,6 +6,9 @@ on:
     paths:
       - index.html
       - assets/**
+      - vite.config.ts
+      - .gitmodules
+      - vendor/kurocat
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -26,9 +29,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix vendor/kurocat
+      - run: node vendor/kurocat/node_modules/vite/bin/vite.js build
+      - run: cp vendor/kurocat/LICENSE dist/kurocat-LICENSE.txt
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: dist
       - id: deployment
         uses: actions/deploy-pages@v4
