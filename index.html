@@ -238,6 +238,8 @@
 
 <script>
 // 版本数据：与 GitHub Releases（-hachiware 标签）保持一致，新增版本时在 RELEASES 前部追加。
+// 历史发版记录只保留最近 4 个版本，超出部分不在页面展示（RELEASES 数组也不要留超过 4 条）。
+const MAX_RELEASES = 4;
 const RELEASES = [
   {
     version: "v5.1.10",
@@ -304,13 +306,14 @@ function downloadButtons(release, primary) {
 }
 
 function render() {
-  const latest = RELEASES.find(r => r.latest) || RELEASES[0];
+  const shown = RELEASES.slice(0, MAX_RELEASES);
+  const latest = shown.find(r => r.latest) || shown[0];
   document.getElementById("latest-version").textContent = latest.version;
   document.getElementById("latest-date").textContent = latest.date;
   document.getElementById("latest-notes").textContent = latest.notes[0];
   document.getElementById("latest-downloads").innerHTML = downloadButtons(latest, true);
 
-  document.getElementById("release-list").innerHTML = RELEASES.map(r => `
+  document.getElementById("release-list").innerHTML = shown.map(r => `
     <div class="release">
       <div class="release-head">
         <h3>${r.version}</h3>
