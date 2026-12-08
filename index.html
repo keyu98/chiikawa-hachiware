@@ -148,11 +148,11 @@
   <div class="wrap">
     <div class="latest" id="latest">
       <h2>
-        最新版本 <span id="latest-version">v5.1.8</span>
+        最新版本 <span id="latest-version">v5.1.11</span>
         <span class="tag">Latest</span>
-        <span class="tag ghost" id="latest-date">2026-12-07</span>
+        <span class="tag ghost" id="latest-date">2026-12-08</span>
       </h2>
-      <p class="meta" id="latest-notes">修复小八应用内更新检查，并更新桌面图标。</p>
+      <p class="meta" id="latest-notes">修复小八耳机造型（天蓝色涂装、麦克杆与耳罩穿模），新增隐藏键盘选项，并优化隐藏键盘与鼠标跟随时的姿态。</p>
       <div class="dl-row" id="latest-downloads"></div>
     </div>
   </div>
@@ -242,10 +242,26 @@
 const MAX_RELEASES = 4;
 const RELEASES = [
   {
+    version: "v5.1.11",
+    tag: "v5.1.11-hachiware",
+    date: "2026-12-08",
+    latest: true,
+    notes: [
+      "修复小八耳机造型：天蓝色涂装、单一深色麦克杆，耳罩不再穿模脸颊。",
+      "新增隐藏键盘选项；隐藏键盘时保持头部水平，并抑制打字与鼠标爪尾动画。",
+      "移动鼠标跟随时，小八与键盘保持居中。"
+    ],
+    assets: [
+      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.1.11.exe", size: "4.7 MB" },
+      { name: "macOS Universal DMG", file: "KuroCatHachiware-macOS-universal-v5.1.11.dmg", size: "5.7 MB" },
+      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.1.11.app.tar.gz", size: "5.3 MB" }
+    ]
+  },
+  {
     version: "v5.1.10",
     tag: "v5.1.10-hachiware",
     date: "2026-12-07",
-    latest: true,
+    latest: false,
     notes: ["修复移动鼠标时小八和键盘突然缩小的问题。趴姿与待机站姿切换时，键盘画面保持原有大小。"],
     assets: [
       { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.1.10.exe", size: "4.7 MB" },
@@ -275,21 +291,6 @@ const RELEASES = [
       { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.1.8.exe", size: "4.7 MB" },
       { name: "macOS Universal DMG", file: "KuroCatHachiware-macOS-universal-v5.1.8.dmg", size: "5.7 MB" },
       { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.1.8.app.tar.gz", size: "5.3 MB" }
-    ]
-  },
-  {
-    version: "v5.1.7",
-    tag: "v5.1.7-hachiware",
-    date: "2026-12-07",
-    latest: false,
-    notes: [
-      "小八首个独立发行版：设置、开机自启、OBS 端口和应用内更新独立于其他版本。",
-      "支持打字、摸头表情、边缘探头、逗猫棒、钓鱼与鱼类图鉴、OBS 浏览器源和隐私模式。"
-    ],
-    assets: [
-      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.1.7.exe", size: "4.7 MB" },
-      { name: "macOS Universal DMG", file: "KuroCatHachiware-macOS-universal-v5.1.7.dmg", size: "5.7 MB" },
-      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.1.7.app.tar.gz", size: "5.2 MB" }
     ]
   }
 ];
