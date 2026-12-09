@@ -237,6 +237,10 @@
         <p>全局快捷键唤起，拖动划定选区，小八举相机拍照；确认后复制到剪贴板并保存 PNG。</p>
       </div>
       <div class="feature">
+        <h3>左右镜像</h3>
+        <p>一键左右翻转小八与可见键鼠，点击穿透、选键和拖动坐标同步映射。</p>
+      </div>
+      <div class="feature">
         <h3>OBS 浏览器源</h3>
         <p>内置 OBS 输出地址（默认 <code>http://127.0.0.1:27422/obs</code>），可直接接入直播。</p>
       </div>
@@ -286,12 +290,13 @@ const RELEASES = [
     notes: [
       "新增区域截图：按 Ctrl+Shift+9（macOS ⌘+Shift+9）开始，拖动划定选区，小八会在选区上方举相机拍照。",
       "确认后截图复制为剪贴板图像，并以 PNG 保存到系统图片目录下的 KuroCat 文件夹，同时播放快门声。",
-      "可在耳机设置中自定义截图快捷键；macOS 首次使用需在「隐私与安全性」中允许屏幕录制。"
+      "可在耳机设置中自定义截图快捷键；macOS 首次使用需在「隐私与安全性」中允许屏幕录制。",
+      "新增「镜像」开关：左右翻转小八与可见键鼠，并同步映射点击穿透、选键和拖动坐标，可与「隐藏键盘」各自保存。"
     ],
     assets: [
-      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.2.0.exe" },
-      { name: "macOS Universal DMG", file: "KuroCatHachiware-macOS-universal-v5.2.0.dmg" },
-      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.2.0.app.tar.gz" }
+      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.2.0.exe", size: "5.0 MB" },
+      { name: "macOS Universal DMG", file: "KuroCatHachiware-macOS-universal-v5.2.0.dmg", size: "6.3 MB" },
+      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.2.0.app.tar.gz", size: "5.8 MB" }
     ]
   },
   {
