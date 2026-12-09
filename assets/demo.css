@@ -58,7 +58,28 @@
 .demo-stage.is-over-head { cursor: grab; }
 .demo-stage.is-dragging { cursor: grabbing; }
 [data-mode="wand"] .demo-stage { cursor: crosshair; }
+[data-mode="screenshot"] .demo-stage { cursor: crosshair; touch-action: none; }
 [data-mode="fishing"] .demo-floor { display: none; }
+.demo-selection {
+  position: absolute;
+  border: 2px solid #286e9b;
+  background: #ffffff22;
+  box-shadow: 0 0 0 100vmax #26425a42;
+  pointer-events: none;
+}
+.demo-stage .demo-shutter {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #286e9b;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--demo-accent);
+  font-size: 13px;
+  font-weight: 700;
+}
 [data-edge] #demo-desk { opacity: 0; }
 [data-edge] .demo-stage::after {
   position: absolute;
@@ -93,7 +114,8 @@
   font-weight: 650;
 }
 .demo-controls button:hover, [data-edge] [data-play="peek"], [data-mode="wand"] [data-play="wand"],
-[data-mode="fishing"] [data-play="fish"], .demo-header .demo-auto:hover {
+[data-mode="fishing"] [data-play="fish"], [data-mode="screenshot"] [data-play="screenshot"],
+.demo-stage .demo-shutter:hover, .demo-header .demo-auto:hover {
   border-color: #8ab7d4;
   background: #e3f1fb;
   color: var(--demo-accent);

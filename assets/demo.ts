@@ -14,6 +14,8 @@ const pawGroup = demo.querySelector<HTMLDivElement>('.demo-paws')!;
 const paws = [...pawGroup.querySelectorAll('span')];
 const wandCanvas = demo.querySelector<HTMLCanvasElement>('#demo-wand')!;
 const fishingCanvas = demo.querySelector<HTMLCanvasElement>('#demo-fishing')!;
+const selection = demo.querySelector<HTMLDivElement>('.demo-selection')!;
+const shutter = demo.querySelector<HTMLButtonElement>('.demo-shutter')!;
 const controls = demo.querySelector<HTMLDivElement>('.demo-controls')!;
 const buttons = [...controls.querySelectorAll<HTMLButtonElement>('button')];
 const autoplay = demo.querySelector<HTMLButtonElement>('.demo-auto')!;
@@ -22,8 +24,9 @@ const autoplayLabel = autoplay.querySelector('#demo-auto-label')!;
 const hint = demo.querySelector<HTMLElement>('#demo-help')!;
 const desktopHint = hint.textContent!;
 
-type Mode = 'desk' | 'wand' | 'fishing';
+type Mode = 'desk' | 'wand' | 'fishing' | 'screenshot';
 type Side = Extract<ScreenEdge, 'left' | 'right'>;
+const usesDesk = (mode: Mode) => mode === 'desk' || mode === 'screenshot';
 
 function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
   let mode: Mode = 'desk';
@@ -35,6 +38,8 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
   let demoRunning = false;
   let demoKey: number | undefined;
   let drag: { id: number; x: number; y: number; lastX: number; lastY: number; moved: boolean } | undefined;
+  let selectionDrag: { id: number; x: number; y: number } | undefined;
+  let photoTaken = false;
   const userKeys = new Set<number>();
   const scheduled = new Set<number>();
 
@@ -55,7 +60,7 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
   }
 
   function peek(side: Side) {
-    const changed = changeMode('desk');
+    const startDesk = changeMode('desk');
     demo.dataset.edge = side;
     engine.setEdgePeek({
       render([head]) {
@@ -88,14 +93,14 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
       },
       cursorAt: (_, x, y) => edgeFrame?.sourceNdc(x, y),
     });
-    if (changed) engine.start();
+    if (startDesk) engine.start();
     announce(side === 'left' ? '小八从左边探出头了。' : '小八从右边探出头了。');
   }
 
   function resize() {
     const { clientWidth: width, clientHeight: height } = stage;
     if (!width || !height) return;
-    if (mode === 'desk') engine.resize();
+    if (usesDesk(mode)) engine.resize();
     if (mode === 'wand') wand?.resize(width, height);
     if (mode === 'fishing') fishing?.resize(width, height);
   }
@@ -110,8 +115,12 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
 
   function changeMode(next: Mode) {
     clearEdge();
-    const changed = mode !== next;
-    if (changed && mode === 'desk') {
+    const startDesk = !usesDesk(mode) && usesDesk(next);
+    if (mode === 'screenshot' && next !== 'screenshot') {
+      endSelectionDrag();
+      engine.setScreenshotPose('cancelled');
+    }
+    if (usesDesk(mode) && !usesDesk(next)) {
       releaseKeys();
       engine.stop();
     }
@@ -119,16 +128,60 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
     mode = next;
     demo.dataset.mode = mode;
     stage.classList.remove('is-over-head');
-    desk.hidden = mode !== 'desk';
+    desk.hidden = !usesDesk(mode);
     wandCanvas.hidden = mode !== 'wand';
     fishingCanvas.hidden = mode !== 'fishing';
+    selection.hidden = shutter.hidden = mode !== 'screenshot';
     resize();
-    return changed;
+    return startDesk;
   }
 
   function showDesk(message = desktopHint) {
     if (changeMode('desk')) engine.start();
     announce(message);
+  }
+
+  function drawSelection(x1: number, y1: number, x2: number, y2: number) {
+    Object.assign(selection.style, {
+      left: `${Math.min(x1, x2) * 100}%`,
+      top: `${Math.min(y1, y2) * 100}%`,
+      width: `${Math.abs(x2 - x1) * 100}%`,
+      height: `${Math.abs(y2 - y1) * 100}%`,
+    });
+  }
+
+  function defaultSelection() {
+    drawSelection(.2, .16, .8, .83);
+  }
+
+  function showScreenshot() {
+    const startDesk = changeMode('screenshot');
+    releaseKeys();
+    photoTaken = false;
+    defaultSelection();
+    shutter.textContent = '确认截图';
+    engine.setScreenshotPose('selecting');
+    if (startDesk) engine.start();
+    announce('在试玩区拖动圈出要拍的范围，或直接确认截图。');
+  }
+
+  function takePhoto() {
+    if (photoTaken) {
+      showScreenshot();
+      return;
+    }
+    endSelectionDrag();
+    photoTaken = true;
+    shutter.textContent = '再拍一次';
+    engine.setScreenshotPose('saved');
+    announce('咔嚓！小八拍好了。网页里可以试玩拍照动作，桌面版可以截图。');
+  }
+
+  function endSelectionDrag() {
+    if (!selectionDrag) return;
+    const { id } = selectionDrag;
+    selectionDrag = undefined;
+    if (stage.hasPointerCapture(id)) stage.releasePointerCapture(id);
   }
 
   function showWand() {
@@ -221,7 +274,10 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
     after(4800, () => game(showWand));
     after(5350, () => wand?.move(.67, .47));
     after(5920, () => wand?.move(.32, .63));
-    after(6800, () => game(showFishing));
+    after(6800, showScreenshot);
+    after(7550, () => drawSelection(.3, .23, .73, .69));
+    after(8300, takePhoto);
+    after(9500, () => game(showFishing));
   });
 
   for (const button of buttons) {
@@ -236,14 +292,29 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
         case 'peek': peek(demo.dataset.edge === 'right' ? 'left' : 'right'); break;
         case 'wand': game(showWand); break;
         case 'fish': game(showFishing); break;
+        case 'screenshot':
+          showScreenshot();
+          stage.focus({ preventScroll: true });
+          break;
       }
     });
   }
+
+  shutter.addEventListener('click', () => {
+    stopSequence();
+    takePhoto();
+  });
 
   stage.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       stopSequence();
       showDesk();
+      return;
+    }
+    if (mode === 'screenshot' && event.target === stage && event.key === 'Enter') {
+      event.preventDefault();
+      stopSequence();
+      takePhoto();
       return;
     }
     if (mode !== 'desk' || event.key.length !== 1 || event.ctrlKey ||
@@ -268,10 +339,22 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
     return [(event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height] as const;
   }
 
+  function selectionPoint(event: PointerEvent) {
+    const [x, y] = relative(event);
+    return [Math.max(0, Math.min(x, 1)), Math.max(0, Math.min(y, 1))] as const;
+  }
+
   stage.addEventListener('pointerdown', (event) => {
-    if (!event.isPrimary || event.button !== 0) return;
+    if (!event.isPrimary || event.button !== 0 || event.target === shutter) return;
     stopSequence();
     stage.focus({ preventScroll: true });
+    if (mode === 'screenshot') {
+      if (photoTaken) showScreenshot();
+      const [x, y] = selectionPoint(event);
+      selectionDrag = { id: event.pointerId, x, y };
+      stage.setPointerCapture(event.pointerId);
+      return;
+    }
     if (mode === 'wand') {
       wand?.move(...relative(event));
       return;
@@ -305,6 +388,10 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
 
   stage.addEventListener('pointermove', (event) => {
     if (!event.isPrimary) return;
+    if (selectionDrag?.id === event.pointerId) {
+      drawSelection(selectionDrag.x, selectionDrag.y, ...selectionPoint(event));
+      return;
+    }
     const [x, y] = relative(event);
     const inside = x >= 0 && x <= 1 && y >= 0 && y <= 1;
     if (mode === 'wand') {
@@ -334,6 +421,18 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
   });
 
   function finishDrag(event: PointerEvent, drop: boolean) {
+    if (selectionDrag?.id === event.pointerId) {
+      const { x, y } = selectionDrag;
+      const [endX, endY] = selectionPoint(event);
+      endSelectionDrag();
+      if (drop && Math.abs(endX - x) >= .02 && Math.abs(endY - y) >= .02) {
+        drawSelection(x, y, endX, endY);
+        announce('选好了，点「确认截图」让小八按快门。');
+      } else {
+        defaultSelection();
+      }
+      return;
+    }
     if (drag?.id !== event.pointerId) return;
     const { moved } = drag;
     drag = undefined;

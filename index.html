@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chiikawa 小八桌宠 — 下载与版本记录</title>
-<meta name="description" content="在线试玩 Chiikawa 小八桌宠。小八会坐在纸箱上陪你打字、用鼠标，还能摸头、探头、逗猫和钓鱼。提供 Windows x64 与 macOS Universal 安装包。">
+<meta name="description" content="在线试玩 Chiikawa 小八桌宠。小八会坐在纸箱上陪你打字，还能摸头、探头、钓鱼和举相机拍照。支持 Windows 和 macOS。">
 <link rel="stylesheet" href="./assets/demo.css">
 <script type="module" src="./assets/demo.ts"></script>
 <style>
@@ -144,11 +144,11 @@
     <div class="hero-text">
       <span class="hero-badge"><img src="assets/app-icon.png" alt="" width="26" height="26"> HACHIWARE DESKTOP PET</span>
       <h1><span class="accent">小八</span>桌宠</h1>
-      <p class="sub">小八坐在纸箱上陪你敲键盘、用鼠标。摸摸头就眯眼笑，还可以带它去钓鱼或追羽毛。</p>
+      <p class="sub">小八坐在纸箱上陪你敲键盘、用鼠标。摸摸头就眯眼笑，还能一起钓鱼、追羽毛，让小八举起相机帮你截图。</p>
       <div class="hero-links">
         <a class="btn primary" href="#latest">下载小八 <span aria-hidden="true">↓</span></a>
       </div>
-      <p class="hero-platforms">Windows x64 · macOS Universal</p>
+      <p class="hero-platforms">Windows x64 · Mac（Apple 芯片与 Intel 芯片）</p>
     </div>
     <section class="pet-demo" id="pet-demo" aria-labelledby="demo-title" data-mode="desk">
       <div class="demo-header">
@@ -157,18 +157,21 @@
       </div>
       <div class="demo-stage" role="group" aria-label="小八试玩区" aria-describedby="demo-help">
         <div class="demo-floor" aria-hidden="true"></div>
+        <div class="demo-selection" aria-hidden="true" hidden></div>
         <img class="demo-preview" src="assets/hachiware-typing.png" alt="小八坐在纸箱上敲键盘" width="840" height="880">
         <canvas id="demo-desk" aria-hidden="true" hidden></canvas>
         <canvas id="demo-edge" aria-hidden="true" hidden></canvas>
         <div class="demo-paws" aria-hidden="true" hidden><span></span><span></span></div>
         <canvas id="demo-wand" aria-hidden="true" hidden></canvas>
         <canvas id="demo-fishing" aria-hidden="true" hidden></canvas>
+        <button class="demo-shutter" type="button" hidden>确认截图</button>
       </div>
       <div class="demo-body">
         <div class="demo-controls" role="group" aria-label="试玩功能" hidden>
           <button type="button" data-play="type">敲键盘</button>
           <button type="button" data-play="pat">摸摸头</button>
           <button type="button" data-play="peek">贴边探头</button>
+          <button type="button" data-play="screenshot">相机截图</button>
           <button type="button" data-play="wand">逗猫棒</button>
           <button type="button" data-play="fish">钓鱼</button>
         </div>
@@ -181,11 +184,10 @@
   <div class="wrap">
     <div class="latest" id="latest">
       <h2>
-        最新版本 <span id="latest-version">v5.2.0</span>
-        <span class="tag">Latest</span>
+        最新版本 <span id="latest-version">v5.2.2</span>
         <span class="tag ghost" id="latest-date">2026-12-09</span>
       </h2>
-      <p class="meta" id="latest-notes">新增区域截图：快捷键唤起后拖动划定选区，小八举相机拍照。</p>
+      <p class="meta" id="latest-notes">修复 Mac 上每次更新小八后都要重新授权的问题。</p>
       <div class="dl-row" id="latest-downloads"></div>
     </div>
   </div>
@@ -195,7 +197,7 @@
 
   <section id="showcase">
     <h2 class="title">看看小八</h2>
-    <p class="hint">以下均为程序实机渲染截图，非官方素材。</p>
+    <p class="hint">桌面版里的小八长这样。</p>
     <div class="showcase">
       <div class="shot">
         <img src="assets/hachiware-idle.png" alt="小八站姿正面" width="840" height="880" loading="lazy">
@@ -214,56 +216,54 @@
 
   <section id="features">
     <h2 class="title">小八桌宠能做什么</h2>
-    <p class="hint">这是一条独立的发行线，设置、开机自启、OBS 端口和应用内更新互不影响。</p>
     <div class="features">
       <div class="feature">
         <h3>坐在纸箱上陪你工作</h3>
-        <p>小八跟着键鼠输入坐下、托腮或敲键盘。桌面版可在设置里调节小八的朝向。</p>
+        <p>打字时，小八跟你一起敲键盘。用鼠标时，它会一边托腮一边跟着动。还可以在设置里调整它朝哪边看。</p>
       </div>
       <div class="feature">
         <h3>摸头与表情</h3>
-        <p>摸头、惊吓、惹恼、甩出泪滴等多套表情随互动切换。</p>
+        <p>摸摸头，小八会眯起眼睛笑。多逗它几下，看看它还有哪些表情。</p>
       </div>
       <div class="feature">
         <h3>屏幕边缘探头</h3>
-        <p>在屏幕边缘抬头探看，短手贴住边缘，随时待命。</p>
+        <p>把小八拖到屏幕边缘，它会用两只小爪扒住边边探头看你。</p>
       </div>
       <div class="feature">
         <h3>逗猫棒与钓鱼</h3>
-        <p>追羽、蓄力、拍击一套动作；抱竿钓鱼，捕获进鱼篓并计入图鉴。</p>
+        <p>挥挥逗猫棒，看小八扑向羽毛。也可以陪它等鱼上钩，把钓到的鱼收进图鉴。</p>
       </div>
       <div class="feature">
-        <h3>区域截图</h3>
-        <p>全局快捷键唤起，拖动划定选区，小八举相机拍照；确认后复制到剪贴板并保存 PNG。</p>
+        <h3>小八帮你截图</h3>
+        <p>在桌面上按 Ctrl + Shift + 9（Mac 上按 ⌘ + Shift + 9），拖动框出要截的地方。点「确认截图」看小八按快门。拍好后可以直接粘贴，也能在「图片」目录里的 KuroCat 文件夹找到截图。</p>
       </div>
       <div class="feature">
-        <h3>左右镜像</h3>
-        <p>一键左右翻转小八与可见键鼠，点击穿透、选键和拖动坐标同步映射。</p>
+        <h3>换个方向</h3>
+        <p>打开「镜像」，小八和它的键盘、鼠标就会一起左右翻转。想把它摆在桌面的哪一边都可以。</p>
       </div>
       <div class="feature">
-        <h3>OBS 浏览器源</h3>
-        <p>内置 OBS 输出地址（默认 <code>http://127.0.0.1:27422/obs</code>），可直接接入直播。</p>
+        <h3>直播时也带上小八</h3>
+        <p>在 OBS 里添加「浏览器」来源，默认地址填 <code>http://127.0.0.1:27422/obs</code>，就能让小八出现在直播画面里。</p>
       </div>
       <div class="feature">
-        <h3>应用内更新</h3>
-        <p>「检查更新」只查找 <code>-hachiware</code> 发布，下载包校验 SHA-256 后自动替换并重启。</p>
+        <h3>在桌面上更新</h3>
+        <p>右键点小八，选择「检查更新」，就能在应用里安装新版。</p>
       </div>
     </div>
   </section>
 
   <section id="releases">
     <h2 class="title">版本与下载</h2>
-    <p class="hint">安装包直接引用 GitHub Releases 资产；完整更新日志见各版本 Release 页面。</p>
     <div id="release-list"></div>
   </section>
 
   <section id="notes">
     <h2 class="title">安装须知</h2>
     <div class="callout">
-      <strong>macOS 签名：</strong>安装包使用 ad hoc（临时）签名，首次打开可能需要在「系统设置 → 隐私与安全性」中允许；升级后系统可能要求重新授予<strong>辅助功能</strong>和<strong>输入监控</strong>权限。
+      <strong>Mac 用户</strong>　首次打开时，如果系统拦截，可到「系统设置 → 隐私与安全性」允许打开。从 v5.2.1 或更早版本升到 v5.2.2 时，如果系统提示，请重新授予辅助功能、输入监控或屏幕录制权限。之后正常更新会保留授权。
     </div>
     <div class="callout">
-      <strong>数据位置：</strong>设置保存在 Windows 的 <code>%APPDATA%\kuro-cat-hachiware\settings.json</code> 或 macOS 的 <code>~/Library/Application Support/kuro-cat-hachiware/settings.json</code>，升级保留角色与设置。
+      <strong>更新后</strong>　小八的设置会保留，可以接着用。
     </div>
   </section>
 
@@ -272,8 +272,8 @@
 <footer>
   <div class="wrap">
     <p class="disclaimer">本站为粉丝制作分享，与 Chiikawa 官方无关，不代表官方立场；「Chiikawa」「小八（Hachiware）」等角色名称与形象版权归其官方所有。页面截图均为本项目程序实机渲染。</p>
-    <p>本桌宠 fork 自开源项目 <a href="https://github.com/qianyiai/kurocat" target="_blank" rel="noopener">qianyiai/kurocat</a>（KuroCat），感谢上游作者的开源工作；当前在 <a href="https://github.com/keyu98/kurocat" target="_blank" rel="noopener">keyu98/kurocat</a> 维护并发布。</p>
-    <p style="margin-top:12px"><a href="https://github.com/keyu98/kurocat/releases">GitHub Releases（下载源）</a> · <a href="https://github.com/keyu98/chiikawa-hachiware">本站仓库</a> · <a href="https://github.com/keyu98/kurocat/blob/main/docs/skins/hachiware/README.md">小八造型记录</a></p>
+    <p>小八桌宠基于开源项目 <a href="https://github.com/qianyiai/kurocat" target="_blank" rel="noopener">KuroCat</a> 制作。感谢原作者分享代码。</p>
+    <p style="margin-top:12px"><a href="https://github.com/keyu98/kurocat/releases">全部版本</a> · <a href="https://github.com/keyu98/chiikawa-hachiware">网页源码</a> · <a href="https://github.com/keyu98/kurocat/blob/main/docs/skins/hachiware/README.md">小八造型记录</a></p>
   </div>
 </footer>
 
@@ -283,17 +283,32 @@
 const MAX_RELEASES = 4;
 const RELEASES = [
   {
+    version: "v5.2.2",
+    tag: "v5.2.2-hachiware",
+    date: "2026-12-09",
+    latest: true,
+    notes: [
+      "修复 Mac 上每次更新小八后都要重新授权的问题。",
+      "从 v5.2.1 或更早版本更新时，按系统提示重新授权一次即可。"
+    ],
+    assets: [
+      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.2.2.exe", size: "5.0 MB" },
+      { name: "macOS 安装包", file: "KuroCatHachiware-macOS-universal-v5.2.2.dmg", size: "6.3 MB" },
+      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.2.2.app.tar.gz", size: "5.8 MB" }
+    ]
+  },
+  {
     version: "v5.2.1",
     tag: "v5.2.1-hachiware",
     date: "2026-12-09",
-    latest: true,
+    latest: false,
     notes: [
       "修复 macOS 区域截图只定格上半屏的问题，现可在整块显示器上拖选截图区域。",
       "缺少屏幕录制权限时按截图快捷键会提示授权，授权后再次按下即可截图。"
     ],
     assets: [
       { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.2.1.exe", size: "5.0 MB" },
-      { name: "macOS Universal DMG", file: "KuroCatHachiware-macOS-universal-v5.2.1.dmg", size: "6.3 MB" },
+      { name: "macOS 安装包", file: "KuroCatHachiware-macOS-universal-v5.2.1.dmg", size: "6.3 MB" },
       { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.2.1.app.tar.gz", size: "5.8 MB" }
     ]
   },
@@ -303,14 +318,14 @@ const RELEASES = [
     date: "2026-12-09",
     latest: false,
     notes: [
-      "新增区域截图：按 Ctrl+Shift+9（macOS ⌘+Shift+9）开始，拖动划定选区，小八会在选区上方举相机拍照。",
-      "确认后截图复制为剪贴板图像，并以 PNG 保存到系统图片目录下的 KuroCat 文件夹，同时播放快门声。",
-      "可在耳机设置中自定义截图快捷键；macOS 首次使用需在「隐私与安全性」中允许屏幕录制。",
-      "新增「镜像」开关：左右翻转小八与可见键鼠，并同步映射点击穿透、选键和拖动坐标，可与「隐藏键盘」各自保存。"
+      "新增小八截图。按 Ctrl + Shift + 9（Mac 上按 ⌘ + Shift + 9），拖动选区，看小八举相机拍照。",
+      "听到快门声就能粘贴截图，也能在「图片」目录里的 KuroCat 文件夹找到 PNG。",
+      "在耳机设置里可以改截图快捷键。Mac 首次使用时，请按提示允许屏幕录制。",
+      "打开「镜像」就能翻转小八和键鼠的朝向。"
     ],
     assets: [
       { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.2.0.exe", size: "5.0 MB" },
-      { name: "macOS Universal DMG", file: "KuroCatHachiware-macOS-universal-v5.2.0.dmg", size: "6.3 MB" },
+      { name: "macOS 安装包", file: "KuroCatHachiware-macOS-universal-v5.2.0.dmg", size: "6.3 MB" },
       { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.2.0.app.tar.gz", size: "5.8 MB" }
     ]
   },
@@ -326,24 +341,8 @@ const RELEASES = [
     ],
     assets: [
       { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.1.12.exe" },
-      { name: "macOS Universal DMG", file: "KuroCatHachiware-macOS-universal-v5.1.12.dmg" },
+      { name: "macOS 安装包", file: "KuroCatHachiware-macOS-universal-v5.1.12.dmg" },
       { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.1.12.app.tar.gz" }
-    ]
-  },
-  {
-    version: "v5.1.11",
-    tag: "v5.1.11-hachiware",
-    date: "2026-12-08",
-    latest: false,
-    notes: [
-      "修复小八耳机造型：天蓝色涂装、单一深色麦克杆，耳罩不再穿模脸颊。",
-      "新增隐藏键盘选项；隐藏键盘时保持头部水平，并抑制打字与鼠标爪尾动画。",
-      "移动鼠标跟随时，小八与键盘保持居中。"
-    ],
-    assets: [
-      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.1.11.exe", size: "4.7 MB" },
-      { name: "macOS Universal DMG", file: "KuroCatHachiware-macOS-universal-v5.1.11.dmg", size: "5.7 MB" },
-      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.1.11.app.tar.gz", size: "5.3 MB" }
     ]
   },
 ];
@@ -357,7 +356,7 @@ function downloadButtons(release, primary) {
     const size = a.size ? `<span class="size">${a.size}</span>` : "";
     return `<a class="btn ${primary ? "primary" : "secondary"}" href="${assetUrl(release.tag, a.file)}">${a.name}${size}</a>`;
   }).join("") +
-  `<a class="btn secondary" href="${releaseUrl(release.tag)}" target="_blank" rel="noopener">Release 页面</a>`;
+  `<a class="btn secondary" href="${releaseUrl(release.tag)}" target="_blank" rel="noopener">版本详情</a>`;
 }
 
 function render() {
@@ -372,8 +371,8 @@ function render() {
     <div class="release">
       <div class="release-head">
         <h3>${r.version}</h3>
-        ${r.latest ? '<span class="tag">Latest</span>' : ""}
-        <span class="date">${r.date} · ${r.tag}</span>
+        ${r.latest ? '<span class="tag">最新版</span>' : ""}
+        <span class="date">${r.date}</span>
       </div>
       <div class="notes"><ul>${r.notes.map(n => `<li>${n}</li>`).join("")}</ul></div>
       <div class="dl-row">${downloadButtons(r, false)}</div>
