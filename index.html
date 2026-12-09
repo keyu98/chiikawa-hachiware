@@ -181,11 +181,11 @@
   <div class="wrap">
     <div class="latest" id="latest">
       <h2>
-        最新版本 <span id="latest-version">v5.1.12</span>
+        最新版本 <span id="latest-version">v5.2.0</span>
         <span class="tag">Latest</span>
-        <span class="tag ghost" id="latest-date">2026-12-08</span>
+        <span class="tag ghost" id="latest-date">2026-12-09</span>
       </h2>
-      <p class="meta" id="latest-notes">小八会坐到展开的纸箱上打字或用鼠标，停下后起身收起纸箱。</p>
+      <p class="meta" id="latest-notes">新增区域截图：快捷键唤起后拖动划定选区，小八举相机拍照。</p>
       <div class="dl-row" id="latest-downloads"></div>
     </div>
   </div>
@@ -233,6 +233,14 @@
         <p>追羽、蓄力、拍击一套动作；抱竿钓鱼，捕获进鱼篓并计入图鉴。</p>
       </div>
       <div class="feature">
+        <h3>区域截图</h3>
+        <p>全局快捷键唤起，拖动划定选区，小八举相机拍照；确认后复制到剪贴板并保存 PNG。</p>
+      </div>
+      <div class="feature">
+        <h3>左右镜像</h3>
+        <p>一键左右翻转小八与可见键鼠，点击穿透、选键和拖动坐标同步映射。</p>
+      </div>
+      <div class="feature">
         <h3>OBS 浏览器源</h3>
         <p>内置 OBS 输出地址（默认 <code>http://127.0.0.1:27422/obs</code>），可直接接入直播。</p>
       </div>
@@ -275,10 +283,42 @@
 const MAX_RELEASES = 4;
 const RELEASES = [
   {
+    version: "v5.2.1",
+    tag: "v5.2.1-hachiware",
+    date: "2026-12-09",
+    latest: true,
+    notes: [
+      "修复 macOS 区域截图只定格上半屏的问题，现可在整块显示器上拖选截图区域。",
+      "缺少屏幕录制权限时按截图快捷键会提示授权，授权后再次按下即可截图。"
+    ],
+    assets: [
+      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.2.1.exe", size: "5.0 MB" },
+      { name: "macOS Universal DMG", file: "KuroCatHachiware-macOS-universal-v5.2.1.dmg", size: "6.3 MB" },
+      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.2.1.app.tar.gz", size: "5.8 MB" }
+    ]
+  },
+  {
+    version: "v5.2.0",
+    tag: "v5.2.0-hachiware",
+    date: "2026-12-09",
+    latest: false,
+    notes: [
+      "新增区域截图：按 Ctrl+Shift+9（macOS ⌘+Shift+9）开始，拖动划定选区，小八会在选区上方举相机拍照。",
+      "确认后截图复制为剪贴板图像，并以 PNG 保存到系统图片目录下的 KuroCat 文件夹，同时播放快门声。",
+      "可在耳机设置中自定义截图快捷键；macOS 首次使用需在「隐私与安全性」中允许屏幕录制。",
+      "新增「镜像」开关：左右翻转小八与可见键鼠，并同步映射点击穿透、选键和拖动坐标，可与「隐藏键盘」各自保存。"
+    ],
+    assets: [
+      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.2.0.exe", size: "5.0 MB" },
+      { name: "macOS Universal DMG", file: "KuroCatHachiware-macOS-universal-v5.2.0.dmg", size: "6.3 MB" },
+      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.2.0.app.tar.gz", size: "5.8 MB" }
+    ]
+  },
+  {
     version: "v5.1.12",
     tag: "v5.1.12-hachiware",
     date: "2026-12-08",
-    latest: true,
+    latest: false,
     notes: [
       "小八会坐到展开的纸箱上打字或用鼠标，停下后起身收起纸箱。",
       "打字时双爪交替触键，用鼠标时会一爪托腮。",
@@ -306,30 +346,6 @@ const RELEASES = [
       { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.1.11.app.tar.gz", size: "5.3 MB" }
     ]
   },
-  {
-    version: "v5.1.10",
-    tag: "v5.1.10-hachiware",
-    date: "2026-12-07",
-    latest: false,
-    notes: ["修复移动鼠标时小八和键盘突然缩小的问题。趴姿与待机站姿切换时，键盘画面保持原有大小。"],
-    assets: [
-      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.1.10.exe", size: "4.7 MB" },
-      { name: "macOS Universal DMG", file: "KuroCatHachiware-macOS-universal-v5.1.10.dmg", size: "5.7 MB" },
-      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.1.10.app.tar.gz", size: "5.3 MB" }
-    ]
-  },
-  {
-    version: "v5.1.9",
-    tag: "v5.1.9-hachiware",
-    date: "2026-12-07",
-    latest: false,
-    notes: ["移动鼠标时，小八会像打字一样趴在桌前。停止键鼠输入后，小八会站起露出全身。"],
-    assets: [
-      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.1.9.exe", size: "4.7 MB" },
-      { name: "macOS Universal DMG", file: "KuroCatHachiware-macOS-universal-v5.1.9.dmg", size: "5.7 MB" },
-      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.1.9.app.tar.gz", size: "5.3 MB" }
-    ]
-  }
 ];
 
 const RELEASE_REPO = "keyu98/kurocat"; // 下载资产仍托管在 kurocat 仓库的 Releases
