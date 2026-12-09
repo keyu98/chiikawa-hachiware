@@ -283,10 +283,25 @@
 const MAX_RELEASES = 4;
 const RELEASES = [
   {
+    version: "v5.2.1",
+    tag: "v5.2.1-hachiware",
+    date: "2026-12-09",
+    latest: true,
+    notes: [
+      "修复 macOS 区域截图只定格上半屏的问题，现可在整块显示器上拖选截图区域。",
+      "缺少屏幕录制权限时按截图快捷键会提示授权，授权后再次按下即可截图。"
+    ],
+    assets: [
+      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.2.1.exe", size: "5.0 MB" },
+      { name: "macOS Universal DMG", file: "KuroCatHachiware-macOS-universal-v5.2.1.dmg", size: "6.3 MB" },
+      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.2.1.app.tar.gz", size: "5.8 MB" }
+    ]
+  },
+  {
     version: "v5.2.0",
     tag: "v5.2.0-hachiware",
     date: "2026-12-09",
-    latest: true,
+    latest: false,
     notes: [
       "新增区域截图：按 Ctrl+Shift+9（macOS ⌘+Shift+9）开始，拖动划定选区，小八会在选区上方举相机拍照。",
       "确认后截图复制为剪贴板图像，并以 PNG 保存到系统图片目录下的 KuroCat 文件夹，同时播放快门声。",
@@ -329,18 +344,6 @@ const RELEASES = [
       { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.1.11.exe", size: "4.7 MB" },
       { name: "macOS Universal DMG", file: "KuroCatHachiware-macOS-universal-v5.1.11.dmg", size: "5.7 MB" },
       { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.1.11.app.tar.gz", size: "5.3 MB" }
-    ]
-  },
-  {
-    version: "v5.1.10",
-    tag: "v5.1.10-hachiware",
-    date: "2026-12-07",
-    latest: false,
-    notes: ["修复移动鼠标时小八和键盘突然缩小的问题。趴姿与待机站姿切换时，键盘画面保持原有大小。"],
-    assets: [
-      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.1.10.exe", size: "4.7 MB" },
-      { name: "macOS Universal DMG", file: "KuroCatHachiware-macOS-universal-v5.1.10.dmg", size: "5.7 MB" },
-      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.1.10.app.tar.gz", size: "5.3 MB" }
     ]
   },
 ];
