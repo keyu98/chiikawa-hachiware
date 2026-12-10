@@ -17,9 +17,11 @@ const fishingCanvas = demo.querySelector<HTMLCanvasElement>('#demo-fishing')!;
 const selection = demo.querySelector<HTMLDivElement>('.demo-selection')!;
 const shutter = demo.querySelector<HTMLButtonElement>('.demo-shutter')!;
 const controls = demo.querySelector<HTMLDivElement>('.demo-controls')!;
-const buttons = [...controls.querySelectorAll<HTMLButtonElement>('[data-play]:not([data-play="hide-props"])')];
+const buttons = [...controls.querySelectorAll<HTMLButtonElement>('[data-play]:not([data-play="hide-props"]):not([data-play="mirror"])')];
 const hideProps = controls.querySelector<HTMLButtonElement>('[data-play="hide-props"]')!;
 const hidePropsKey = 'hachiware.hideDeskProps';
+const mirror = controls.querySelector<HTMLButtonElement>('[data-play="mirror"]')!;
+const mirrorKey = 'hachiware.mirrored';
 const autoplay = demo.querySelector<HTMLButtonElement>('.demo-auto')!;
 const autoplayIcon = autoplay.querySelector('span')!;
 const autoplayLabel = autoplay.querySelector('#demo-auto-label')!;
@@ -60,6 +62,27 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
     applyPropsVisibility();
     try {
       localStorage.setItem(hidePropsKey, String(propsHidden));
+    } catch {
+      // Keep the preference for this page when storage is disabled.
+    }
+  });
+
+  let mirrored = false;
+  try {
+    mirrored = localStorage.getItem(mirrorKey) === 'true';
+  } catch {
+    // The preview is usable even when storage is disabled.
+  }
+  function applyMirror() {
+    engine.setMirrored(mirrored);
+    mirror.setAttribute('aria-pressed', String(mirrored));
+  }
+  applyMirror();
+  mirror.addEventListener('click', () => {
+    mirrored = !mirrored;
+    applyMirror();
+    try {
+      localStorage.setItem(mirrorKey, String(mirrored));
     } catch {
       // Keep the preference for this page when storage is disabled.
     }
