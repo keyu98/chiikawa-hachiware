@@ -144,7 +144,7 @@
     <div class="hero-text">
       <span class="hero-badge"><img src="assets/app-icon.png" alt="" width="26" height="26"> HACHIWARE DESKTOP PET</span>
       <h1><span class="accent">小八</span>桌宠</h1>
-      <p class="sub">小八坐在纸箱上陪你敲键盘、用鼠标。摸摸头就眯眼笑，还能一起钓鱼、追羽毛，让小八举起相机帮你截图。</p>
+      <p class="sub">小八坐在纸箱上陪你敲键盘、用鼠标，旁边摆着讨伐棒和蓝丝带花瓶。专注时会偷偷吐舌，发呆时会眯眼笑，还能一起钓鱼、追羽毛，让小八举起相机帮你截图。</p>
       <div class="hero-links">
         <a class="btn primary" href="#latest">下载小八 <span aria-hidden="true">↓</span></a>
       </div>
@@ -169,6 +169,8 @@
       <div class="demo-body">
         <div class="demo-controls" role="group" aria-label="试玩功能" hidden>
           <button type="button" data-play="type">敲键盘</button>
+          <button type="button" data-play="hide-props" aria-pressed="false" title="隐藏讨伐棒和花瓶">隐藏摆设</button>
+          <button type="button" data-play="mirror" aria-pressed="false" title="左右翻转小八和键鼠">左右镜像</button>
           <button type="button" data-play="pat">摸摸头</button>
           <button type="button" data-play="peek">贴边探头</button>
           <button type="button" data-play="screenshot">相机截图</button>
@@ -184,10 +186,10 @@
   <div class="wrap">
     <div class="latest" id="latest">
       <h2>
-        最新版本 <span id="latest-version">v5.2.2</span>
-        <span class="tag ghost" id="latest-date">2026-12-09</span>
+        最新版本 <span id="latest-version">v5.3.0</span>
+        <span class="tag ghost" id="latest-date">2026-12-10</span>
       </h2>
-      <p class="meta" id="latest-notes">修复 Mac 上每次更新小八后都要重新授权的问题。</p>
+      <p class="meta" id="latest-notes">小八专注时会随机吐舌或舔舐，纸箱旁新增讨伐棒和蓝丝带花瓶。</p>
       <div class="dl-row" id="latest-downloads"></div>
     </div>
   </div>
@@ -219,11 +221,15 @@
     <div class="features">
       <div class="feature">
         <h3>坐在纸箱上陪你工作</h3>
-        <p>打字时，小八跟你一起敲键盘。用鼠标时，它会一边托腮一边跟着动。还可以在设置里调整它朝哪边看。</p>
+        <p>打字时，小八跟你一起敲键盘，专注时还会随机吐舌或向右舔舐。用鼠标时会一爪托腮，键鼠停留时长可以在设置里调整，也能让小八一直坐着不站立。</p>
+      </div>
+      <div class="feature">
+        <h3>纸箱旁的讨伐棒与花瓶</h3>
+        <p>小八坐下敲键盘或用鼠标时，纸箱后方会摆出讨伐棒和蓝丝带花瓶。不想要摆设时，在桌面设置里一键隐藏。</p>
       </div>
       <div class="feature">
         <h3>摸头与表情</h3>
-        <p>摸摸头，小八会眯起眼睛笑。多逗它几下，看看它还有哪些表情。</p>
+        <p>摸摸头，小八会眯起眼睛笑；站着发呆时也会偶尔眯眼笑，视线还会跟着你的鼠标走。多逗它几下，看看它还有哪些表情。</p>
       </div>
       <div class="feature">
         <h3>屏幕边缘探头</h3>
@@ -247,7 +253,7 @@
       </div>
       <div class="feature">
         <h3>在桌面上更新</h3>
-        <p>右键点小八，选择「检查更新」，就能在应用里安装新版。</p>
+        <p>右键点小八，选择「检查更新」就能在应用里安装新版，也可以点旁边的「小八发布页」查看版本记录。</p>
       </div>
     </div>
   </section>
@@ -260,7 +266,7 @@
   <section id="notes">
     <h2 class="title">安装须知</h2>
     <div class="callout">
-      <strong>Mac 用户</strong>　首次打开时，如果系统拦截，可到「系统设置 → 隐私与安全性」允许打开。从 v5.2.1 或更早版本升到 v5.2.2 时，如果系统提示，请重新授予辅助功能、输入监控或屏幕录制权限。之后正常更新会保留授权。
+      <strong>Mac 用户</strong>　首次打开时，如果系统拦截，可到「系统设置 → 隐私与安全性」允许打开。从 v5.2.1 或更早版本升级时，如果系统提示，请重新授予辅助功能、输入监控或屏幕录制权限。之后正常更新会保留授权。
     </div>
     <div class="callout">
       <strong>更新后</strong>　小八的设置会保留，可以接着用。
@@ -283,10 +289,27 @@
 const MAX_RELEASES = 4;
 const RELEASES = [
   {
+    version: "v5.3.0",
+    tag: "v5.3.0-hachiware",
+    date: "2026-12-10",
+    latest: true,
+    notes: [
+      "小八坐箱时新增讨伐棒和蓝丝带花瓶摆设，可在桌面设置里隐藏。",
+      "键鼠专注时随机出现吐舌或向右舔舐表情，站立待机时也会随机眯眼笑。",
+      "握鼠标停留时长可在设置中调整（默认 4 秒），支持键鼠闲置后一直坐着不站立。",
+      "右键菜单在「检查更新」旁新增「小八发布页」入口。"
+    ],
+    assets: [
+      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.3.0.exe", size: "5.0 MB" },
+      { name: "macOS 安装包", file: "KuroCatHachiware-macOS-universal-v5.3.0.dmg", size: "6.4 MB" },
+      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.3.0.app.tar.gz", size: "5.8 MB" }
+    ]
+  },
+  {
     version: "v5.2.2",
     tag: "v5.2.2-hachiware",
     date: "2026-12-09",
-    latest: true,
+    latest: false,
     notes: [
       "修复 Mac 上每次更新小八后都要重新授权的问题。",
       "从 v5.2.1 或更早版本更新时，按系统提示重新授权一次即可。"
@@ -327,22 +350,6 @@ const RELEASES = [
       { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.2.0.exe", size: "5.0 MB" },
       { name: "macOS 安装包", file: "KuroCatHachiware-macOS-universal-v5.2.0.dmg", size: "6.3 MB" },
       { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.2.0.app.tar.gz", size: "5.8 MB" }
-    ]
-  },
-  {
-    version: "v5.1.12",
-    tag: "v5.1.12-hachiware",
-    date: "2026-12-08",
-    latest: false,
-    notes: [
-      "小八会坐到展开的纸箱上打字或用鼠标，停下后起身收起纸箱。",
-      "打字时双爪交替触键，用鼠标时会一爪托腮。",
-      "桌面设置新增「朝向角度」，可调整小八面向哪一侧。"
-    ],
-    assets: [
-      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.1.12.exe" },
-      { name: "macOS 安装包", file: "KuroCatHachiware-macOS-universal-v5.1.12.dmg" },
-      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.1.12.app.tar.gz" }
     ]
   },
 ];
