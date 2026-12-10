@@ -113,7 +113,7 @@
   font-size: 13px;
   font-weight: 650;
 }
-.demo-controls button:hover, [data-edge] [data-play="peek"], [data-mode="wand"] [data-play="wand"],
+.demo-controls button:hover, .demo-controls button[aria-pressed="true"], [data-edge] [data-play="peek"], [data-mode="wand"] [data-play="wand"],
 [data-mode="fishing"] [data-play="fish"], [data-mode="screenshot"] [data-play="screenshot"],
 .demo-stage .demo-shutter:hover, .demo-header .demo-auto:hover {
   border-color: #8ab7d4;
