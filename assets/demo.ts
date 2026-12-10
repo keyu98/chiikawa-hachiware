@@ -1,7 +1,7 @@
 import { catAudio } from '../vendor/kurocat/src/audio';
 import { KuroCatEngine3D } from '../vendor/kurocat/src/catEngine3d';
 import { HACHIWARE } from '../vendor/kurocat/src/catSkins';
-import { placeCatAtEdge, type ScreenEdge } from '../vendor/kurocat/src/screenEdgePeek';
+import { placeCatAtEdge, type HeadBounds, type ScreenEdge } from '../vendor/kurocat/src/screenEdgePeek';
 import { keyboardEventToVk } from '../vendor/kurocat/website/src/webKeyMap';
 import { createFishingPreview, createWandPreview } from './demo-games';
 
@@ -16,11 +16,16 @@ const wandCanvas = demo.querySelector<HTMLCanvasElement>('#demo-wand')!;
 const fishingCanvas = demo.querySelector<HTMLCanvasElement>('#demo-fishing')!;
 const selection = demo.querySelector<HTMLDivElement>('.demo-selection')!;
 const shutter = demo.querySelector<HTMLButtonElement>('.demo-shutter')!;
-const controls = demo.querySelector<HTMLDivElement>('.demo-controls')!;
-const buttons = [...controls.querySelectorAll<HTMLButtonElement>('[data-play]:not([data-play="hide-props"]):not([data-play="mirror"])')];
-const hideProps = controls.querySelector<HTMLButtonElement>('[data-play="hide-props"]')!;
+const modes = demo.querySelector<HTMLDivElement>('.demo-modes')!;
+const modeButtons = [...modes.querySelectorAll<HTMLButtonElement>('[data-demo-mode]')];
+const deskTools = demo.querySelector<HTMLDivElement>('.demo-desk-tools')!;
+const type = deskTools.querySelector<HTMLButtonElement>('[data-play="type"]')!;
+const patButton = deskTools.querySelector<HTMLButtonElement>('[data-play="pat"]')!;
+const peekButton = deskTools.querySelector<HTMLButtonElement>('[data-play="peek"]')!;
+const fishAgain = demo.querySelector<HTMLButtonElement>('.demo-fish-again')!;
+const hideProps = deskTools.querySelector<HTMLButtonElement>('[data-play="hide-props"]')!;
 const hidePropsKey = 'hachiware.hideDeskProps';
-const mirror = controls.querySelector<HTMLButtonElement>('[data-play="mirror"]')!;
+const mirror = deskTools.querySelector<HTMLButtonElement>('[data-play="mirror"]')!;
 const mirrorKey = 'hachiware.mirrored';
 const autoplay = demo.querySelector<HTMLButtonElement>('.demo-auto')!;
 const autoplayIcon = autoplay.querySelector('span')!;
@@ -58,8 +63,11 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
   }
   applyPropsVisibility();
   hideProps.addEventListener('click', () => {
+    stopSequence();
     propsHidden = !propsHidden;
     applyPropsVisibility();
+    showDesk(propsHidden ? '已隐藏纸箱旁的摆设。' : '已显示讨伐棒和花瓶。');
+    pressSampleKey(0x46, 145);
     try {
       localStorage.setItem(hidePropsKey, String(propsHidden));
     } catch {
@@ -79,6 +87,7 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
   }
   applyMirror();
   mirror.addEventListener('click', () => {
+    stopSequence();
     mirrored = !mirrored;
     applyMirror();
     try {
@@ -86,6 +95,7 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
     } catch {
       // Keep the preference for this page when storage is disabled.
     }
+    announce(mirrored ? '已左右镜像。' : '已恢复原方向。');
   });
 
   const announce = (message: string) => { hint.textContent = message; };
@@ -100,6 +110,7 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
   function clearEdge() {
     if (demo.dataset.edge) engine.setEdgePeek(null);
     delete demo.dataset.edge;
+    peekButton.textContent = '贴边探头';
     edgeFrame = null;
     edgeCanvas.hidden = pawGroup.hidden = true;
   }
@@ -107,11 +118,13 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
   function peek(side: Side) {
     const startDesk = changeMode('desk');
     demo.dataset.edge = side;
+    peekButton.textContent = '收回探头';
     engine.setEdgePeek({
-      render([head]) {
+      render([head], mirrorHead) {
         const { clientWidth: width, clientHeight: height } = stage;
         if (!head || !width || !height) return;
-        edgeFrame = placeCatAtEdge(side, head, width, height, .51);
+        const bounds: HeadBounds = mirrorHead ? [1 - head[2], head[1], 1 - head[0], head[3]] : head;
+        edgeFrame = placeCatAtEdge(side, bounds, width, height, .51);
         if (!edgeFrame) return;
         if (edgeCanvas.width !== desk.width) edgeCanvas.width = desk.width;
         if (edgeCanvas.height !== desk.height) edgeCanvas.height = desk.height;
@@ -126,6 +139,10 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
         }
         crop.closePath();
         edges.clip(crop);
+        if (mirrorHead) {
+          edges.translate(width, 0);
+          edges.scale(-1, 1);
+        }
         edges.drawImage(desk, 0, 0, width, height);
         edges.restore();
         pawGroup.style.setProperty('--paw-width', `${edgeFrame.pawWidth * .82}px`);
@@ -139,7 +156,7 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
       cursorAt: (_, x, y) => edgeFrame?.sourceNdc(x, y),
     });
     if (startDesk) engine.start();
-    announce(side === 'left' ? '小八从左边探出头了。' : '小八从右边探出头了。');
+    announce(`小八从${side === 'left' ? '左' : '右'}边探出头了。点「收回探头」回来。`);
   }
 
   function resize() {
@@ -151,30 +168,42 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
   }
 
   function animateGame(now: number) {
-    const dt = Math.min(.04, (now - lastFrame) / 1000);
+    const dt = (now - lastFrame) / 1000;
     lastFrame = now;
-    if (mode === 'wand') wand?.draw(dt);
-    if (mode === 'fishing' && !fishing?.draw(dt)) return;
+    if (mode === 'wand') wand?.draw(Math.min(.04, dt));
+    if (mode === 'fishing' && !fishing?.draw(Math.min(.2, dt))) return;
     gameFrame = requestAnimationFrame(animateGame);
   }
 
   function changeMode(next: Mode) {
+    const focusNeedsModeButton = next !== mode && (
+      deskTools.contains(document.activeElement) || document.activeElement === fishAgain || document.activeElement === shutter
+    );
+    endDesktopDrag();
     clearEdge();
     const startDesk = !usesDesk(mode) && usesDesk(next);
     if (mode === 'screenshot' && next !== 'screenshot') {
       endSelectionDrag();
       engine.setScreenshotPose('cancelled');
+      delete demo.dataset.photoTaken;
     }
+    if (next !== 'desk') releaseKeys();
     if (usesDesk(mode) && !usesDesk(next)) {
-      releaseKeys();
       engine.stop();
     }
     cancelAnimationFrame(gameFrame);
     mode = next;
     demo.dataset.mode = mode;
+    for (const button of modeButtons) {
+      const active = button.dataset.demoMode === next;
+      button.setAttribute('aria-pressed', String(active));
+      if (active && focusNeedsModeButton) button.focus({ preventScroll: true });
+    }
     stage.classList.remove('is-over-head');
     desk.hidden = !usesDesk(mode);
+    deskTools.hidden = mode !== 'desk';
     wandCanvas.hidden = mode !== 'wand';
+    fishAgain.hidden = mode !== 'fishing';
     fishingCanvas.hidden = mode !== 'fishing';
     selection.hidden = shutter.hidden = mode !== 'screenshot';
     resize();
@@ -201,13 +230,13 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
 
   function showScreenshot() {
     const startDesk = changeMode('screenshot');
-    releaseKeys();
     photoTaken = false;
+    delete demo.dataset.photoTaken;
     defaultSelection();
-    shutter.textContent = '确认截图';
+    shutter.textContent = '按快门';
     engine.setScreenshotPose('selecting');
     if (startDesk) engine.start();
-    announce('在试玩区拖动圈出要拍的范围，或直接确认截图。');
+    announce('在画面里拖出取景框，或直接按快门。');
   }
 
   function takePhoto() {
@@ -217,9 +246,11 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
     }
     endSelectionDrag();
     photoTaken = true;
-    shutter.textContent = '再拍一次';
+    demo.dataset.photoTaken = '';
+    selection.hidden = true;
+    shutter.textContent = '再拍一张';
     engine.setScreenshotPose('saved');
-    announce('咔嚓！小八拍好了。网页里可以试玩拍照动作，桌面版可以截图。');
+    announce('咔嚓！小八拍好了。桌面版支持保存截图。');
   }
 
   function endSelectionDrag() {
@@ -240,6 +271,7 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
 
   function showFishing() {
     fishing ??= createFishingPreview(fishingCanvas, (message) => {
+      fishAgain.disabled = false;
       announce(message);
       if (demoRunning) after(1700, () => {
         stopSequence();
@@ -248,6 +280,7 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
     });
     fishing.start();
     changeMode('fishing');
+    fishAgain.disabled = true;
     announce('小八抛竿了，等鱼上钩。');
     lastFrame = performance.now();
     gameFrame = requestAnimationFrame(animateGame);
@@ -267,22 +300,26 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
     if (demoKey !== undefined) engine.onKeyUp(demoKey);
     demoKey = undefined;
     demoRunning = false;
+    delete demo.dataset.demoRunning;
     autoplayIcon.textContent = '▶';
     autoplayLabel.textContent = '自动演示';
+  }
+
+  function pressSampleKey(code: number, duration: number) {
+    if (demoKey !== undefined) engine.onKeyUp(demoKey);
+    demoKey = code;
+    engine.onKeyDown(code);
+    after(duration, () => {
+      if (demoKey !== code) return;
+      engine.onKeyUp(code);
+      demoKey = undefined;
+    });
   }
 
   function typeSample() {
     showDesk('点击画面里的键帽，或直接按键和小八一起打字。');
     for (const [index, key] of [...'HACHI'].entries()) {
-      const code = key.charCodeAt(0);
-      after(index * 250, () => {
-        demoKey = code;
-        engine.onKeyDown(code);
-      });
-      after(index * 250 + 155, () => {
-        engine.onKeyUp(code);
-        demoKey = undefined;
-      });
+      after(index * 250, () => pressSampleKey(key.charCodeAt(0), 155));
     }
   }
 
@@ -311,6 +348,7 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
     }
     stopSequence();
     demoRunning = true;
+    demo.dataset.demoRunning = '';
     autoplayIcon.textContent = '■';
     autoplayLabel.textContent = '停止演示';
     typeSample();
@@ -325,37 +363,52 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
     after(9500, () => game(showFishing));
   });
 
-  for (const button of buttons) {
+  for (const button of modeButtons) {
     button.addEventListener('click', () => {
       stopSequence();
-      switch (button.dataset.play) {
-        case 'type':
-          stage.focus({ preventScroll: true });
-          typeSample();
-          break;
-        case 'pat': pat(); break;
-        case 'peek': peek(demo.dataset.edge === 'right' ? 'left' : 'right'); break;
+      const next = button.dataset.demoMode;
+      if (next === mode && next !== 'desk') return;
+      switch (next) {
+        case 'desk': showDesk(); break;
         case 'wand': game(showWand); break;
-        case 'fish': game(showFishing); break;
-        case 'screenshot':
-          showScreenshot();
-          stage.focus({ preventScroll: true });
-          break;
+        case 'fishing': game(showFishing); break;
+        case 'screenshot': showScreenshot(); break;
       }
     });
   }
+
+  type.addEventListener('click', () => {
+    stopSequence();
+    stage.focus({ preventScroll: true });
+    typeSample();
+  });
+  patButton.addEventListener('click', () => {
+    stopSequence();
+    pat();
+  });
+  peekButton.addEventListener('click', () => {
+    stopSequence();
+    if (demo.dataset.edge) showDesk();
+    else peek('right');
+  });
+  fishAgain.addEventListener('click', () => {
+    stopSequence();
+    game(showFishing);
+  });
 
   shutter.addEventListener('click', () => {
     stopSequence();
     takePhoto();
   });
 
+  demo.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || (mode === 'desk' && !demo.dataset.edge && !demoRunning)) return;
+    event.preventDefault();
+    stopSequence();
+    showDesk();
+  });
+
   stage.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      stopSequence();
-      showDesk();
-      return;
-    }
     if (mode === 'screenshot' && event.target === stage && event.key === 'Enter') {
       event.preventDefault();
       stopSequence();
@@ -368,7 +421,10 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
     if (key === null) return;
     event.preventDefault();
     stopSequence();
-    clearEdge();
+    if (demo.dataset.edge) {
+      clearEdge();
+      announce(desktopHint);
+    }
     userKeys.add(key);
     engine.onKeyDown(key, event.repeat);
   });
@@ -394,7 +450,7 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
     stopSequence();
     stage.focus({ preventScroll: true });
     if (mode === 'screenshot') {
-      if (photoTaken) showScreenshot();
+      if (photoTaken) return;
       const [x, y] = selectionPoint(event);
       selectionDrag = { id: event.pointerId, x, y };
       stage.setPointerCapture(event.pointerId);
@@ -415,19 +471,11 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
         lastX: event.clientX, lastY: event.clientY, moved: false };
       stage.setPointerCapture(event.pointerId);
-      engine.beginPetDrag();
     } else if (head) {
       showDesk();
     } else {
       const key = engine.hitTestKeyAtClientPoint(event.clientX, event.clientY)?.vkCodes[0];
-      if (key !== undefined) {
-        demoKey = key;
-        engine.onKeyDown(key);
-        after(145, () => {
-          engine.onKeyUp(key);
-          demoKey = undefined;
-        });
-      }
+      if (key !== undefined) pressSampleKey(key, 145);
     }
   });
 
@@ -440,18 +488,20 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
     const [x, y] = relative(event);
     const inside = x >= 0 && x <= 1 && y >= 0 && y <= 1;
     if (mode === 'wand') {
-      if (demoRunning) stopSequence();
-      wand?.move(x, y, inside);
+      if (!demoRunning) wand?.move(x, y, inside);
       return;
     }
-    if (mode !== 'desk') return;
+    if (mode !== 'desk' || demoRunning) return;
     if (drag && drag.id === event.pointerId) {
       const dx = event.clientX - drag.x;
       const dy = event.clientY - drag.y;
-      if (!drag.moved && Math.hypot(dx, dy) < 5) return;
-      drag.moved = true;
-      clearEdge();
-      stage.classList.add('is-dragging');
+      if (!drag.moved) {
+        if (Math.hypot(dx, dy) < 5) return;
+        drag.moved = true;
+        clearEdge();
+        engine.beginPetDrag();
+        stage.classList.add('is-dragging');
+      }
       desk.style.translate = `${dx}px ${dy * .55}px`;
       engine.movePetDrag(event.clientX - drag.lastX, event.clientY - drag.lastY);
       drag.lastX = event.clientX;
@@ -461,18 +511,28 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
     } else {
       const overHead = engine.onPointerMove(event.clientX, event.clientY, inside, true);
       stage.classList.toggle('is-over-head', overHead);
-      if (overHead && demoRunning) stopSequence();
     }
   });
 
+  function endDesktopDrag() {
+    if (!drag) return;
+    const { id, moved } = drag;
+    drag = undefined;
+    if (stage.hasPointerCapture(id)) stage.releasePointerCapture(id);
+    if (moved) engine.endPetDrag();
+    desk.style.removeProperty('translate');
+    stage.classList.remove('is-dragging');
+  }
+
   function finishDrag(event: PointerEvent, drop: boolean) {
+    if (mode === 'wand' && event.pointerType !== 'mouse' && !demoRunning) wand?.move(0, 0, false);
     if (selectionDrag?.id === event.pointerId) {
       const { x, y } = selectionDrag;
       const [endX, endY] = selectionPoint(event);
       endSelectionDrag();
       if (drop && Math.abs(endX - x) >= .02 && Math.abs(endY - y) >= .02) {
         drawSelection(x, y, endX, endY);
-        announce('选好了，点「确认截图」让小八按快门。');
+        announce('选好了，点「按快门」拍照。');
       } else {
         defaultSelection();
       }
@@ -480,10 +540,7 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
     }
     if (drag?.id !== event.pointerId) return;
     const { moved } = drag;
-    drag = undefined;
-    desk.style.removeProperty('translate');
-    stage.classList.remove('is-dragging');
-    engine.endPetDrag();
+    endDesktopDrag();
     if (drop && moved) {
       const [x] = relative(event);
       if (x <= .15) peek('left');
@@ -508,7 +565,7 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
 
   new ResizeObserver(resize).observe(stage);
   stage.tabIndex = 0;
-  controls.hidden = autoplay.hidden = hint.hidden = desk.hidden = false;
+  modes.hidden = deskTools.hidden = autoplay.hidden = hint.hidden = desk.hidden = false;
   resize();
   engine.start();
   requestAnimationFrame(() => { preview.hidden = true; });

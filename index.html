@@ -155,6 +155,12 @@
         <h2 id="demo-title"><span aria-hidden="true"></span>在线试玩</h2>
         <button class="demo-auto" type="button" hidden><span aria-hidden="true">▶</span> <span id="demo-auto-label">自动演示</span></button>
       </div>
+      <div class="demo-modes" role="group" aria-label="试玩场景" hidden>
+        <button type="button" data-demo-mode="desk" aria-pressed="true">桌面</button>
+        <button type="button" data-demo-mode="screenshot" aria-pressed="false">拍照</button>
+        <button type="button" data-demo-mode="wand" aria-pressed="false">逗猫棒</button>
+        <button type="button" data-demo-mode="fishing" aria-pressed="false">钓鱼</button>
+      </div>
       <div class="demo-stage" role="group" aria-label="小八试玩区" aria-describedby="demo-help">
         <div class="demo-floor" aria-hidden="true"></div>
         <div class="demo-selection" aria-hidden="true" hidden></div>
@@ -164,20 +170,23 @@
         <div class="demo-paws" aria-hidden="true" hidden><span></span><span></span></div>
         <canvas id="demo-wand" aria-hidden="true" hidden></canvas>
         <canvas id="demo-fishing" aria-hidden="true" hidden></canvas>
-        <button class="demo-shutter" type="button" hidden>确认截图</button>
+        <div class="demo-flash" aria-hidden="true"></div>
+        <button class="demo-shutter" type="button" hidden>按快门</button>
       </div>
       <div class="demo-body">
-        <div class="demo-controls" role="group" aria-label="试玩功能" hidden>
-          <button type="button" data-play="type">敲键盘</button>
-          <button type="button" data-play="hide-props" aria-pressed="false" title="隐藏讨伐棒和花瓶">隐藏摆设</button>
-          <button type="button" data-play="mirror" aria-pressed="false" title="左右翻转小八和键鼠">左右镜像</button>
-          <button type="button" data-play="pat">摸摸头</button>
-          <button type="button" data-play="peek">贴边探头</button>
-          <button type="button" data-play="screenshot">相机截图</button>
-          <button type="button" data-play="wand">逗猫棒</button>
-          <button type="button" data-play="fish">钓鱼</button>
+        <div class="demo-desk-tools" hidden>
+          <div class="demo-actions" role="group" aria-label="桌面动作">
+            <button type="button" data-play="type">敲键盘</button>
+            <button type="button" data-play="pat">摸摸头</button>
+            <button type="button" data-play="peek">贴边探头</button>
+          </div>
+          <div class="demo-options" role="group" aria-label="桌面外观">
+            <button type="button" data-play="hide-props" aria-pressed="false" title="隐藏讨伐棒和花瓶">隐藏摆设</button>
+            <button type="button" data-play="mirror" aria-pressed="false" title="左右翻转小八和键鼠">左右镜像</button>
+          </div>
         </div>
-        <p id="demo-help" role="status" hidden>移动鼠标，或点进来按键。点小八摸头，拖向两侧探头。</p>
+        <button class="demo-fish-again" type="button" hidden>再抛一竿</button>
+        <p id="demo-help" role="status" hidden>点键帽或按键打字，点小八摸头，拖向边缘探头。</p>
         <noscript><p class="demo-message">启用 JavaScript 即可试玩小八。</p></noscript>
       </div>
     </section>

@@ -18,7 +18,7 @@
 .demo-header h2 span { width: 8px; height: 8px; border-radius: 50%; background: #508ea2; box-shadow: 0 0 0 3px #e3f2f5; }
 .demo-header .demo-auto {
   min-width: 92px;
-  min-height: 36px;
+  min-height: 40px;
   padding: 3px 10px;
   border: 1px solid #cee3f2;
   border-radius: 8px;
@@ -28,6 +28,32 @@
   font-weight: 700;
 }
 .demo-auto span:first-child { display: inline-block; width: 12px; text-align: center; font-size: 10px; }
+
+.demo-modes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  margin-bottom: 10px;
+  padding: 3px;
+  border-radius: 11px;
+  background: #edf5fa;
+}
+.demo-modes button {
+  min-height: 44px;
+  padding: 4px 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.demo-modes button[aria-pressed="true"] {
+  border-color: #b7d5e8;
+  background: #fff;
+  color: #205b81;
+  box-shadow: 0 1px 3px #286e9b16;
+}
 
 .demo-stage {
   position: relative;
@@ -55,10 +81,12 @@
 }
 .demo-preview { position: absolute; width: auto; max-width: 88%; height: 100%; object-fit: contain; }
 .demo-stage canvas, .demo-paws { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#demo-desk.pet-mirrored { scale: -1 1; }
 .demo-stage.is-over-head { cursor: grab; }
 .demo-stage.is-dragging { cursor: grabbing; }
-[data-mode="wand"] .demo-stage { cursor: crosshair; }
+[data-mode="wand"] .demo-stage,
 [data-mode="screenshot"] .demo-stage { cursor: crosshair; touch-action: none; }
+[data-photo-taken] .demo-stage { cursor: default; }
 [data-mode="fishing"] .demo-floor { display: none; }
 .demo-selection {
   position: absolute;
@@ -66,6 +94,18 @@
   background: #ffffff22;
   box-shadow: 0 0 0 100vmax #26425a42;
   pointer-events: none;
+}
+.demo-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+[data-photo-taken] .demo-flash { animation: demo-shutter-flash 320ms ease-out; }
+@keyframes demo-shutter-flash { from { opacity: .7; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-photo-taken] .demo-flash { animation: none; }
 }
 .demo-stage .demo-shutter {
   position: absolute;
@@ -75,8 +115,8 @@
   padding: 0 12px;
   border: 1px solid #286e9b;
   border-radius: 8px;
-  background: #fff;
-  color: var(--demo-accent);
+  background: var(--demo-accent);
+  color: #fff;
   font-size: 13px;
   font-weight: 700;
 }
@@ -102,23 +142,37 @@
 }
 
 .demo-body { padding: 10px 1px 1px; }
-.demo-controls { display: flex; flex-wrap: wrap; gap: 5px; }
-.demo-controls button {
-  flex: 1 0 auto;
+.demo-desk-tools { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.demo-actions, .demo-options { display: flex; gap: 5px; }
+.demo-actions { flex: 1 0 auto; }
+.demo-actions button { flex: 1; white-space: nowrap; }
+.demo-actions button, .demo-options button, .demo-body .demo-fish-again {
   min-height: 44px;
-  padding: 5px 8px;
+  padding: 5px 9px;
   border: 1px solid #d6e6f1;
   border-radius: 8px;
   background: #f7fbfe;
   font-size: 13px;
   font-weight: 650;
 }
-.demo-controls button:hover, .demo-controls button[aria-pressed="true"], [data-edge] [data-play="peek"], [data-mode="wand"] [data-play="wand"],
-[data-mode="fishing"] [data-play="fish"], [data-mode="screenshot"] [data-play="screenshot"],
-.demo-stage .demo-shutter:hover, .demo-header .demo-auto:hover {
+.demo-options button { background: #fff; white-space: nowrap; }
+.demo-options button[aria-pressed="true"], [data-edge] [data-play="peek"], [data-demo-running] .demo-header .demo-auto {
   border-color: #8ab7d4;
-  background: #e3f1fb;
-  color: var(--demo-accent);
+  background: #dceffb;
+  color: #205b81;
+}
+.demo-body .demo-fish-again:disabled {
+  color: #607489;
+  cursor: default;
+}
+@media (hover: hover) {
+  .demo-modes button:hover:not([aria-pressed="true"]),
+  .demo-actions button:hover, .demo-options button:hover:not([aria-pressed="true"]),
+  .demo-body .demo-fish-again:hover:not(:disabled), .demo-header .demo-auto:hover {
+    border-color: #8ab7d4;
+    background: #e8f4fb;
+  }
+  .demo-stage .demo-shutter:hover { background: #205b81; }
 }
 #demo-help, .demo-message {
   margin-top: 7px;
@@ -130,5 +184,4 @@
 @media (max-width: 640px) {
   .pet-demo { padding: 10px; border-radius: 17px; }
   .demo-stage { height: clamp(190px, 57vw, 260px); }
-  .demo-controls button { padding-inline: 6px; font-size: 12px; }
 }

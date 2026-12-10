@@ -45,7 +45,7 @@ export function createFishingPreview(canvas: HTMLCanvasElement, onCatch: (messag
     },
     draw(dt: number) {
       const fish = loop.step(dt);
-      if (fish) onCatch(`小八钓到了${FISH_SPECIES[fish].name}！再点「钓鱼」可以重试。`);
+      if (fish) onCatch(`小八钓到了${FISH_SPECIES[fish].name}！点「再抛一竿」继续。`);
       scene.draw(loop, dt);
       return loop.phase !== 'rest' || loop.age < 3;
     },
