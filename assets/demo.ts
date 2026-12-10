@@ -17,7 +17,9 @@ const fishingCanvas = demo.querySelector<HTMLCanvasElement>('#demo-fishing')!;
 const selection = demo.querySelector<HTMLDivElement>('.demo-selection')!;
 const shutter = demo.querySelector<HTMLButtonElement>('.demo-shutter')!;
 const controls = demo.querySelector<HTMLDivElement>('.demo-controls')!;
-const buttons = [...controls.querySelectorAll<HTMLButtonElement>('button')];
+const buttons = [...controls.querySelectorAll<HTMLButtonElement>('[data-play]:not([data-play="hide-props"])')];
+const hideProps = controls.querySelector<HTMLButtonElement>('[data-play="hide-props"]')!;
+const hidePropsKey = 'hachiware.hideDeskProps';
 const autoplay = demo.querySelector<HTMLButtonElement>('.demo-auto')!;
 const autoplayIcon = autoplay.querySelector('span')!;
 const autoplayLabel = autoplay.querySelector('#demo-auto-label')!;
@@ -42,6 +44,26 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
   let photoTaken = false;
   const userKeys = new Set<number>();
   const scheduled = new Set<number>();
+  let propsHidden = false;
+  try {
+    propsHidden = localStorage.getItem(hidePropsKey) === 'true';
+  } catch {
+    // The preview is usable even when storage is disabled.
+  }
+  function applyPropsVisibility() {
+    engine.setHachiwareDeskPropsHidden(propsHidden);
+    hideProps.setAttribute('aria-pressed', String(propsHidden));
+  }
+  applyPropsVisibility();
+  hideProps.addEventListener('click', () => {
+    propsHidden = !propsHidden;
+    applyPropsVisibility();
+    try {
+      localStorage.setItem(hidePropsKey, String(propsHidden));
+    } catch {
+      // Keep the preference for this page when storage is disabled.
+    }
+  });
 
   const announce = (message: string) => { hint.textContent = message; };
   pawGroup.style.setProperty('--paw-fill', HACHIWARE.pawColor ?? '#faf8f7');
