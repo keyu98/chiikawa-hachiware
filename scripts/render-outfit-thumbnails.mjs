@@ -85,7 +85,13 @@ try {
     finally { KuroCatEngine3D.prototype.resize = resize; }
   });
 
-  for (const outfit of outfits) {
+  const targets = [
+    { id: 'classic', sha256: null, fileName: 'classic.png' },
+    ...outfits.map((outfit) => ({
+      id: outfit.id, sha256: outfit.sha256, fileName: `${outfit.id}-${outfit.version}.png`,
+    })),
+  ];
+  for (const target of targets) {
     await page.evaluate(({ id }) => {
       const engine = window.thumbEngine;
       cancelAnimationFrame(engine.rafId);
@@ -95,11 +101,13 @@ try {
       engine.setKeyboardHidden(true);
       engine.setHachiwareDeskPropsHidden(true);
       engine.setHachiwareOutfit(id);
-    }, { id: outfit.id });
+    }, { id: target.id });
     await page.waitForFunction(({ id, sha256 }) => {
       const model = window.thumbEngine?.hachiware;
-      return model?.outfitKey === `${id}:${sha256}` && Boolean(model.activeOutfit);
-    }, { id: outfit.id, sha256: outfit.sha256 });
+      return sha256
+        ? model?.outfitKey === `${id}:${sha256}` && Boolean(model.activeOutfit)
+        : model?.outfitKey === 'classic' && !model.activeOutfit;
+    }, target);
     const base64 = await page.evaluate(() => {
       const engine = window.thumbEngine;
       for (let i = 0; i < 60; i++) engine.update(1 / 60);
@@ -112,8 +120,8 @@ try {
       engine.renderer.render(engine.scene, engine.camera);
       return engine.renderer.domElement.toDataURL('image/png').split(',')[1];
     });
-    await writeFile(join(outDir, `${outfit.id}-${outfit.version}.png`), Buffer.from(base64, 'base64'));
-    console.log(`Rendered ${outfit.id}-${outfit.version}.png`);
+    await writeFile(join(outDir, target.fileName), Buffer.from(base64, 'base64'));
+    console.log(`Rendered ${target.fileName}`);
   }
   if (errors.length) throw new Error(errors.join('\n'));
 } finally {

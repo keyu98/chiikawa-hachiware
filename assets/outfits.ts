@@ -21,7 +21,9 @@ const catalogStatus = document.querySelector<HTMLElement>('#catalog-status')!;
 const list = document.querySelector<HTMLElement>('#outfit-list')!;
 const nameEl = document.querySelector<HTMLElement>('#current-outfit-name')!;
 const metaEl = document.querySelector<HTMLElement>('#current-outfit-meta')!;
-const versionEl = document.querySelector<HTMLElement>('#current-outfit-version')!;
+const counterEl = document.querySelector<HTMLElement>('#stage-counter')!;
+const prevButton = document.querySelector<HTMLButtonElement>('#prev-outfit-btn')!;
+const nextButton = document.querySelector<HTMLButtonElement>('#next-outfit-btn')!;
 const poseButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-pose]')];
 const patButton = document.querySelector<HTMLButtonElement>('#pat-btn')!;
 const resetButton = document.querySelector<HTMLButtonElement>('#reset-view-btn')!;
@@ -41,7 +43,7 @@ function holidayLabel(option: CatalogOption): string | undefined {
 
 function describe(option: CatalogOption): string {
   if (option.id === CLASSIC.id) return '小八的经典造型';
-  return holidayLabel(option) ?? `官方装扮 · v${option.version}`;
+  return holidayLabel(option) ?? '官方装扮';
 }
 
 let options: CatalogOption[] = [CLASSIC];
@@ -85,14 +87,31 @@ function renderCards(): void {
 function updateSelectionUi(option: CatalogOption): void {
   nameEl.textContent = option.name;
   metaEl.textContent = describe(option);
-  versionEl.hidden = option.id === CLASSIC.id;
-  versionEl.textContent = option.version ? `v${option.version}` : '';
+  const index = options.findIndex((item) => item.id === option.id);
+  counterEl.textContent = `${index + 1} / ${options.length}`;
   for (const [id, card] of cards) {
     const active = id === option.id;
     card.setAttribute('aria-pressed', String(active));
     card.querySelector<HTMLElement>('.outfit-card-cta')!.textContent = active ? '试穿中 ✓' : '试穿 ›';
+    if (active) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 }
+
+function stepOutfit(direction: 1 | -1): void {
+  const index = options.findIndex((item) => item.id === selectedId);
+  const next = options[(index + direction + options.length) % options.length];
+  if (next) selectOutfit(next.id, true);
+}
+
+prevButton.addEventListener('click', () => stepOutfit(-1));
+nextButton.addEventListener('click', () => stepOutfit(1));
+document.addEventListener('keydown', (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+  const target = event.target as HTMLElement | null;
+  if (target?.closest('input, textarea, [contenteditable="true"]')) return;
+  if (event.key === 'ArrowLeft') { event.preventDefault(); stepOutfit(-1); }
+  if (event.key === 'ArrowRight') { event.preventDefault(); stepOutfit(1); }
+});
 
 function stopTyping(): void {
   window.clearTimeout(typeTimer);
@@ -138,6 +157,9 @@ function selectOutfit(id: string, updateUrl: boolean): void {
     if (option.id === CLASSIC.id) url.searchParams.delete('outfit');
     else url.searchParams.set('outfit', option.id);
     history.replaceState(null, '', url);
+    stage.classList.remove('swapping');
+    void stage.offsetWidth;
+    stage.classList.add('swapping');
   }
   if (!engine) {
     fallback.src = outfitThumbnail(option);
@@ -173,6 +195,7 @@ patButton.addEventListener('click', () => {
 let drag: { id: number; x: number; y: number; moved: boolean } | undefined;
 stage.addEventListener('pointerdown', (event) => {
   if (!event.isPrimary || event.button !== 0 || !engine) return;
+  if ((event.target as HTMLElement).closest('button')) return;
   drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
   stage.setPointerCapture(event.pointerId);
 });

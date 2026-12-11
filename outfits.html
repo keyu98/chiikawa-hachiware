@@ -23,7 +23,7 @@
     <section class="gallery-hero">
       <span class="hero-badge">OFFICIAL OUTFITS</span>
       <h1>小八<span class="accent">装扮</span></h1>
-      <p class="sub">在这里实时 3D 试穿小八的官方装扮。点击装扮卡片切换，拖动小八可以 360° 旋转查看衣服细节。</p>
+      <p class="sub">在这里实时 3D 试穿小八的官方装扮。点击两侧箭头或装扮卡片即可换装，拖动小八可以 360° 旋转查看衣服细节。</p>
     </section>
 
     <section class="gallery-grid" aria-label="装扮试穿">
@@ -33,12 +33,14 @@
             <h2 id="current-outfit-name">原版</h2>
             <p id="current-outfit-meta">小八的经典造型</p>
           </div>
-          <span class="version-tag" id="current-outfit-version" hidden></span>
         </div>
         <div class="stage" id="outfit-stage">
           <div class="stage-floor" aria-hidden="true"></div>
           <canvas id="outfit-canvas" aria-label="小八 3D 装扮试穿区"></canvas>
           <img class="stage-fallback" id="stage-fallback" alt="" hidden>
+          <span class="stage-counter" id="stage-counter" aria-hidden="true">1 / 1</span>
+          <button type="button" class="stage-arrow prev" id="prev-outfit-btn" aria-label="上一套装扮">‹</button>
+          <button type="button" class="stage-arrow next" id="next-outfit-btn" aria-label="下一套装扮">›</button>
           <p class="stage-loading" id="stage-status" role="status">正在加载 3D 模型…</p>
         </div>
         <div class="stage-tools">
@@ -51,7 +53,7 @@
             <button type="button" id="reset-view-btn">重置视角</button>
           </div>
         </div>
-        <p class="stage-hint">提示：按住并左右拖动可旋转视角，上下拖动可调整俯仰角。</p>
+        <p class="stage-hint">提示：点击两侧箭头或按 ← → 键切换装扮；按住并左右拖动可 360° 旋转视角。</p>
       </div>
 
       <div class="outfit-panel">
