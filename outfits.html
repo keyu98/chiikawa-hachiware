@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小八装扮 — 3D 实机试穿 | Chiikawa 小八桌宠</title>
+<meta name="description" content="在线试穿小八桌宠的官方装扮：蜗牛雨衣、圣诞装扮等。360° 旋转查看 3D 实机渲染效果，并在桌面版一键下载穿戴。">
+<link rel="stylesheet" href="./assets/outfits.css">
+<script type="module" src="./assets/outfits.ts"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="back-link" href="./">‹ 返回小八发布页</a>
+      <nav class="topnav" aria-label="页面导航">
+        <a href="./#pet-demo">在线试玩</a>
+        <a href="./#latest">下载桌宠</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="gallery-hero">
+      <span class="hero-badge">OFFICIAL OUTFITS</span>
+      <h1>小八<span class="accent">装扮</span></h1>
+      <p class="sub">在这里实时 3D 试穿小八的官方装扮。点击装扮卡片切换，拖动小八可以 360° 旋转查看衣服细节。</p>
+    </section>
+
+    <section class="gallery-grid" aria-label="装扮试穿">
+      <div class="stage-card">
+        <div class="stage-header">
+          <div>
+            <h2 id="current-outfit-name">原版</h2>
+            <p id="current-outfit-meta">小八的经典造型</p>
+          </div>
+          <span class="version-tag" id="current-outfit-version" hidden></span>
+        </div>
+        <div class="stage" id="outfit-stage">
+          <div class="stage-floor" aria-hidden="true"></div>
+          <canvas id="outfit-canvas" aria-label="小八 3D 装扮试穿区"></canvas>
+          <img class="stage-fallback" id="stage-fallback" alt="" hidden>
+          <p class="stage-loading" id="stage-status" role="status">正在加载 3D 模型…</p>
+        </div>
+        <div class="stage-tools">
+          <div class="mode-pills" role="group" aria-label="展示姿态">
+            <button type="button" data-pose="stand" aria-pressed="true">站立展示</button>
+            <button type="button" data-pose="type" aria-pressed="false">坐姿打字</button>
+          </div>
+          <div class="stage-actions">
+            <button type="button" id="pat-btn">摸摸头</button>
+            <button type="button" id="reset-view-btn">重置视角</button>
+          </div>
+        </div>
+        <p class="stage-hint">提示：按住并左右拖动可旋转视角，上下拖动可调整俯仰角。</p>
+      </div>
+
+      <div class="outfit-panel">
+        <div class="outfit-panel-header">
+          <h2>选择装扮</h2>
+          <span id="catalog-status" role="status"></span>
+        </div>
+        <div class="outfit-list" id="outfit-list" role="group" aria-label="可选装扮"></div>
+        <noscript><p class="noscript">启用 JavaScript 即可在线 3D 试穿装扮。</p></noscript>
+      </div>
+    </section>
+
+    <section class="wear-guide" aria-labelledby="wear-guide-title">
+      <h2 id="wear-guide-title">如何在桌面版穿戴装扮？</h2>
+      <ol class="steps">
+        <li>
+          <strong>打开装扮面板</strong>
+          <p>在电脑桌面右键点击小八，选择「装扮」，默认进入「本地装扮」。</p>
+        </li>
+        <li>
+          <strong>一键下载或单个获取</strong>
+          <p>点「一键下载全部」收齐所有官方装扮，也可以切到「装扮市场」挑选单个装扮下载。</p>
+        </li>
+        <li>
+          <strong>点击穿戴与节日换装</strong>
+          <p>在「本地装扮」点击即可穿戴。开启「节日自动换装」后，圣诞装扮会在 12 月 24–25 日自动上身。</p>
+        </li>
+      </ol>
+      <div class="guide-actions">
+        <a class="btn primary" href="./#latest">下载小八桌宠</a>
+        <a class="btn secondary" href="./#pet-demo">返回在线试玩</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">非官方粉丝项目 · 与 Chiikawa 官方无关</div>
+  </footer>
+</body>
+</html>
