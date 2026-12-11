@@ -163,6 +163,8 @@ const entry = {
   id: 'official-lemon-raincoat',
   name: '柠檬雨衣',
   version: 1,
+  rigVersion: 1,
+  thumbnail: true,
   sha256: createHash('sha256').update(buffer).digest('hex'),
   bytes: buffer.length,
 };

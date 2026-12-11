@@ -5,6 +5,8 @@
       "id": "official-lemon-raincoat",
       "name": "柠檬雨衣",
       "version": 1,
+      "rigVersion": 1,
+      "thumbnail": true,
       "sha256": "d7c020a13d71fd1ee69b3dc47a6c7c600874e794225ed53e65661f7d5bd800fd",
       "bytes": 794656
     }
