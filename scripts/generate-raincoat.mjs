@@ -18,12 +18,11 @@ globalThis.FileReader = class {
 
 const { Group, Mesh, BufferGeometry, Float32BufferAttribute, MeshBasicMaterial, Vector3 } = THREE;
 const palette = {
-  rain: '#eda62c',
-  sunshine: '#ffd360',
-  trim: '#ffe7a6',
-  shadow: '#b86929',
-  ink: '#583627',
-  teal: '#558b87',
+  rain: '#f6efb6',
+  trim: '#fff7ce',
+  ink: '#48312b',
+  purple: '#a68abd',
+  purpleShadow: '#65506f',
 };
 
 function mesh(geometry, color) {
@@ -81,8 +80,10 @@ const hoodPoint = (theta, phi) => {
   const height = sinPhi < 0 ? .62 : 1.00;
   const rearDrape = .37 * THREE.MathUtils.smoothstep(theta, 1.09, 1.93)
     * Math.sin(theta) * Math.max(0, -sinPhi) ** 1.4;
+  const faceBrim = .34 * Math.max(0, -sinPhi) ** 1.1
+    * (1 - THREE.MathUtils.smoothstep(theta, lipAngle(phi), 1.62));
   return [1.075 * Math.sin(theta) * Math.cos(phi), .155 + height * Math.sin(theta) * sinPhi - rearDrape,
-    .735 * Math.cos(theta) - .025];
+    .735 * Math.cos(theta) - .025 + faceBrim];
 };
 const hood = shell(36, 88, (u, phi) => hoodPoint(THREE.MathUtils.lerp(lipAngle(phi), Math.PI, u), phi));
 head.add(mesh(hood, palette.rain), outline(hood, .029));
@@ -92,20 +93,23 @@ const lip = Array.from({ length: 64 }, (_, i) => {
 });
 head.add(piping(lip, .041, palette.ink, true), piping(lip.map(([x, y, z]) => [x, y, z + .018]), .026, palette.trim, true));
 for (const side of [-1, 1]) {
-  const seam = Array.from({ length: 12 }, (_, i) => {
-    const phi = side === -1 ? Math.PI * .69 : Math.PI * .31;
-    const point = hoodPoint(lipAngle(phi) + .17 + i * .13, phi);
-    return [point[0] * 1.007, .155 + (point[1] - .155) * 1.008, point[2] - .004];
-  });
-  head.add(piping(seam, .011, palette.sunshine));
+  const stem = [[side * .31, .98, .085], [side * .34, 1.13, .09], [side * .385, 1.28, .105]];
+  const stalk = piping(stem, .065, palette.rain);
+  head.add(stalk, outline(stalk.geometry, .023));
+  const tip = new THREE.SphereGeometry(1, 28, 18).scale(.108, .112, .093)
+    .translate(side * .385, 1.29, .127);
+  head.add(mesh(tip, palette.rain), outline(tip, .024));
+  const dot = new THREE.SphereGeometry(.019, 16, 10).scale(1, 1, .45)
+    .translate(side * .39, 1.301, .219);
+  head.add(mesh(dot, palette.ink));
 }
 
 const body = new Group();
 body.name = 'body';
 // The torso and decorations share a seated morph, including the wider seated hips.
 const profile = new THREE.CatmullRomCurve3([
-  new Vector3(.466, .218, .345), new Vector3(.525, .29, .393),
-  new Vector3(.609, .395, .443), new Vector3(.694, .52, .505), new Vector3(.778, .735, .568),
+  new Vector3(.695, .202, .474), new Vector3(.752, .277, .524), new Vector3(.741, .395, .535),
+  new Vector3(.711, .55, .515), new Vector3(.806, .875, .602),
 ]);
 const jacket = shell(32, 80, (u, phi) => {
   const p = profile.getPoint(u);
@@ -114,26 +118,45 @@ const jacket = shell(32, 80, (u, phi) => {
 body.add(mesh(jacket, palette.rain), outline(jacket, .025));
 const seamPoints = Array.from({ length: 64 }, (_, i) => {
   const angle = Math.PI * 2 * i / 64;
-  return [.471 * Math.sin(angle), .221, .352 * Math.cos(angle)];
+  return [.699 * Math.sin(angle), .207, .481 * Math.cos(angle)];
 });
-body.add(piping(seamPoints, .018, palette.shadow, true));
-const collar = Array.from({ length: 64 }, (_, i) => {
-  const angle = Math.PI * 2 * i / 64;
-  return [.779 * Math.sin(angle), .731 - .104 * Math.abs(Math.sin(angle)) ** 6, .573 * Math.cos(angle)];
+body.add(piping(seamPoints, .022, palette.ink, true));
+
+// A spiral shell on the back is the towel pocket in the comic.
+const shellX = .05, shellY = .675, shellZ = -.535;
+const shellRadiusX = .416, shellRadiusY = .365, shellDepth = .236;
+const backpack = new THREE.SphereGeometry(1, 36, 28).scale(shellRadiusX, shellRadiusY, shellDepth)
+  .translate(shellX, shellY, shellZ);
+body.add(mesh(backpack, palette.purple), outline(backpack, .028));
+const spiral = Array.from({ length: 48 }, (_, i) => {
+  const u = i / 47;
+  const angle = 1.1 + u * Math.PI * 2.17;
+  const radius = .075 + .72 * u;
+  return [shellX + shellRadiusX * radius * Math.cos(angle),
+    shellY + shellRadiusY * radius * Math.sin(angle), shellZ - shellDepth * Math.sqrt(1 - radius ** 2) - .013];
 });
-body.add(piping(collar, .018, palette.sunshine, true));
-body.add(piping([[0, .23, .360], [0, .31, .415], [0, .42, .468], [0, .55, .524], [0, .72, .577]], .023, palette.shadow));
-body.add(piping([[0, .24, .373], [0, .33, .432], [0, .45, .486], [0, .57, .551], [0, .72, .596]], .010, palette.trim));
+body.add(piping(spiral, .026, palette.purpleShadow));
+
 for (const side of [-1, 1]) {
-  const flap = mesh(new THREE.SphereGeometry(1, 20, 14).scale(.112, .035, .018), palette.teal);
-  flap.position.set(side * .255, .436, .435);
-  flap.rotation.set(-.25, side * .30, -side * .11);
-  body.add(flap);
-}
-for (const [y, z] of [[.33, .426], [.482, .508], [.655, .570]]) {
-  const toggle = mesh(new THREE.SphereGeometry(1, 18, 12).scale(.059, .023, .018), palette.trim);
-  toggle.position.set(0, y, z);
-  body.add(toggle);
+  const shape = new THREE.Shape();
+  shape.moveTo(-.103, .064);
+  shape.lineTo(.103, .064);
+  shape.lineTo(.091, -.02);
+  shape.quadraticCurveTo(.07, -.084, 0, -.089);
+  shape.quadraticCurveTo(-.07, -.084, -.091, -.02);
+  shape.closePath();
+  const pocket = new THREE.ShapeGeometry(shape);
+  const addPanel = (geometry, color) => {
+    const panel = mesh(geometry, color);
+    panel.position.set(side * .405, .363, .465);
+    panel.rotation.set(-.17, side * .54, side * .18);
+    body.add(panel);
+  };
+  addPanel(pocket, palette.ink);
+  addPanel(pocket.clone().scale(.82, .8, 1).translate(0, 0, .009), palette.purple);
+  addPanel(new THREE.TubeGeometry(new THREE.LineCurve3(new Vector3(-.068, .023, .014), new Vector3(.068, .023, .014)),
+    1, .010, 8), palette.purpleShadow);
+  addPanel(new THREE.CircleGeometry(.016, 16).translate(0, -.028, .015), palette.ink);
 }
 
 for (const garment of body.children) {
@@ -154,14 +177,18 @@ for (const garment of body.children) {
   garment.updateMorphTargets();
   garment.morphTargetDictionary = { seated: 0 };
 }
+// The renderer applies this cloth material to the live paw curves to form closed sleeves.
+const sleeves = mesh(new THREE.BoxGeometry(.01, .01, .01), palette.rain);
+sleeves.name = 'sleeves';
+body.add(sleeves);
 
 const scene = new THREE.Scene();
 scene.add(head, body);
 const buffer = Buffer.from(await new GLTFExporter().parseAsync(scene, { binary: true }));
 const output = new URL('../public/outfits/', import.meta.url);
 const entry = {
-  id: 'official-lemon-raincoat',
-  name: '柠檬雨衣',
+  id: 'official-snail-raincoat',
+  name: '蜗牛雨衣',
   version: 1,
   rigVersion: 1,
   thumbnail: true,

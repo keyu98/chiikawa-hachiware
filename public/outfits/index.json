@@ -2,13 +2,32 @@
   "schemaVersion": 1,
   "outfits": [
     {
-      "id": "official-lemon-raincoat",
-      "name": "柠檬雨衣",
+      "id": "christmas",
+      "name": "圣诞装扮",
       "version": 1,
       "rigVersion": 1,
       "thumbnail": true,
-      "sha256": "d7c020a13d71fd1ee69b3dc47a6c7c600874e794225ed53e65661f7d5bd800fd",
-      "bytes": 794656
+      "sha256": "f7686e8f3d99b90a7e57f62c2f6582737b68e76dd8d363fc4204c244959d15fe",
+      "bytes": 542084,
+      "holidayDates": [
+        [
+          12,
+          24
+        ],
+        [
+          12,
+          25
+        ]
+      ]
+    },
+    {
+      "id": "official-snail-raincoat",
+      "name": "蜗牛雨衣",
+      "version": 1,
+      "rigVersion": 1,
+      "thumbnail": true,
+      "sha256": "dac0be070ca23ee6fc16884f8c292cf3939ee06f60e2bbf108cab038e4594c6a",
+      "bytes": 931296
     }
   ]
 }
