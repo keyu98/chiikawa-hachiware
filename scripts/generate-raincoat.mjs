@@ -9,6 +9,7 @@ const kurocat = process.argv[2] ?? fileURLToPath(new URL('../vendor/kurocat', im
 const three = resolve(kurocat, 'node_modules/three');
 const THREE = await import(pathToFileURL(resolve(three, 'build/three.module.js')).href);
 const { GLTFExporter } = await import(pathToFileURL(resolve(three, 'examples/jsm/exporters/GLTFExporter.js')).href);
+const { ParametricGeometry } = await import(pathToFileURL(resolve(three, 'examples/jsm/geometries/ParametricGeometry.js')).href);
 globalThis.FileReader = class {
   async readAsArrayBuffer(blob) {
     this.result = await blob.arrayBuffer();
@@ -92,6 +93,29 @@ const lip = Array.from({ length: 64 }, (_, i) => {
   return hoodPoint(lipAngle(phi), phi);
 });
 head.add(piping(lip, .041, palette.ink, true), piping(lip.map(([x, y, z]) => [x, y, z + .018]), .026, palette.trim, true));
+
+// The comic's short plastic peak follows the upper hood seam and tapers into its sides.
+const visorSpan = Math.PI / 2 - .62;
+function visorPoint(u, across) {
+  const phi = Math.PI / 2 + visorSpan * across;
+  const [x, y, z] = hoodPoint(lipAngle(phi), phi);
+  const width = Math.cos(across * Math.PI / 2);
+  return [x, y - .24 * width ** 1.6 * u ** 1.2, z + (.016 + .39 * width) * u];
+}
+const visor = new Mesh(
+  new ParametricGeometry((u, v, target) => target.set(...visorPoint(u, 2 * v - 1)), 8, 48),
+  new MeshBasicMaterial({ color: '#c1e8f2', transparent: true, opacity: .30, side: THREE.DoubleSide }),
+);
+visor.name = 'visor';
+head.add(visor);
+const visorEdge = Array.from({ length: 33 }, (_, i) => visorPoint(1, i / 16 - 1));
+head.add(piping(visorEdge, .013, '#6f939f'));
+const glint = Array.from({ length: 9 }, (_, i) => {
+  const [x, y, z] = visorPoint(.78, -.68 + .36 * i / 8);
+  return [x, y + .013, z];
+});
+head.add(piping(glint, .012, '#e9faff'));
+
 for (const side of [-1, 1]) {
   const stem = [[side * .31, .98, .085], [side * .34, 1.13, .09], [side * .385, 1.28, .105]];
   const stalk = piping(stem, .065, palette.rain);
@@ -189,7 +213,7 @@ const output = new URL('../public/outfits/', import.meta.url);
 const entry = {
   id: 'official-snail-raincoat',
   name: '蜗牛雨衣',
-  version: 1,
+  version: 2,
   rigVersion: 1,
   thumbnail: true,
   sha256: createHash('sha256').update(buffer).digest('hex'),
