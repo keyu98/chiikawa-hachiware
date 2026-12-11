@@ -11,3 +11,9 @@ node vendor/kurocat/node_modules/vite/bin/vite.js
 ```
 
 GitHub Pages 发布 Vite 构建产物 `dist/`。
+
+## 官方装扮资源
+
+`public/outfits/index.json` 是桌宠读取的静态目录。GLB 文件与目录一起发布到 `outfits/`。每个条目使用 `official-` 开头的固定 ID，更新模型时递增版本并写入对应的文件大小与 SHA-256。装扮可包含 GLB 根节点 `head` 和 `body`，身体网格可提供 `seated` 形变。可选的 `holidayDates` 以本地日期的月、日为一组。
+
+柠檬雨衣的模型源文件是 `scripts/generate-raincoat.mjs`。准备子模块依赖后，可运行 `node scripts/generate-raincoat.mjs` 重出模型和目录条目。已经发布过的资源应使用新版本号。
