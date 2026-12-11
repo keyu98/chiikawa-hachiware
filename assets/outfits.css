@@ -139,6 +139,45 @@ button, a { font: inherit; }
   font-size: 12px;
   pointer-events: none;
 }
+.stage-overlay {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  border: 1px solid #cfe4f2;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 6px 20px rgba(40, 110, 155, 0.16);
+  color: var(--blue-deep);
+  font-size: 13px;
+  font-weight: 650;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.stage-overlay #retry-outfit-btn {
+  padding: 5px 16px;
+  border: 1px solid var(--blue-deep);
+  border-radius: 7px;
+  background: var(--blue-deep);
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.spinner {
+  width: 22px;
+  height: 22px;
+  border: 3px solid #d4e8f6;
+  border-top-color: var(--blue-deep);
+  border-radius: 50%;
+  animation: outfit-spin 0.8s linear infinite;
+}
+@keyframes outfit-spin { to { transform: rotate(360deg); } }
 .stage-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 12px; }
 .mode-pills { display: flex; gap: 3px; padding: 3px; border-radius: 9px; background: #edf5fa; }
 .mode-pills button, .stage-actions button {

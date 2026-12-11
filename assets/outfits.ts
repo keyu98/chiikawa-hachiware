@@ -127,11 +127,8 @@ function setPose(next: 'stand' | 'type'): void {
   for (const button of poseButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.pose === next));
   }
-  if (!typing) {
-    status.textContent = '拖动小八可 360° 查看装扮细节';
-    return;
-  }
-  status.textContent = '小八坐着敲键盘，袖子会跟随前爪弯曲';
+  status.textContent = poseHint();
+  if (!typing) return;
   const sequence = [...'HACHIWARE'];
   let index = 0;
   const pressNext = () => {
@@ -148,8 +145,19 @@ function setPose(next: 'stand' | 'type'): void {
   pressNext();
 }
 
-function selectOutfit(id: string, updateUrl: boolean): void {
+const loadingOverlay = document.querySelector<HTMLElement>('#stage-overlay')!;
+const overlayText = document.querySelector<HTMLElement>('#stage-overlay-text')!;
+const spinner = document.querySelector<HTMLElement>('#stage-spinner')!;
+const retryButton = document.querySelector<HTMLButtonElement>('#retry-outfit-btn')!;
+let loadSeq = 0;
+
+function poseHint(): string {
+  return typing ? '小八坐着敲键盘，袖子会跟随前爪弯曲' : '拖动小八可 360° 查看装扮细节';
+}
+
+async function selectOutfit(id: string, updateUrl: boolean): Promise<void> {
   const option = options.find((item) => item.id === id) ?? CLASSIC;
+  const seq = ++loadSeq;
   selectedId = option.id;
   updateSelectionUi(option);
   if (updateUrl) {
@@ -167,15 +175,25 @@ function selectOutfit(id: string, updateUrl: boolean): void {
     fallback.hidden = false;
     return;
   }
-  status.textContent = '正在加载装扮…';
+  loadingOverlay.hidden = false;
+  spinner.hidden = false;
+  retryButton.hidden = true;
+  overlayText.textContent = `正在加载「${option.name}」…`;
   setInstalledOutfits(options.filter((item): item is OfficialOutfit => item.id !== CLASSIC.id) as OfficialOutfit[]);
-  engine.setHachiwareOutfit(option.id);
-  window.setTimeout(() => {
-    if (selectedId === option.id) {
-      status.textContent = typing ? '小八坐着敲键盘，袖子会跟随前爪弯曲' : '拖动小八可 360° 查看装扮细节';
-    }
-  }, 600);
+  try {
+    await engine.loadHachiwareOutfit(option.id);
+    if (seq !== loadSeq) return;
+    loadingOverlay.hidden = true;
+    status.textContent = poseHint();
+  } catch {
+    if (seq !== loadSeq) return;
+    spinner.hidden = true;
+    overlayText.textContent = `「${option.name}」加载失败，请检查网络后重试`;
+    retryButton.hidden = false;
+  }
 }
+
+retryButton.addEventListener('click', () => { void selectOutfit(selectedId, false); });
 
 for (const button of poseButtons) {
   button.addEventListener('click', () => setPose(button.dataset.pose === 'type' ? 'type' : 'stand'));
