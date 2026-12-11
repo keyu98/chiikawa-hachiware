@@ -18,4 +18,4 @@ GitHub Pages 发布 Vite 构建产物 `dist/`。
 
 准备子模块依赖后，可运行 `node scripts/generate-raincoat.mjs` 和 `node scripts/generate-christmas.mjs` 重出对应模型和目录条目。已发布的资源应使用新版本号。
 
-蜗牛雨衣参考原作的浅黄兜帽、触角、紫色口袋和背部蜗牛壳，袖子随前爪移动。[原作《レインコート》](https://x.com/ngnchiikawa/status/1399837284413837319) · [动画第 142 话图集](https://mezamashi.media/articles/gallery/9447)
+蜗牛雨衣参考原作的浅黄兜帽、透明短帽檐、触角、紫色口袋和背部蜗牛壳，袖子随前爪移动。[原作《レインコート》](https://x.com/ngnchiikawa/status/1399837284413837319) · [原作侧面参考](https://x.com/ngnchiikawa/status/1400888810930507782) · [动画第 142 话图集](https://mezamashi.media/articles/gallery/9447)

@@ -23,11 +23,11 @@
     {
       "id": "official-snail-raincoat",
       "name": "蜗牛雨衣",
-      "version": 1,
+      "version": 2,
       "rigVersion": 1,
       "thumbnail": true,
-      "sha256": "dac0be070ca23ee6fc16884f8c292cf3939ee06f60e2bbf108cab038e4594c6a",
-      "bytes": 931296
+      "sha256": "e57e8c38bf0e08d6b19bf06e3040c9e9ea5ffac21e9520ab07c1495105836cca",
+      "bytes": 971128
     }
   ]
 }
