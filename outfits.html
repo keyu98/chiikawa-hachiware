@@ -42,6 +42,11 @@
           <button type="button" class="stage-arrow prev" id="prev-outfit-btn" aria-label="上一套装扮">‹</button>
           <button type="button" class="stage-arrow next" id="next-outfit-btn" aria-label="下一套装扮">›</button>
           <p class="stage-loading" id="stage-status" role="status">正在加载 3D 模型…</p>
+          <div class="stage-overlay" id="stage-overlay" role="status" hidden>
+            <span class="spinner" id="stage-spinner" aria-hidden="true"></span>
+            <span id="stage-overlay-text">正在加载装扮…</span>
+            <button type="button" id="retry-outfit-btn" hidden>重试</button>
+          </div>
         </div>
         <div class="stage-tools">
           <div class="mode-pills" role="group" aria-label="展示姿态">
