@@ -1,7 +1,9 @@
 // Run after the Pages build and publish-market.mjs. Pass a generated local .glb and an optional screenshot path.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { basename, dirname, join } from 'node:path';
 import { chromium } from '../vendor/kurocat/node_modules/playwright/index.mjs';
 import { preview } from '../vendor/kurocat/node_modules/vite/dist/node/index.js';
 
@@ -15,13 +17,18 @@ assert.ok(legacy.outfits.length <= 128);
 const fixtures = ['christmas', 'official-snail-raincoat'].map((id) => {
   const entry = market.outfits.find((item) => item.id === id);
   assert.ok(entry && legacy.outfits.some((item) => item.id === id && item.sha256 === entry.sha256));
+  assert.equal(entry.author, '桌宠原作者');
   return entry;
 });
 const [first, second] = fixtures;
 const samples = Array.from({ length: 298 }, (_, index) => ({
   ...first, id: `community-sample-${index}`, name: `样本 ${index}`, author: '社区作者',
-  source: 'community', thumbnail: false, tags: index === 297 ? ['特别主题'] : ['样本'], publishedAt: '2026-12-01',
+  source: 'community', thumbnail: true, sha256: createHash('sha256').update(`sample ${index}`).digest('hex'), tags: index === 297 ? ['特别主题'] : ['样本'], publishedAt: '2026-12-01',
 }));
+
+const sampleCatalog = JSON.stringify({ schemaVersion: 2, outfits: [...fixtures, ...samples] });
+const catalogBytes = Buffer.byteLength(sampleCatalog);
+const fixtureThumbnail = await readFile('dist/outfits/classic.png');
 
 const server = await preview({ preview: { host: '127.0.0.1', port: 4183, strictPort: true } });
 let browser;
@@ -39,7 +46,9 @@ try {
   page.on('request', (request) => { requests.push({ url: request.url(), method: request.method() }); });
   page.on('pageerror', (error) => errors.push(String(error)));
   await page.route('**/outfits/index-v2.json', (route) => offline
-    ? route.fulfill({ status: 503 }) : route.fulfill({ json: { schemaVersion: 2, outfits: [...fixtures, ...samples] } }));
+    ? route.fulfill({ status: 503 }) : route.fulfill({ body: sampleCatalog, contentType: 'application/json' }));
+  await page.route('**/outfits/community-sample-*.png', (route) =>
+    route.fulfill({ body: fixtureThumbnail, contentType: 'image/png' }));
   let finishFirst;
   const pending = new Promise((resolve) => { finishFirst = resolve; });
   await page.route(`**/outfits/${first.id}-${first.version}.glb`, async (route) => {
@@ -50,29 +59,65 @@ try {
   await page.goto(new URL('outfits.html', base).href);
   const results = page.locator('#outfit-list .outfit-card');
   const modelRequests = () => requests.filter(({ url }) => url.endsWith('.glb'));
-  await page.getByText('显示 23 / 300 套', { exact: false }).waitFor();
+  await page.getByText('1 / 13 页 · 300 套', { exact: true }).waitFor();
   assert.equal(await results.count(), 24);
+  assert.equal(await page.getByRole('button', { name: '上一页' }).isDisabled(), true);
   assert.deepEqual(modelRequests(), []);
 
-  await page.getByRole('button', { name: '显示更多' }).click();
-  assert.equal(await results.count(), 48);
-  assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('outfit-card')), true);
+  const mountedIds = () => results.evaluateAll((items) => items.map((item) => item.dataset.outfit));
+  const thumbnails = () => requests.flatMap(({ url }) => {
+    const name = new URL(url).pathname.split('/').at(-1);
+    return /-\d+\.png$/.test(name) ? [name] : [];
+  });
+  const firstIds = await mountedIds();
+  await page.waitForFunction(() => document.querySelector('#outfit-list img')?.naturalWidth > 0);
+  const firstThumbnails = new Set(thumbnails());
+  assert.ok(firstThumbnails.size > 0 && firstThumbnails.size < 24);
+  assert.ok([...firstThumbnails].every((name) => firstIds.includes(name.replace(/-\d+\.png$/, ''))));
+  if (capture) await page.screenshot({ path: join(dirname(capture), 'website-market-page1.png') });
+
+  const next = page.getByRole('button', { name: '下一页' });
+  await next.focus();
+  await page.keyboard.press('Enter');
+  await page.getByText('2 / 13 页 · 300 套', { exact: true }).waitFor();
+  assert.equal(await results.count(), 24);
+  assert.equal(await next.evaluate((control) => control === document.activeElement), true);
+  const secondIds = await mountedIds();
+  assert.ok(secondIds.every((id) => !firstIds.includes(id)));
+  await page.waitForFunction(() => document.querySelector('#outfit-list img')?.naturalWidth > 0);
+  const secondThumbnails = [...new Set(thumbnails())].filter((name) => !firstThumbnails.has(name));
+  assert.ok(secondThumbnails.length > 0 && secondThumbnails.length < 24);
+  assert.ok(secondThumbnails.every((name) => secondIds.includes(name.replace(/-\d+\.png$/, ''))));
+  if (capture) await page.screenshot({ path: join(dirname(capture), 'website-market-page2.png') });
+
+  await page.getByRole('button', { name: '上一页' }).click();
+  assert.deepEqual(await mountedIds(), firstIds);
+  assert.equal(requests.filter(({ url }) => url.endsWith('/outfits/index-v2.json')).length, 1);
+  assert.deepEqual(modelRequests(), []);
+  console.log(`Website 300 outfits: catalog ${catalogBytes} bytes raw / ${gzipSync(sampleCatalog).length} bytes gzip; page 1 thumbnails ${firstThumbnails.size}, page 2 new thumbnails ${secondThumbnails.length}`);
   await page.getByRole('searchbox').fill('社区作者');
   await page.getByLabel('装扮来源').selectOption('community');
   await page.getByLabel('装扮主题').selectOption('特别主题');
   assert.match(await results.last().textContent(), /样本 297/);
-  assert.equal(await results.count(), 2);
+  assert.equal(await results.count(), 1);
+  assert.equal(await page.getByRole('button', { name: '上一页' }).isDisabled(), true);
   assert.deepEqual(modelRequests(), []);
 
   await page.getByRole('searchbox').fill('');
-  await page.getByLabel('装扮来源').selectOption('official');
+  await page.getByLabel('装扮来源').selectOption({ label: '桌宠原作者' });
   await page.getByLabel('装扮主题').selectOption('');
+  await page.getByRole('searchbox').fill('桌宠原作者');
+  assert.equal(await results.count(), 2);
+  assert.match(await results.first().textContent(), /桌宠原作者/);
   await page.locator(`[data-outfit="${first.id}"]`).click();
   await page.locator(`[data-outfit="${second.id}"]`).click();
   await page.locator(`[data-loaded-outfit="${second.id}"]`).waitFor();
   finishFirst();
   await page.waitForResponse(`**/outfits/${first.id}-${first.version}.glb`).then((response) => response.finished());
   assert.equal(await page.locator('#outfit-stage').getAttribute('data-loaded-outfit'), second.id);
+  assert.equal(modelRequests().length, 2);
+  await page.getByRole('button', { name: '原版', exact: true }).click();
+  await page.locator('[data-loaded-outfit="classic"]').waitFor();
 
   const unchanged = modelRequests().length;
   await page.getByRole('button', { name: '复制给 AI' }).click();
@@ -104,7 +149,7 @@ try {
   await page.getByRole('button', { name: '刷新目录' }).click();
   await page.getByText('刷新失败，显示缓存', { exact: false }).waitFor();
   await page.reload();
-  await page.getByText('显示 23 / 300 套', { exact: false }).waitFor();
+  await page.getByText('1 / 13 页 · 300 套', { exact: true }).waitFor();
   await page.getByText('刷新失败，显示缓存', { exact: false }).waitFor();
   assert.deepEqual(errors, []);
   console.log('300 条网页目录、分页、筛选、焦点、按需 GLB、快速切换、剪贴板、本地试穿/拖放与目录缓存通过');

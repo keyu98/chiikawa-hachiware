@@ -22,9 +22,9 @@ node scripts/render-outfit-thumbnails.mjs dist/outfits .outfit-preview/thumbnail
 node vendor/kurocat/node_modules/vite/bin/vite.js preview
 ```
 
-## 官方装扮资源
+## 桌宠原作者的装扮资源
 
-`public/outfits/index.json` 是官方装扮的发布输入。GLB 和预览 PNG 与目录一起发布到 `outfits/`。每个条目使用稳定的小写 ID，`classic` 保留给客户端的原版外观。更新模型时递增版本并写入对应的文件大小与 SHA-256。`rigVersion: 1` 对应第一版小八挂点，支持 GLB 根节点 `head` 和 `body`，身体网格可提供 `seated` 形变与名为 `sleeves` 的无光照材质网格。开启 `thumbnail` 后，客户端读取与 GLB 同名的 PNG。可选的 `holidayDates` 以本地日期的月、日为一组，供已下载的装扮自动换装。
+`public/outfits/index.json` 是桌宠原作者装扮的发布输入。GLB 和预览 PNG 与目录一起发布到 `outfits/`。每个条目使用稳定的小写 ID，`classic` 保留给客户端的原版外观。更新模型时递增版本并写入对应的文件大小与 SHA-256。`rigVersion: 1` 对应第一版小八挂点，支持 GLB 根节点 `head` 和 `body`，身体网格可提供 `seated` 形变与名为 `sleeves` 的无光照材质网格。开启 `thumbnail` 后，客户端读取与 GLB 同名的 PNG。可选的 `holidayDates` 以本地日期的月、日为一组，供已下载的装扮自动换装。
 
 准备子模块依赖后，可运行 `node scripts/generate-raincoat.mjs` 和 `node scripts/generate-christmas.mjs` 重出对应模型和目录条目。已发布的资源应使用新版本号。预览图使用 `node scripts/render-outfit-thumbnails.mjs` 从桌面端 3D 引擎实渲染生成（含 `classic.png` 原版，统一 420×440 透明背景、无键盘站姿和相同相机比例），只更新预览图时无需递增模型版本号。
 
@@ -49,7 +49,7 @@ node vendor/kurocat/node_modules/vite/bin/vite.js preview
 
 本地审核可用 `node scripts/outfit.mjs preview <包含 outfit.json 和 model.glb 的目录>`。核对显示的 SHA-256、署名、来源及许可，再检查站立、坐姿打字和旋转。需补件时在 GitHub 请求修改，审批当前版本后合并。
 
-Pages 从已合并的 `main` 构建。保留 `public/outfits/index.json` 作为官方旧款清单，搭配 `market.json` 和社区稿生成 `index.json`（兼容旧客户端，最多 128 条／64 KiB，官方优先）与 `index-v2.json`（最多 500 条／512 KiB）。同次发布版本化 GLB 和小八 3D 渲染的 PNG。站点构建超过 Pages 的 1 GB 硬上限时失败，容量按实际文件计。
+Pages 从已合并的 `main` 构建。保留 `public/outfits/index.json` 作为桌宠原作者的旧款清单，搭配 `market.json` 和社区稿生成 `index.json`（兼容旧客户端，最多 128 条／64 KiB，桌宠原作者优先）与 `index-v2.json`（最多 500 条／512 KiB）。同次发布版本化 GLB 和小八 3D 渲染的 PNG。站点构建超过 Pages 的 1 GB 硬上限时失败，容量按实际文件计。
 
 普通下架在 `market.json` 的 `withdrawn` 加入 ID，随后从目录移除。已安装的桌宠仍可离线穿戴。要回退，使用旧 GLB 内容和更高版本号提交新版本。重新上架由维护者同时处理下架记录。
 

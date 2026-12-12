@@ -307,7 +307,29 @@ button, a { font: inherit; }
 }
 #catalog-refresh { border: 1px solid var(--line); border-radius: 7px; padding: 4px 8px; background: #fff; color: var(--blue-deep); cursor: pointer; }
 #catalog-status, #copy-status { color: var(--ink-soft); font-size: 13px; }
-#market-more { width: 100%; margin-top: 10px; }
+.market-pagination {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  margin: 6px 0;
+  padding: 7px 0;
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.market-pagination button {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 4px 8px;
+  background: #fff;
+  color: var(--blue-deep);
+  cursor: pointer;
+}
+.market-pagination button:disabled { opacity: .45; cursor: default; }
 #current-outfit-meta { overflow-wrap: anywhere; }
 #submission-prompt { width: 100%; margin-top: 10px; resize: vertical; }
 #submit-outfit { scroll-margin-top: 14px; }

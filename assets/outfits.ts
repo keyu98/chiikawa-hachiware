@@ -4,7 +4,7 @@ import { HACHIWARE } from '../vendor/kurocat/src/catSkins';
 import { setInstalledOutfits, type OfficialOutfit } from '../vendor/kurocat/src/hachiwareOutfits';
 import classicIcon from '../vendor/kurocat/src/assets/hachiware/classic.png';
 
-import { MARKET_BATCH_SIZE, marketOutfits, refreshMarketTags } from '../vendor/kurocat/src/hachiwareMarket';
+import { marketAttribution, marketOutfits, marketPage, refreshMarketTags } from '../vendor/kurocat/src/hachiwareMarket';
 import { inspectOutfitGlb, MAX_MODEL_BYTES } from './outfit-glb.mjs';
 
 const CLASSIC = { id: 'classic', name: '原版', version: 0, rigVersion: 1, sha256: '', bytes: 0 };
@@ -28,7 +28,11 @@ const search = document.querySelector<HTMLInputElement>('#market-search')!;
 const source = document.querySelector<HTMLSelectElement>('#market-source')!;
 const tag = document.querySelector<HTMLSelectElement>('#market-tag')!;
 const sort = document.querySelector<HTMLSelectElement>('#market-sort')!;
-const more = document.querySelector<HTMLButtonElement>('#market-more')!;
+const classicButton = document.querySelector<HTMLButtonElement>('#classic-outfit-btn')!;
+const pagination = document.querySelector<HTMLElement>('.market-pagination')!;
+const pageStatus = document.querySelector<HTMLElement>('#market-page')!;
+const prevPage = document.querySelector<HTMLButtonElement>('#market-prev')!;
+const nextPage = document.querySelector<HTMLButtonElement>('#market-next')!;
 const refreshButton = document.querySelector<HTMLButtonElement>('#catalog-refresh')!;
 const filePicker = document.querySelector<HTMLInputElement>('#local-outfit-file')!;
 const loadingOverlay = document.querySelector<HTMLElement>('#stage-overlay')!;
@@ -43,10 +47,18 @@ let loadSeq = 0;
 let catalog: OfficialOutfit[] = [];
 let matches: OfficialOutfit[] = [];
 let selected: OfficialOutfit = CLASSIC;
-let rendered = 0;
+let currentPage = 1;
 let catalogMessage = '';
 let local: { outfit: OfficialOutfit; data: ArrayBuffer } | undefined;
 let refreshing = false;
+const thumbnailObserver = new IntersectionObserver((entries, observer) => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    observer.unobserve(entry.target);
+    const image = entry.target as HTMLImageElement;
+    if (image.isConnected && image.dataset.thumbnail) image.src = image.dataset.thumbnail;
+  }
+});
 
 function outfitThumbnail(option: OfficialOutfit): string | undefined {
   if (option.id === CLASSIC.id) return classicIcon;
@@ -57,12 +69,12 @@ function describe(option: OfficialOutfit): string {
   if (option.id === CLASSIC.id) return '小八的经典造型';
   if (option.id === LOCAL_ID) return '本地文件 · SHA-256 ' + option.sha256;
   const dates = option.holidayDates?.map(([month, day]) => `${month} 月 ${day} 日`);
-  return [option.source === 'community' ? '社区' : '官方', option.author,
+  return [...marketAttribution(option),
     ...(option.tags ?? []), option.publishedAt, dates?.length ? `自动换装 ${dates.join('、')}` : undefined]
     .filter(Boolean).join(' · ');
 }
 
-function addCard(option: OfficialOutfit): HTMLButtonElement {
+function makeCard(option: OfficialOutfit): HTMLButtonElement {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'outfit-card';
@@ -70,9 +82,12 @@ function addCard(option: OfficialOutfit): HTMLButtonElement {
   const thumbnail = outfitThumbnail(option);
   const image = document.createElement('img');
   image.alt = '';
-  image.loading = 'lazy';
-  if (thumbnail) image.src = thumbnail;
-  else image.hidden = true;
+  if (thumbnail) {
+    image.dataset.thumbnail = thumbnail;
+    thumbnailObserver.observe(image);
+  } else {
+    image.hidden = true;
+  }
   const info = document.createElement('span');
   info.className = 'outfit-card-info';
   const title = document.createElement('span');
@@ -86,13 +101,13 @@ function addCard(option: OfficialOutfit): HTMLButtonElement {
   info.append(title, desc);
   button.append(image, info, cta);
   button.addEventListener('click', () => { void selectOutfit(option); });
-  list.append(button);
   return button;
 }
 
 function updateSelectionUi(): void {
   nameEl.textContent = selected.name;
   metaEl.textContent = describe(selected);
+  classicButton.setAttribute('aria-pressed', String(selected.id === CLASSIC.id));
   for (const button of list.querySelectorAll<HTMLButtonElement>('.outfit-card')) {
     const active = button.dataset.outfit === selected.id;
     button.setAttribute('aria-pressed', String(active));
@@ -100,28 +115,36 @@ function updateSelectionUi(): void {
   }
 }
 
-function addPage(moveFocus = false): void {
-  const added = matches.slice(rendered, rendered + MARKET_BATCH_SIZE - (rendered === 0 ? 1 : 0));
-  const buttons = added.map(addCard);
-  rendered += added.length;
-  more.hidden = rendered >= matches.length;
-  catalogStatus.textContent = [catalogMessage, catalog.length ? `显示 ${rendered} / ${matches.length} 套` : ''].filter(Boolean).join(' · ');
-  updateSelectionUi();
-  if (moveFocus) buttons[0]?.focus();
-}
-
 function renderCards(): void {
   const focused = list.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.outfit : undefined;
   matches = marketOutfits(catalog, search.value, source.value, tag.value, sort.value);
-  list.replaceChildren();
-  addCard(CLASSIC);
-  rendered = 0;
-  addPage();
+  const page = marketPage(matches, currentPage);
+  currentPage = page.page;
+  for (const image of list.querySelectorAll('img')) thumbnailObserver.unobserve(image);
+  list.replaceChildren(...page.outfits.map(makeCard));
+  pagination.hidden = !catalog.length;
+  catalogStatus.textContent = catalogMessage;
+  pageStatus.textContent = page.label;
+  prevPage.disabled = page.page <= 1;
+  nextPage.disabled = page.page >= page.pages;
+  updateSelectionUi();
   if (focused) (list.querySelector<HTMLButtonElement>(`[data-outfit="${CSS.escape(focused)}"]`) ?? search).focus();
 }
 
-more.addEventListener('click', () => addPage(true));
-for (const control of [search, source, tag, sort]) control.addEventListener(control === search ? 'input' : 'change', renderCards);
+for (const [button, change, fallback] of [[prevPage, -1, nextPage], [nextPage, 1, prevPage]] as const) {
+  button.addEventListener('click', () => {
+    currentPage += change;
+    renderCards();
+    if (button.disabled) (fallback.disabled ? search : fallback).focus();
+  });
+}
+for (const control of [search, source, tag, sort]) {
+  control.addEventListener(control === search ? 'input' : 'change', () => {
+    currentPage = 1;
+    renderCards();
+  });
+}
+classicButton.addEventListener('click', () => { void selectOutfit(CLASSIC); });
 
 function stepOutfit(direction: 1 | -1): void {
   const options = [CLASSIC, ...matches];

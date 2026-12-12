@@ -20,7 +20,7 @@ for (const asset of await readdir(output)) {
 for (const entry of legacy.outfits) {
   const metadata = official[entry.id];
   if (!checkText(metadata?.author, 64) || !validTags(metadata.tags) || !/^\d{4}-\d\d-\d\d$/.test(metadata.publishedAt)) {
-    throw new Error(`缺少官方装扮发布信息：${entry.id}`);
+    throw new Error(`缺少桌宠原作者的装扮发布信息：${entry.id}`);
   }
   const file = `${entry.id}-${entry.version}.glb`;
   const bytes = await readFile(join('public/outfits', file));

@@ -22,7 +22,7 @@
   <main class="wrap">
     <section class="gallery-hero">
       <h1>小八<span class="accent">装扮</span></h1>
-      <p class="sub">浏览官方和社区装扮，或用本地 GLB 给小八试穿。</p>
+      <p class="sub">浏览桌宠原作者和社区发布的装扮，或用本地 GLB 给小八试穿。</p>
       <div class="gallery-actions">
         <a class="btn primary" href="#submit-outfit">投稿装扮</a>
         <button type="button" class="btn secondary" id="choose-local">试穿本地文件</button>
@@ -57,6 +57,7 @@
             <button type="button" data-pose="type" aria-pressed="false">坐姿打字</button>
           </div>
           <div class="stage-actions">
+            <button type="button" id="classic-outfit-btn" aria-pressed="true">原版</button>
             <button type="button" id="pat-btn">摸摸头</button>
             <button type="button" id="reset-view-btn">重置视角</button>
           </div>
@@ -72,13 +73,17 @@
         </div>
         <div class="market-filters">
           <input type="search" id="market-search" placeholder="搜索名称或作者" aria-label="搜索名称或作者">
-          <select id="market-source" aria-label="装扮来源"><option value="">全部来源</option><option value="official">官方</option><option value="community">社区</option></select>
+          <select id="market-source" aria-label="装扮来源"><option value="">全部来源</option><option value="official">桌宠原作者</option><option value="community">社区</option></select>
           <select id="market-tag" aria-label="装扮主题"><option value="">全部主题</option></select>
           <select id="market-sort" aria-label="排列顺序"><option value="date">最新上架</option><option value="name">名称</option></select>
         </div>
         <p id="catalog-status" role="status"></p>
+        <nav class="market-pagination" aria-label="装扮市场分页" hidden>
+          <button type="button" id="market-prev" aria-controls="outfit-list" disabled>上一页</button>
+          <span id="market-page" role="status"></span>
+          <button type="button" id="market-next" aria-controls="outfit-list" disabled>下一页</button>
+        </nav>
         <div class="outfit-list" id="outfit-list" role="group" aria-label="可选装扮"></div>
-        <button type="button" class="btn secondary" id="market-more" hidden>显示更多</button>
         <noscript><p class="noscript">启用 JavaScript 即可在线 3D 试穿装扮。</p></noscript>
       </div>
     </section>
@@ -118,7 +123,7 @@
   </main>
 
   <footer class="footer">
-    <div class="wrap">非官方粉丝项目 · 与 Chiikawa 官方无关</div>
+    <div class="wrap">粉丝制作 · 角色版权归 Chiikawa 权利方所有</div>
   </footer>
 </body>
 </html>
