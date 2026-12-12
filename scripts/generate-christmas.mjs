@@ -11,7 +11,7 @@ const { GLTFExporter } = await import(pathToFileURL(resolve(three, 'examples/jsm
 const { BackSide, FrontSide, Scene } = THREE;
 
 const output = fileURLToPath(new URL('../public/outfits/', import.meta.url));
-const version = Number(process.argv[3] ?? 1);
+const version = Number(process.argv[3] ?? 2);
 assert.ok(Number.isInteger(version) && version > 0, 'Invalid Christmas outfit version');
 
 globalThis.FileReader = class {
@@ -21,6 +21,8 @@ globalThis.FileReader = class {
   }
 };
 
+const red = '#d73a47';
+const cream = '#fff2dd';
 const ink = new THREE.MeshBasicMaterial({ color: '#412521', side: THREE.BackSide });
 
 function outlined(geometry, color, line = .023) {
@@ -36,14 +38,14 @@ function outlined(geometry, color, line = .023) {
   return mesh;
 }
 
-function lathe(profile) {
+function lathe(profile, segments = 48) {
   const curve = new THREE.SplineCurve(profile.map(([radius, height]) => new THREE.Vector2(radius, height)));
-  return new THREE.LatheGeometry(curve.getPoints(32), 48);
+  return new THREE.LatheGeometry(curve.getPoints(32), segments);
 }
 
-function christmasOutfit() {
+function christmasHat() {
   const head = new THREE.Group();
-  head.name = '圣诞装扮';
+  head.name = 'head';
   const hat = new THREE.Group();
   head.add(hat);
   // Sit slightly off center on the crown, with a low brim between the ears.
@@ -53,7 +55,7 @@ function christmasOutfit() {
   const brim = outlined(lathe([
     [0, -.07], [.23, -.08], [.35, -.08], [.405, -.041],
     [.412, .02], [.389, .07], [.32, .092], [0, .079],
-  ]).scale(1, 1, .94), '#fff2dd');
+  ]).scale(1, 1, .94), cream);
   hat.add(brim);
 
   const crown = lathe([
@@ -66,9 +68,9 @@ function christmasOutfit() {
     vertices.setXYZ(i, vertices.getX(i) - .34 * bend, vertices.getY(i), vertices.getZ(i) + .10 * bend);
   }
   crown.computeVertexNormals();
-  hat.add(outlined(crown, '#d73a47'));
+  hat.add(outlined(crown, red));
 
-  const snowball = outlined(new THREE.SphereGeometry(.105, 24, 16).scale(1.08, .97, 1), '#fff2dd', .019);
+  const snowball = outlined(new THREE.SphereGeometry(.105, 24, 16).scale(1.08, .97, 1), cream, .019);
   snowball.position.set(-.38, .409, .116);
   hat.add(snowball);
 
@@ -96,12 +98,82 @@ function christmasOutfit() {
     berry.position.set(x, y, z);
     holly.add(berry);
   }
-  return { head };
+  return head;
 }
 
-const { head } = christmasOutfit();
-head.name = 'head';
-head.traverse((mesh) => {
+function christmasScarf() {
+  const body = new THREE.Group();
+  body.name = 'body';
+  const trim = new THREE.MeshBasicMaterial({ color: cream });
+
+  // A padded loop that dips under the chin and rises over the shoulders.
+  const depthScale = .754;
+  const wrap = lathe([
+    [.63, .75], [.745, .696], [.852, .709], [.923, .78], [.955, .862],
+    [.922, .917], [.85, .919], [.69, .88], [.63, .75],
+  ]).scale(1, 1, depthScale);
+  const rise = (x) => .13 * x ** 2;
+  const p = wrap.getAttribute('position');
+  for (let i = 0; i < p.count; i++) {
+    p.setY(i, p.getY(i) + rise(p.getX(i)));
+  }
+  wrap.computeVertexNormals();
+  body.add(outlined(wrap, red));
+
+  // Follow the folds where the cheeks and paws overlap the outline.
+  const seam = new THREE.MeshBasicMaterial({ color: ink.color });
+  for (const [radius, height, width] of [[.929, .917, .017], [.856, .709, .013]]) {
+    const edge = Array.from({ length: 64 }, (_, i) => {
+      const angle = i * Math.PI / 32;
+      const x = radius * Math.sin(angle);
+      return new THREE.Vector3(x, height + rise(x), radius * depthScale * Math.cos(angle));
+    });
+    const path = new THREE.CatmullRomCurve3(edge, true);
+    body.add(new THREE.Mesh(new THREE.TubeGeometry(path, 80, width, 8, true), seam));
+  }
+
+  // Two soft ends fan out from a knot opposite the tilted hat.
+  for (const [length, angle, depth] of [[.30, .55, .61], [.414, -.27, .685]]) {
+    const tail = lathe([
+      [0, -length], [.081, -length + .016], [.098, -length + .06],
+      [.088, -length * .52], [.08, -.04], [0, 0],
+    ], 24).scale(1, 1, .62);
+    const band = new THREE.CylinderGeometry(.101, .103, .045, 24)
+      .scale(1, 1, .625).translate(0, -length + .087, 0);
+    for (const part of [tail, band]) {
+      part.rotateX(.53).rotateZ(angle).translate(.385, .819, depth);
+    }
+    body.add(outlined(tail, red, .018), new THREE.Mesh(band, trim));
+  }
+  const knot = new THREE.SphereGeometry(1, 28, 16).scale(.134, .12, .099).translate(.385, .822, .71);
+  body.add(outlined(knot, '#ed4c54', .019));
+
+  const heart = new THREE.Shape();
+  heart.moveTo(0, -.059);
+  heart.bezierCurveTo(-.13, .014, -.045, .095, 0, .037);
+  heart.bezierCurveTo(.045, .095, .13, .014, 0, -.059);
+  const patch = new THREE.ShapeGeometry(heart).rotateZ(-.15).rotateY(.24).translate(.395, .822, .813);
+  body.add(new THREE.Mesh(patch, trim));
+
+  // Match the wider cheeks and higher head pivot in the seated pose.
+  body.traverse((part) => {
+    if (!part.isMesh) return;
+    const positions = part.geometry.getAttribute('position');
+    const seated = positions.clone();
+    for (let i = 0; i < positions.count; i++) {
+      const y = positions.getY(i);
+      seated.setXYZ(i, positions.getX(i) * 1.045, y + .055, positions.getZ(i) * 1.045);
+    }
+    part.geometry.morphAttributes.position = [seated];
+    part.updateMorphTargets();
+    part.morphTargetDictionary = { seated: 0 };
+  });
+  return body;
+}
+
+const scene = new Scene();
+scene.add(christmasHat(), christmasScarf());
+scene.traverse((mesh) => {
   if (!mesh.isMesh || mesh.material.side !== BackSide) return;
   // glTF only exports front and double-sided surfaces. Reverse the hull triangles to preserve the built-in outline.
   mesh.geometry = mesh.geometry.clone();
@@ -116,8 +188,6 @@ head.traverse((mesh) => {
   mesh.material = mesh.material.clone();
   mesh.material.side = FrontSide;
 });
-const scene = new Scene();
-scene.add(head);
 const bytes = Buffer.from(await new GLTFExporter().parseAsync(scene, { binary: true }));
 const marketFile = new URL('../market.json', import.meta.url);
 const market = JSON.parse(await readFile(marketFile, 'utf8'));
