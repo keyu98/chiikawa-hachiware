@@ -40,6 +40,11 @@
         <div class="stage" id="outfit-stage" tabindex="0" aria-label="3D 试穿区，按左右方向键旋转">
           <div class="stage-floor" aria-hidden="true"></div>
           <canvas id="outfit-canvas" aria-label="小八 3D 装扮试穿区"></canvas>
+          <canvas id="outfit-peek-canvas" class="edge-peek-canvas" aria-hidden="true" hidden></canvas>
+          <div id="outfit-peek-paws" class="edge-peek-paws" aria-hidden="true" hidden>
+            <div><span></span><span></span></div>
+            <div><span></span><span></span></div>
+          </div>
           <img class="stage-fallback" id="stage-fallback" alt="" hidden>
 
           <button type="button" class="stage-arrow prev" id="prev-outfit-btn" aria-label="上一套装扮">‹</button>
@@ -55,11 +60,21 @@
           <div class="mode-pills" role="group" aria-label="展示姿态">
             <button type="button" data-pose="stand" aria-pressed="true">站立展示</button>
             <button type="button" data-pose="type" aria-pressed="false">坐姿打字</button>
+            <button type="button" data-pose="peek" aria-pressed="false">边缘偷看</button>
           </div>
           <div class="stage-actions">
             <button type="button" id="classic-outfit-btn" aria-pressed="true">原版</button>
             <button type="button" id="pat-btn">摸摸头</button>
             <button type="button" id="reset-view-btn">重置视角</button>
+          </div>
+        </div>
+        <div class="stage-tools peek-tools" id="peek-edge-tools" role="group" aria-label="探头边缘" hidden>
+          <span class="peek-tools-label">探头边缘</span>
+          <div class="mode-pills">
+            <button type="button" data-edge="left" aria-pressed="false">← 左</button>
+            <button type="button" data-edge="right" aria-pressed="true">右 →</button>
+            <button type="button" data-edge="top" aria-pressed="false">↑ 上</button>
+            <button type="button" data-edge="bottom" aria-pressed="false">↓ 下</button>
           </div>
         </div>
         <input type="file" id="local-outfit-file" accept=".glb,model/gltf-binary" hidden>

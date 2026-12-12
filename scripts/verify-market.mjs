@@ -131,6 +131,32 @@ try {
   await page.keyboard.press('ArrowLeft');
   await page.getByRole('button', { name: '站立展示' }).click();
   if (capture) await page.locator('#outfit-stage').screenshot({ path: capture });
+
+  await page.getByRole('button', { name: '边缘偷看' }).click();
+  await page.locator('#outfit-peek-canvas').waitFor();
+  assert.equal(await page.locator('#outfit-stage').getAttribute('data-peek-edge'), 'right');
+  assert.equal(await page.getByRole('button', { name: '摸摸头' }).isDisabled(), true);
+  const peekStage = page.locator('#outfit-stage');
+  await peekStage.hover({ position: { x: 180, y: 200 } });
+  for (const [name, edge] of [['← 左', 'left'], ['右 →', 'right'], ['↑ 上', 'top'], ['↓ 下', 'bottom']]) {
+    await page.getByRole('button', { name, exact: true }).click();
+    assert.equal(await peekStage.getAttribute('data-peek-edge'), edge);
+    assert.equal(new URL(page.url()).searchParams.get('peek'), edge);
+    const drawn = await page.locator('#outfit-peek-canvas').evaluate((canvas) => {
+      const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      let opaque = 0;
+      for (let i = 3; i < pixels.length; i += 16) if (pixels[i] > 0) opaque++;
+      return { opaque, paws: document.querySelectorAll('#outfit-peek-paws .hachiware-peek:not([hidden]) > span').length };
+    });
+    assert.ok(drawn.opaque > 200 && drawn.paws === 2, `${edge} peek draws the headwear crop and two paws`);
+  }
+  if (capture) await peekStage.screenshot({ path: join(dirname(capture), 'website-outfit-peek.png') });
+  await peekStage.focus();
+  await page.keyboard.press('Escape');
+  await page.locator('#outfit-peek-canvas').waitFor({ state: 'hidden' });
+  assert.equal(await page.getByRole('button', { name: '边缘偷看' }).getAttribute('aria-pressed'), 'false');
+  assert.equal(new URL(page.url()).searchParams.has('peek'), false);
+
   await page.locator('#outfit-stage').dispatchEvent('drop', {
     dataTransfer: await page.evaluateHandle(async (model) => {
       const data = new DataTransfer();
@@ -149,8 +175,14 @@ try {
   await page.reload();
   await page.getByText('1 / 13 页 · 300 套', { exact: true }).waitFor();
   await page.getByText('刷新失败，显示缓存', { exact: false }).waitFor();
+  const deepLink = await context.newPage();
+  deepLink.on('pageerror', (error) => errors.push(String(error)));
+  await deepLink.goto(new URL(`outfits.html?outfit=${first.id}&peek=top`, base).href);
+  await deepLink.locator(`[data-loaded-outfit="${first.id}"][data-peek-edge="top"]`).waitFor();
+  await deepLink.locator('#outfit-peek-canvas').waitFor();
+  await deepLink.close();
   assert.deepEqual(errors, []);
-  console.log('300 条网页目录、分页、筛选、焦点、按需 GLB、快速切换、剪贴板、本地试穿/拖放与目录缓存通过');
+  console.log('300 条网页目录、分页、筛选、焦点、按需 GLB、快速切换、剪贴板、本地试穿/拖放、四边缘探头预览与目录缓存通过');
 } finally {
   await browser?.close();
   await new Promise((resolve) => server.httpServer.close(resolve));

@@ -2,6 +2,8 @@ import { catAudio } from '../vendor/kurocat/src/audio';
 import { KuroCatEngine3D } from '../vendor/kurocat/src/catEngine3d';
 import { HACHIWARE } from '../vendor/kurocat/src/catSkins';
 import { setInstalledOutfits, type OfficialOutfit } from '../vendor/kurocat/src/hachiwareOutfits';
+import { createEdgePeekView } from '../vendor/kurocat/src/edgePeekView';
+import type { ScreenEdge } from '../vendor/kurocat/src/screenEdgePeek';
 import classicIcon from '../vendor/kurocat/src/assets/hachiware/classic.png';
 
 import { marketAttribution, marketOutfits, marketPage, refreshMarketTags } from '../vendor/kurocat/src/hachiwareMarket';
@@ -21,6 +23,10 @@ const metaEl = document.querySelector<HTMLElement>('#current-outfit-meta')!;
 const prevButton = document.querySelector<HTMLButtonElement>('#prev-outfit-btn')!;
 const nextButton = document.querySelector<HTMLButtonElement>('#next-outfit-btn')!;
 const poseButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-pose]')];
+const peekEdgeTools = document.querySelector<HTMLElement>('#peek-edge-tools')!;
+const peekEdgeButtons = [...peekEdgeTools.querySelectorAll<HTMLButtonElement>('[data-edge]')];
+const peekCanvas = document.querySelector<HTMLCanvasElement>('#outfit-peek-canvas')!;
+const peekPaws = document.querySelector<HTMLElement>('#outfit-peek-paws')!;
 const patButton = document.querySelector<HTMLButtonElement>('#pat-btn')!;
 const resetButton = document.querySelector<HTMLButtonElement>('#reset-view-btn')!;
 
@@ -41,7 +47,15 @@ const spinner = document.querySelector<HTMLElement>('#stage-spinner')!;
 const retryButton = document.querySelector<HTMLButtonElement>('#retry-outfit-btn')!;
 let engine: KuroCatEngine3D | undefined;
 let typing = false;
+let peeking = false;
+let peekEdge: ScreenEdge = 'right';
 let typeTimer = 0;
+const peekView = createEdgePeekView(
+  canvas,
+  peekCanvas,
+  peekPaws,
+  () => ({ hachiware: true, pawColor: HACHIWARE.pawColor, pawOutlineColor: HACHIWARE.pawOutlineColor }),
+);
 let demoKey: number | undefined;
 let loadSeq = 0;
 let catalog: OfficialOutfit[] = [];
@@ -154,7 +168,13 @@ function stepOutfit(direction: 1 | -1): void {
 prevButton.addEventListener('click', () => stepOutfit(-1));
 nextButton.addEventListener('click', () => stepOutfit(1));
 stage.addEventListener('keydown', (event) => {
-  if (event.target !== stage || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+  if (event.target !== stage) return;
+  if (event.key === 'Escape' && peeking) {
+    event.preventDefault();
+    setPose('stand');
+    return;
+  }
+  if (peeking || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
   event.preventDefault();
   engine?.addOrbitDelta(event.key === 'ArrowLeft' ? -20 : 20, 0);
 });
@@ -165,15 +185,50 @@ function stopTyping(): void {
   demoKey = undefined;
 }
 
-function setPose(next: 'stand' | 'type'): void {
+function syncPeekUrl(): void {
+  const url = new URL(location.href);
+  if (peeking) url.searchParams.set('peek', peekEdge);
+  else url.searchParams.delete('peek');
+  history.replaceState(null, '', url);
+}
+
+function setPeekEdge(edge: ScreenEdge): void {
+  peekEdge = edge;
+  for (const button of peekEdgeButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.edge === edge));
+  }
+  if (peeking) {
+    stage.dataset.peekEdge = edge;
+    engine?.setEdgePeek(peekView.setEdge(edge));
+    status.textContent = poseHint();
+    syncPeekUrl();
+  }
+}
+
+for (const button of peekEdgeButtons) {
+  button.addEventListener('click', () => setPeekEdge(button.dataset.edge as ScreenEdge));
+}
+
+function setPose(next: 'stand' | 'type' | 'peek'): void {
   typing = next === 'type';
+  peeking = next === 'peek';
   stopTyping();
+  engine?.setEdgePeek(peeking ? peekView.setEdge(peekEdge) : peekView.setEdge(null));
+  if (peeking) {
+    stage.dataset.peekEdge = peekEdge;
+    engine?.resetOrbit();
+  } else {
+    delete stage.dataset.peekEdge;
+  }
+  peekEdgeTools.hidden = !peeking;
+  patButton.disabled = peeking;
   engine?.setKeyboardHidden(!typing);
   engine?.setHachiwareDeskPropsHidden(true);
   for (const button of poseButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.pose === next));
   }
   status.textContent = poseHint();
+  syncPeekUrl();
   if (!typing) return;
   const sequence = [...'HACHIWARE'];
   let index = 0;
@@ -192,6 +247,10 @@ function setPose(next: 'stand' | 'type'): void {
 }
 
 function poseHint(): string {
+  if (peeking) {
+    const label = { left: '左', right: '右', top: '上', bottom: '下' }[peekEdge];
+    return `小八正贴在屏幕${label}边缘探头，移动鼠标可让他看你`;
+  }
   return typing ? '小八正在坐姿打字' : '拖动小八可 360° 查看装扮';
 }
 
@@ -308,13 +367,16 @@ document.querySelector('#copy-prompt')?.addEventListener('click', async () => {
 });
 
 for (const button of poseButtons) {
-  button.addEventListener('click', () => setPose(button.dataset.pose === 'type' ? 'type' : 'stand'));
+  button.addEventListener('click', () => {
+    const next = button.dataset.pose;
+    setPose(next === 'type' || next === 'peek' ? next : 'stand');
+  });
 }
 resetButton.addEventListener('click', () => engine?.resetOrbit());
 
 let rubTimer = 0;
 patButton.addEventListener('click', () => {
-  if (!engine) return;
+  if (!engine || peeking) return;
   window.clearTimeout(rubTimer);
   const rub = (offset: number) => engine.onWindowCursor(0.5 + offset, 0.42, true);
   rub(0);
@@ -324,7 +386,7 @@ patButton.addEventListener('click', () => {
 
 let drag: { id: number; x: number; y: number; moved: boolean } | undefined;
 stage.addEventListener('pointerdown', (event) => {
-  if (!event.isPrimary || event.button !== 0 || !engine) return;
+  if (peeking || !event.isPrimary || event.button !== 0 || !engine) return;
   if ((event.target as HTMLElement).closest('button')) return;
   drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
   stage.setPointerCapture(event.pointerId);
@@ -410,7 +472,9 @@ async function refreshCatalog(): Promise<void> {
 refreshButton.addEventListener('click', () => { void refreshCatalog(); });
 
 async function bootstrap(): Promise<void> {
-  const requested = new URLSearchParams(location.search).get('outfit');
+  const params = new URLSearchParams(location.search);
+  const requested = params.get('outfit');
+  const requestedPeek = params.get('peek');
   const startedAt = loadSeq;
   try {
     catAudio.setEnabled(false);
@@ -419,15 +483,20 @@ async function bootstrap(): Promise<void> {
     engine.setKeyboardConfig('65', 'viewer');
     engine.setRenderScale(1.08);
     new ResizeObserver(() => engine?.resize()).observe(stage);
-    setPose('stand');
+    if (requestedPeek === 'left' || requestedPeek === 'right' || requestedPeek === 'top' || requestedPeek === 'bottom') {
+      setPeekEdge(requestedPeek);
+      setPose('peek');
+    } else {
+      setPose('stand');
+    }
     engine.start();
-    window.addEventListener('pagehide', stopTyping, { once: true });
+    window.addEventListener('pagehide', () => { stopTyping(); engine?.setEdgePeek(peekView.setEdge(null)); }, { once: true });
   } catch {
     engine = undefined;
     canvas.hidden = true;
     fallback.src = classicIcon;
     fallback.hidden = false;
-    for (const button of [...poseButtons, patButton, resetButton]) button.disabled = true;
+    for (const button of [...poseButtons, ...peekEdgeButtons, patButton, resetButton]) button.disabled = true;
     status.textContent = '当前浏览器无法开启 3D 试穿，已显示预览图。';
   }
   renderCards();
