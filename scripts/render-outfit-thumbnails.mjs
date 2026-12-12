@@ -2,15 +2,33 @@
 // from the desktop 3D engine. Run from the repository root after npm ci --prefix vendor/kurocat:
 //   node scripts/render-outfit-thumbnails.mjs [outDir]
 import { spawn } from 'node:child_process';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 const { chromium } = createRequire(new URL('../vendor/kurocat/package.json', import.meta.url))('playwright');
-const outfitsDir = new URL('../public/outfits/', import.meta.url).pathname;
-const outDir = process.argv[2] ?? outfitsDir;
-const catalog = JSON.parse(await readFile(join(outfitsDir, 'index.json'), 'utf8'));
-const outfits = catalog.outfits.filter((outfit) => outfit.thumbnail);
+const sourceDir = new URL('../public/outfits/', import.meta.url).pathname;
+const [outDir = sourceDir, manifest, cache] = process.argv.slice(2);
+const outfitsDir = manifest ? resolve(outDir) : sourceDir;
+const entries = manifest
+  ? JSON.parse(await readFile(manifest, 'utf8'))
+  : JSON.parse(await readFile(join(outfitsDir, 'index.json'), 'utf8')).outfits;
+const fileName = (outfit, ext) => `${outfit.id}-${outfit.version}.${ext}`;
+const cacheName = (outfit) => cache && join(cache, `${outfit.sha256}.png`);
+const outfits = [];
+if (cache) await mkdir(cache, { recursive: true });
+for (const outfit of entries.filter((entry) => entry.thumbnail)) {
+  if (cache) {
+    try {
+      await copyFile(cacheName(outfit), join(outDir, fileName(outfit, 'png')));
+      continue;
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+  }
+  outfits.push(outfit);
+}
+if (manifest && !outfits.length) process.exit(0);
 await mkdir(outDir, { recursive: true });
 
 const port = 1481;
@@ -35,8 +53,11 @@ try {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
-  await page.addInitScript(({ outfits, models }) => {
+  await page.exposeFunction('thumbnailBytes', async (id, version) =>
+    (await readFile(join(outfitsDir, fileName({ id, version }, 'glb')))).toString('base64'));
+  await page.addInitScript(() => {
     window.isTauri = true;
+    window.thumbnailOutfit = [];
     const calls = new Map();
     const listeners = new Map();
     let next = 0;
@@ -55,10 +76,12 @@ try {
         }
         if (command === 'get_cats') return [];
         if (command === 'get_app_version') return '5.3.0';
-        if (command === 'get_installed_outfits') return outfits;
-        if (command === 'get_official_outfits') return outfits;
+        if (command === 'get_installed_outfits') return window.thumbnailOutfit;
+        if (command === 'get_outfit_market') return { outfits: window.thumbnailOutfit };
         if (command === 'get_outfit_model') {
-          return Uint8Array.from(atob(models[args.id]), (c) => c.charCodeAt(0)).buffer;
+          const [item] = window.thumbnailOutfit;
+          if (item?.id !== args.id) throw new Error('Unexpected thumbnail model request');
+          return Uint8Array.from(atob(await window.thumbnailBytes(item.id, item.version)), (c) => c.charCodeAt(0)).buffer;
         }
         if (command === 'plugin:event|listen') {
           listeners.set(args.event, [...(listeners.get(args.event) ?? []), args.handler]);
@@ -67,12 +90,6 @@ try {
         return null;
       },
     };
-  }, {
-    outfits,
-    models: Object.fromEntries(await Promise.all(outfits.map(async (outfit) => [
-      outfit.id,
-      (await readFile(join(outfitsDir, `${outfit.id}-${outfit.version}.glb`))).toString('base64'),
-    ]))),
   });
 
   await page.goto(`http://127.0.0.1:${port}/`);
@@ -86,13 +103,22 @@ try {
   });
 
   const targets = [
-    { id: 'classic', sha256: null, fileName: 'classic.png' },
-    ...outfits.map((outfit) => ({
-      id: outfit.id, sha256: outfit.sha256, fileName: `${outfit.id}-${outfit.version}.png`,
-    })),
+    ...(manifest ? [] : [{ id: 'classic', sha256: null }]),
+    ...outfits,
   ];
   for (const target of targets) {
-    await page.evaluate(({ id }) => {
+    if (cache && target.sha256) {
+      try {
+        await copyFile(cacheName(target), join(outDir, fileName(target, 'png')));
+        continue;
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+      }
+    }
+    await page.evaluate(async (outfit) => {
+      const { setInstalledOutfits } = await import('/src/hachiwareOutfits.ts');
+      window.thumbnailOutfit = outfit.sha256 ? [outfit] : [];
+      setInstalledOutfits(window.thumbnailOutfit);
       const engine = window.thumbEngine;
       cancelAnimationFrame(engine.rafId);
       clearTimeout(engine.idleTimer);
@@ -100,8 +126,8 @@ try {
       engine.nextIdleAct = engine.nextBlink = Infinity;
       engine.setKeyboardHidden(true);
       engine.setHachiwareDeskPropsHidden(true);
-      engine.setHachiwareOutfit(id);
-    }, { id: target.id });
+      await engine.loadHachiwareOutfit(outfit.id);
+    }, target);
     await page.waitForFunction(({ id, sha256 }) => {
       const model = window.thumbEngine?.hachiware;
       return sha256
@@ -120,8 +146,10 @@ try {
       engine.renderer.render(engine.scene, engine.camera);
       return engine.renderer.domElement.toDataURL('image/png').split(',')[1];
     });
-    await writeFile(join(outDir, target.fileName), Buffer.from(base64, 'base64'));
-    console.log(`Rendered ${target.fileName}`);
+    const filename = target.sha256 ? fileName(target, 'png') : 'classic.png';
+    await writeFile(join(outDir, filename), Buffer.from(base64, 'base64'));
+    if (cache && target.sha256) await copyFile(join(outDir, filename), cacheName(target));
+    console.log(`Rendered ${filename}`);
   }
   if (errors.length) throw new Error(errors.join('\n'));
 } finally {

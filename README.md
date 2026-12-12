@@ -10,16 +10,47 @@ npm ci --prefix vendor/kurocat
 node vendor/kurocat/node_modules/vite/bin/vite.js
 ```
 
-GitHub Pages 发布 Vite 构建产物 `dist/`。
+GitHub Pages 发布 Vite 构建产物 `dist/`。本地浏览与 Pages 相同的市场目录时，先用 Node.js 22 构建发布产物：
+
+```sh
+npm ci
+node vendor/kurocat/node_modules/vite/bin/vite.js build
+mkdir -p .outfit-preview
+node scripts/publish-market.mjs dist/outfits .outfit-preview/thumbnails.json
+node vendor/kurocat/node_modules/playwright/cli.js install chromium
+node scripts/render-outfit-thumbnails.mjs dist/outfits .outfit-preview/thumbnails.json .outfit-preview/thumbs
+node vendor/kurocat/node_modules/vite/bin/vite.js preview
+```
 
 ## 官方装扮资源
 
-`public/outfits/index.json` 是桌宠读取的静态目录。GLB 和预览 PNG 与目录一起发布到 `outfits/`。每个条目使用稳定的小写 ID，`classic` 保留给客户端的原版外观。更新模型时递增版本并写入对应的文件大小与 SHA-256。`rigVersion: 1` 对应第一版小八挂点，支持 GLB 根节点 `head` 和 `body`，身体网格可提供 `seated` 形变与名为 `sleeves` 的无光照材质网格。开启 `thumbnail` 后，客户端读取与 GLB 同名的 PNG。可选的 `holidayDates` 以本地日期的月、日为一组，供已下载的装扮自动换装。
+`public/outfits/index.json` 是官方装扮的发布输入。GLB 和预览 PNG 与目录一起发布到 `outfits/`。每个条目使用稳定的小写 ID，`classic` 保留给客户端的原版外观。更新模型时递增版本并写入对应的文件大小与 SHA-256。`rigVersion: 1` 对应第一版小八挂点，支持 GLB 根节点 `head` 和 `body`，身体网格可提供 `seated` 形变与名为 `sleeves` 的无光照材质网格。开启 `thumbnail` 后，客户端读取与 GLB 同名的 PNG。可选的 `holidayDates` 以本地日期的月、日为一组，供已下载的装扮自动换装。
 
 准备子模块依赖后，可运行 `node scripts/generate-raincoat.mjs` 和 `node scripts/generate-christmas.mjs` 重出对应模型和目录条目。已发布的资源应使用新版本号。预览图使用 `node scripts/render-outfit-thumbnails.mjs` 从桌面端 3D 引擎实渲染生成（含 `classic.png` 原版，统一 420×440 透明背景、无键盘站姿和相同相机比例），只更新预览图时无需递增模型版本号。
 
 ## 装扮展示页
 
-`outfits.html`（`https://kyle-z.com/chiikawa-hachiware/outfits.html`）读取 `public/outfits/index.json`，用 `KuroCatEngine3D` 实时渲染官方装扮，支持切换装扮、站立/坐姿打字、拖动 360° 旋转视角。支持 `?outfit=<id>` 参数直达指定装扮（如 `outfits.html?outfit=official-snail-raincoat`），桌宠客户端的「实机演示」入口会跳转到该页面。
+`outfits.html`（`https://kyle-z.com/chiikawa-hachiware/outfits.html`）读取发布后的 `outfits/index-v2.json`，用 `KuroCatEngine3D` 实时渲染装扮，支持切换装扮、站立/坐姿打字、拖动 360° 旋转视角。支持 `?outfit=<id>` 参数直达指定装扮（如 `outfits.html?outfit=official-snail-raincoat`），桌宠客户端的「实机演示」入口会跳转到该页面。
 
 蜗牛雨衣参考原作的浅黄兜帽、透明短帽檐、触角、紫色口袋和背部蜗牛壳，袖子随前爪移动。[原作《レインコート》](https://x.com/ngnchiikawa/status/1399837284413837319) · [原作侧面参考](https://x.com/ngnchiikawa/status/1400888810930507782) · [动画第 142 话图集](https://mezamashi.media/articles/gallery/9447)
+
+## 手动投稿
+
+模型、公开署名、素材来源及分发授权在 GitHub fork 和 PR 提交时即公开。
+
+1. 在装扮页选择「试穿本地文件」，检查站立、坐姿打字及旋转。
+2. fork 本仓库，安装依赖 `npm ci`。准备元数据 JSON（字段见[投稿 Skill](skills/hachiware-outfit/SKILL.md)）。
+3. 运行 `node scripts/outfit.mjs prepare <新草稿目录> <模型.glb> <元数据.json>`。把生成的两个文件加入 `submissions/<id>/<version>/`，向本仓库 `main` 提交 PR。可在新建 PR URL 加 `?template=outfit.md` 使用投稿模板。
+4. 等待维护者试穿并确认分发授权。更新投稿时，已合并的路径保持原样，下一版本用新目录。
+
+## 维护者审核与发布
+
+首次合并投稿基础设施后，在 GitHub 为 `main` 建立规则，要求通过 PR 合并、至少一位有写权限的维护者批准、为投稿启用 CODEOWNERS 审批、更新后驳回旧批准，并要求 GitHub Actions 的 **outfit-submission** 检查成功。要求分支与 `main` 同步，移除常规绕过权限。先用测试投稿 PR 确认必需检查关联到提交，再开放投稿。检查使用目标分支的代码，只从 Git 对象读取投稿文件。
+
+本地审核可用 `node scripts/outfit.mjs preview <包含 outfit.json 和 model.glb 的目录>`。核对显示的 SHA-256、署名、来源及许可，再检查站立、坐姿打字和旋转。需补件时在 GitHub 请求修改，审批当前版本后合并。
+
+Pages 从已合并的 `main` 构建。保留 `public/outfits/index.json` 作为官方旧款清单，搭配 `market.json` 和社区稿生成 `index.json`（兼容旧客户端，最多 128 条／64 KiB，官方优先）与 `index-v2.json`（最多 500 条／512 KiB）。同次发布版本化 GLB 和小八 3D 渲染的 PNG。站点构建超过 Pages 的 1 GB 硬上限时失败，容量按实际文件计。
+
+普通下架在 `market.json` 的 `withdrawn` 加入 ID，随后从目录移除。已安装的桌宠仍可离线穿戴。要回退，使用旧 GLB 内容和更高版本号提交新版本。重新上架由维护者同时处理下架记录。
+
+官网用 `vendor/kurocat` submodule 引用桌宠引擎。更新引用时先让对应引擎提交可从桌宠仓库公开获取，再部署官网。

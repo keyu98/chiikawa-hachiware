@@ -1,2 +1,5 @@
 /dist/
 /.vite/
+
+/node_modules/
+/.outfit-preview/

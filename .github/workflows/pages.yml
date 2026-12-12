@@ -3,44 +3,60 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
-    paths:
-      - index.html
-      - assets/**
-      - public/outfits/**
-      - vite.config.ts
-      - .gitmodules
-      - vendor/kurocat
-      - .github/workflows/pages.yml
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm ci --prefix vendor/kurocat
+      - run: node vendor/kurocat/node_modules/vite/bin/vite.js build
+      - run: node scripts/publish-market.mjs dist/outfits "$RUNNER_TEMP/outfit-thumbnails.json"
+      - id: engine
+        run: echo "sha=$(git rev-parse HEAD:vendor/kurocat)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: .outfit-preview/thumbs
+          key: outfit-thumbs-${{ runner.os }}-${{ steps.engine.outputs.sha }}-${{ hashFiles('scripts/render-outfit-thumbnails.mjs') }}-${{ hashFiles('submissions/**/outfit.json') }}
+          restore-keys: outfit-thumbs-${{ runner.os }}-${{ steps.engine.outputs.sha }}-${{ hashFiles('scripts/render-outfit-thumbnails.mjs') }}-
+      - if: hashFiles('submissions/**/model.glb') != ''
+        run: node vendor/kurocat/node_modules/playwright/cli.js install --with-deps chromium
+      - run: node scripts/render-outfit-thumbnails.mjs dist/outfits "$RUNNER_TEMP/outfit-thumbnails.json" .outfit-preview/thumbs
+      - run: cp vendor/kurocat/LICENSE dist/kurocat-LICENSE.txt
+      - name: Check published site size
+        run: |
+          bytes=$(du -sb dist | cut -f1)
+          echo "GitHub Pages artifact contains $bytes bytes"
+          test "$bytes" -lt 1000000000
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
   deploy:
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: true
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm ci --prefix vendor/kurocat
-      - run: node vendor/kurocat/node_modules/vite/bin/vite.js build
-      - run: cp vendor/kurocat/LICENSE dist/kurocat-LICENSE.txt
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
       - id: deployment
         uses: actions/deploy-pages@v4

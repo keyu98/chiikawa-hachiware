@@ -1,0 +1,114 @@
+// Run after the Pages build and publish-market.mjs. Pass a generated local .glb and an optional screenshot path.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { basename, join } from 'node:path';
+import { chromium } from '../vendor/kurocat/node_modules/playwright/index.mjs';
+import { preview } from '../vendor/kurocat/node_modules/vite/dist/node/index.js';
+
+const [localModel, capture] = process.argv.slice(2);
+assert.ok(localModel, 'Provide a local GLB for the browser test');
+const market = JSON.parse(await readFile('dist/outfits/index-v2.json'));
+const legacy = JSON.parse(await readFile('dist/outfits/index.json'));
+assert.equal(market.schemaVersion, 2);
+assert.equal(legacy.schemaVersion, 1);
+assert.ok(legacy.outfits.length <= 128);
+const fixtures = ['christmas', 'official-snail-raincoat'].map((id) => {
+  const entry = market.outfits.find((item) => item.id === id);
+  assert.ok(entry && legacy.outfits.some((item) => item.id === id && item.sha256 === entry.sha256));
+  return entry;
+});
+const [first, second] = fixtures;
+const samples = Array.from({ length: 298 }, (_, index) => ({
+  ...first, id: `community-sample-${index}`, name: `样本 ${index}`, author: '社区作者',
+  source: 'community', thumbnail: false, tags: index === 297 ? ['特别主题'] : ['样本'], publishedAt: '2026-12-01',
+}));
+
+const server = await preview({ preview: { host: '127.0.0.1', port: 4183, strictPort: true } });
+let browser;
+try {
+  const base = server.resolvedUrls.local[0];
+  browser = await chromium.launch({
+    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+    args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+  });
+  const context = await browser.newContext({ viewport: { width: 1220, height: 960 }, permissions: ['clipboard-read', 'clipboard-write'] });
+  const page = await context.newPage();
+  const requests = [];
+  const errors = [];
+  let offline = false;
+  page.on('request', (request) => { requests.push({ url: request.url(), method: request.method() }); });
+  page.on('pageerror', (error) => errors.push(String(error)));
+  await page.route('**/outfits/index-v2.json', (route) => offline
+    ? route.fulfill({ status: 503 }) : route.fulfill({ json: { schemaVersion: 2, outfits: [...fixtures, ...samples] } }));
+  let finishFirst;
+  const pending = new Promise((resolve) => { finishFirst = resolve; });
+  await page.route(`**/outfits/${first.id}-${first.version}.glb`, async (route) => {
+    await pending;
+    await route.fulfill({ path: join('dist/outfits', `${first.id}-${first.version}.glb`) });
+  });
+
+  await page.goto(new URL('outfits.html', base).href);
+  const results = page.locator('#outfit-list .outfit-card');
+  const modelRequests = () => requests.filter(({ url }) => url.endsWith('.glb'));
+  await page.getByText('显示 23 / 300 套', { exact: false }).waitFor();
+  assert.equal(await results.count(), 24);
+  assert.deepEqual(modelRequests(), []);
+
+  await page.getByRole('button', { name: '显示更多' }).click();
+  assert.equal(await results.count(), 48);
+  assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('outfit-card')), true);
+  await page.getByRole('searchbox').fill('社区作者');
+  await page.getByLabel('装扮来源').selectOption('community');
+  await page.getByLabel('装扮主题').selectOption('特别主题');
+  assert.match(await results.last().textContent(), /样本 297/);
+  assert.equal(await results.count(), 2);
+  assert.deepEqual(modelRequests(), []);
+
+  await page.getByRole('searchbox').fill('');
+  await page.getByLabel('装扮来源').selectOption('official');
+  await page.getByLabel('装扮主题').selectOption('');
+  await page.locator(`[data-outfit="${first.id}"]`).click();
+  await page.locator(`[data-outfit="${second.id}"]`).click();
+  await page.locator(`[data-loaded-outfit="${second.id}"]`).waitFor();
+  finishFirst();
+  await page.waitForResponse(`**/outfits/${first.id}-${first.version}.glb`).then((response) => response.finished());
+  assert.equal(await page.locator('#outfit-stage').getAttribute('data-loaded-outfit'), second.id);
+
+  const unchanged = modelRequests().length;
+  await page.getByRole('button', { name: '复制给 AI' }).click();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  assert.match(copied, /raw\.githubusercontent\.com\/keyu98\/chiikawa-hachiware\/main\/skills\/hachiware-outfit\/SKILL\.md/);
+
+  await page.locator('#local-outfit-file').setInputFiles(localModel);
+  await page.locator('[data-loaded-outfit="local-preview"]').waitFor();
+  assert.equal(await page.locator('#current-outfit-name').textContent(), basename(localModel));
+  await page.getByRole('button', { name: '坐姿打字' }).click();
+  assert.equal(await page.getByRole('button', { name: '坐姿打字' }).getAttribute('aria-pressed'), 'true');
+  await page.locator('#outfit-stage').focus();
+  await page.keyboard.press('ArrowLeft');
+  await page.getByRole('button', { name: '站立展示' }).click();
+  if (capture) await page.locator('#outfit-stage').screenshot({ path: capture });
+  await page.locator('#outfit-stage').dispatchEvent('drop', {
+    dataTransfer: await page.evaluateHandle(async (model) => {
+      const data = new DataTransfer();
+      data.items.add(new File([new Uint8Array(model)], 'renamed-local.glb', { type: 'model/gltf-binary' }));
+      return data;
+    }, Array.from(await readFile(localModel))),
+  });
+  await page.locator('[data-loaded-outfit="local-preview"]').waitFor();
+  assert.equal(await page.locator('#current-outfit-name').textContent(), 'renamed-local.glb');
+  assert.equal(modelRequests().length, unchanged);
+  assert.ok(requests.every(({ method }) => method === 'GET'));
+
+  offline = true;
+  await page.getByRole('button', { name: '刷新目录' }).click();
+  await page.getByText('刷新失败，显示缓存', { exact: false }).waitFor();
+  await page.reload();
+  await page.getByText('显示 23 / 300 套', { exact: false }).waitFor();
+  await page.getByText('刷新失败，显示缓存', { exact: false }).waitFor();
+  assert.deepEqual(errors, []);
+  console.log('300 条网页目录、分页、筛选、焦点、按需 GLB、快速切换、剪贴板、本地试穿/拖放与目录缓存通过');
+} finally {
+  await browser?.close();
+  await new Promise((resolve) => server.httpServer.close(resolve));
+}
