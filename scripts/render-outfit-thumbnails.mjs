@@ -12,7 +12,7 @@ const [outDir = sourceDir, manifest, cache] = process.argv.slice(2);
 const outfitsDir = manifest ? resolve(outDir) : sourceDir;
 const entries = manifest
   ? JSON.parse(await readFile(manifest, 'utf8'))
-  : JSON.parse(await readFile(join(outfitsDir, 'index.json'), 'utf8')).outfits;
+  : JSON.parse(await readFile(new URL('../market.json', import.meta.url), 'utf8')).official;
 const fileName = (outfit, ext) => `${outfit.id}-${outfit.version}.${ext}`;
 const cacheName = (outfit) => cache && join(cache, `${outfit.sha256}.png`);
 const outfits = [];

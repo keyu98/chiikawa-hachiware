@@ -9,7 +9,7 @@ import { inspectOutfitGlb, MAX_MODEL_BYTES } from './outfit-glb.mjs';
 
 const CLASSIC = { id: 'classic', name: '原版', version: 0, rigVersion: 1, sha256: '', bytes: 0 };
 const LOCAL_ID = 'local-preview';
-const CACHE_KEY = 'hachiware-market-v2';
+const CACHE_KEY = 'hachiware-market';
 const stage = document.querySelector<HTMLElement>('#outfit-stage')!;
 const canvas = document.querySelector<HTMLCanvasElement>('#outfit-canvas')!;
 const fallback = document.querySelector<HTMLImageElement>('#stage-fallback')!;
@@ -391,7 +391,7 @@ async function refreshCatalog(): Promise<void> {
   refreshButton.setAttribute('aria-busy', 'true');
   catalogStatus.textContent = '正在刷新目录…';
   try {
-    const response = await fetch('./outfits/index-v2.json', { cache: 'no-cache' });
+    const response = await fetch('./outfits/index.json', { cache: 'no-cache' });
     if (!response.ok) throw new Error(`目录读取失败 (${response.status})`);
     const text = await response.text();
     const at = Date.now();

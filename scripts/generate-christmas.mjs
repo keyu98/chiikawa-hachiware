@@ -119,11 +119,11 @@ head.traverse((mesh) => {
 const scene = new Scene();
 scene.add(head);
 const bytes = Buffer.from(await new GLTFExporter().parseAsync(scene, { binary: true }));
-const indexPath = join(output, 'index.json');
-const catalog = JSON.parse(await readFile(indexPath, 'utf8'));
-const entry = catalog.outfits.find(({ id }) => id === 'christmas');
-assert.ok(entry, 'Add the Christmas outfit metadata to public/outfits/index.json before exporting');
+const marketFile = new URL('../market.json', import.meta.url);
+const market = JSON.parse(await readFile(marketFile, 'utf8'));
+const entry = market.official.find(({ id }) => id === 'christmas');
+assert.ok(entry, 'Add the Christmas outfit metadata to market.json before exporting');
 Object.assign(entry, { version, sha256: createHash('sha256').update(bytes).digest('hex'), bytes: bytes.length });
 await writeFile(join(output, `${entry.id}-${version}.glb`), bytes);
-await writeFile(indexPath, `${JSON.stringify(catalog, null, 2)}\n`);
+await writeFile(marketFile, `${JSON.stringify(market, null, 2)}\n`);
 console.log(`${entry.id} ${entry.bytes} bytes ${entry.sha256}`);

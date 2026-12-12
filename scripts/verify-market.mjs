@@ -1,7 +1,7 @@
 // Run after the Pages build and publish-market.mjs. Pass a generated local .glb and an optional screenshot path.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { basename, dirname, join } from 'node:path';
 import { chromium } from '../vendor/kurocat/node_modules/playwright/index.mjs';
@@ -9,14 +9,12 @@ import { preview } from '../vendor/kurocat/node_modules/vite/dist/node/index.js'
 
 const [localModel, capture] = process.argv.slice(2);
 assert.ok(localModel, 'Provide a local GLB for the browser test');
-const market = JSON.parse(await readFile('dist/outfits/index-v2.json'));
-const legacy = JSON.parse(await readFile('dist/outfits/index.json'));
+assert.deepEqual((await readdir('dist/outfits')).filter((file) => file.endsWith('.json')), ['index.json']);
+const market = JSON.parse(await readFile('dist/outfits/index.json'));
 assert.equal(market.schemaVersion, 2);
-assert.equal(legacy.schemaVersion, 1);
-assert.ok(legacy.outfits.length <= 128);
 const fixtures = ['christmas', 'official-snail-raincoat'].map((id) => {
   const entry = market.outfits.find((item) => item.id === id);
-  assert.ok(entry && legacy.outfits.some((item) => item.id === id && item.sha256 === entry.sha256));
+  assert.ok(entry);
   assert.equal(entry.author, '桌宠原作者');
   return entry;
 });
@@ -45,7 +43,7 @@ try {
   let offline = false;
   page.on('request', (request) => { requests.push({ url: request.url(), method: request.method() }); });
   page.on('pageerror', (error) => errors.push(String(error)));
-  await page.route('**/outfits/index-v2.json', (route) => offline
+  await page.route('**/outfits/index.json', (route) => offline
     ? route.fulfill({ status: 503 }) : route.fulfill({ body: sampleCatalog, contentType: 'application/json' }));
   await page.route('**/outfits/community-sample-*.png', (route) =>
     route.fulfill({ body: fixtureThumbnail, contentType: 'image/png' }));
@@ -92,7 +90,7 @@ try {
 
   await page.getByRole('button', { name: '上一页' }).click();
   assert.deepEqual(await mountedIds(), firstIds);
-  assert.equal(requests.filter(({ url }) => url.endsWith('/outfits/index-v2.json')).length, 1);
+  assert.equal(requests.filter(({ url }) => url.endsWith('/outfits/index.json')).length, 1);
   assert.deepEqual(modelRequests(), []);
   console.log(`Website 300 outfits: catalog ${catalogBytes} bytes raw / ${gzipSync(sampleCatalog).length} bytes gzip; page 1 thumbnails ${firstThumbnails.size}, page 2 new thumbnails ${secondThumbnails.length}`);
   await page.getByRole('searchbox').fill('社区作者');

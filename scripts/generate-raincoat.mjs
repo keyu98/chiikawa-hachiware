@@ -210,21 +210,11 @@ const scene = new THREE.Scene();
 scene.add(head, body);
 const buffer = Buffer.from(await new GLTFExporter().parseAsync(scene, { binary: true }));
 const output = new URL('../public/outfits/', import.meta.url);
-const entry = {
-  id: 'official-snail-raincoat',
-  name: '蜗牛雨衣',
-  version: 2,
-  rigVersion: 1,
-  thumbnail: true,
-  sha256: createHash('sha256').update(buffer).digest('hex'),
-  bytes: buffer.length,
-};
-const index = new URL('index.json', output);
-const catalog = await readFile(index, 'utf8').then(JSON.parse).catch((error) => {
-  if (error.code !== 'ENOENT') throw error;
-  return { schemaVersion: 1, outfits: [] };
-});
-catalog.outfits = [...catalog.outfits.filter(({ id }) => id !== entry.id), entry];
+const marketFile = new URL('../market.json', import.meta.url);
+const market = JSON.parse(await readFile(marketFile, 'utf8'));
+const entry = market.official.find(({ id }) => id === 'official-snail-raincoat');
+if (!entry) throw new Error('Add the snail raincoat metadata to market.json before exporting');
+Object.assign(entry, { version: 2, sha256: createHash('sha256').update(buffer).digest('hex'), bytes: buffer.length });
 await writeFile(new URL(`${entry.id}-${entry.version}.glb`, output), buffer);
-await writeFile(index, `${JSON.stringify(catalog, null, 2)}\n`);
+await writeFile(marketFile, `${JSON.stringify(market, null, 2)}\n`);
 console.log(`${entry.id} ${entry.bytes} bytes ${entry.sha256}`);

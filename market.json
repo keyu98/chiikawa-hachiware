@@ -1,7 +1,43 @@
 {
-  "official": {
-    "christmas": { "author": "桌宠原作者", "tags": ["节日"], "publishedAt": "2026-12-11" },
-    "official-snail-raincoat": { "author": "桌宠原作者", "tags": ["雨衣"], "publishedAt": "2026-12-11" }
-  },
+  "official": [
+    {
+      "id": "christmas",
+      "name": "圣诞装扮",
+      "version": 1,
+      "rigVersion": 1,
+      "thumbnail": true,
+      "sha256": "f7686e8f3d99b90a7e57f62c2f6582737b68e76dd8d363fc4204c244959d15fe",
+      "bytes": 542084,
+      "holidayDates": [
+        [
+          12,
+          24
+        ],
+        [
+          12,
+          25
+        ]
+      ],
+      "author": "桌宠原作者",
+      "tags": [
+        "节日"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "official-snail-raincoat",
+      "name": "蜗牛雨衣",
+      "version": 2,
+      "rigVersion": 1,
+      "thumbnail": true,
+      "sha256": "e57e8c38bf0e08d6b19bf06e3040c9e9ea5ffac21e9520ab07c1495105836cca",
+      "bytes": 971128,
+      "author": "桌宠原作者",
+      "tags": [
+        "雨衣"
+      ],
+      "publishedAt": "2026-12-11"
+    }
+  ],
   "withdrawn": []
 }
