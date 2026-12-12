@@ -124,7 +124,7 @@ function mount(engine: KuroCatEngine3D, edges: CanvasRenderingContext2D) {
         const { clientWidth: width, clientHeight: height } = stage;
         if (!head || !width || !height) return;
         const bounds: HeadBounds = mirrorHead ? [1 - head[2], head[1], 1 - head[0], head[3]] : head;
-        edgeFrame = placeCatAtEdge(side, bounds, width, height, .51);
+        edgeFrame = placeCatAtEdge(side, bounds, width, height, .51, { hachiware: true });
         if (!edgeFrame) return;
         if (edgeCanvas.width !== desk.width) edgeCanvas.width = desk.width;
         if (edgeCanvas.height !== desk.height) edgeCanvas.height = desk.height;

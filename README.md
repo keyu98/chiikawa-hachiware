@@ -44,7 +44,7 @@ node scripts/render-outfit-thumbnails.mjs public/outfits .outfit-preview/winter.
 
 ## 装扮展示页
 
-`outfits.html`（`https://kyle-z.com/chiikawa-hachiware/outfits.html`）读取发布后的 `outfits/index.json`，用 `KuroCatEngine3D` 实时渲染装扮，支持切换装扮、站立/坐姿打字、拖动 360° 旋转视角。支持 `?outfit=<id>` 参数直达指定装扮（如 `outfits.html?outfit=official-snail-raincoat`），桌宠客户端的「实机演示」入口会跳转到该页面。
+`outfits.html`（`https://kyle-z.com/chiikawa-hachiware/outfits.html`）读取发布后的 `outfits/index.json`，用 `KuroCatEngine3D` 实时渲染装扮，支持切换装扮、站立/坐姿打字、拖动 360° 旋转视角，以及「边缘偷看」预览（左、右、上、下四个屏幕边缘，与桌面端共用 `vendor/kurocat/src/edgePeekView.ts` 的画面合成与爪子样式）。支持 `?outfit=<id>` 参数直达指定装扮（如 `outfits.html?outfit=official-snail-raincoat`），可加 `&peek=left|right|top|bottom` 直达边缘探头预览；桌宠客户端的「实机演示」入口会跳转到该页面。
 
 蜗牛雨衣参考原作的浅黄兜帽、透明短帽檐、触角、紫色口袋和背部蜗牛壳，袖子随前爪移动。[原作《レインコート》](https://x.com/ngnchiikawa/status/1399837284413837319) · [原作侧面参考](https://x.com/ngnchiikawa/status/1400888810930507782) · [动画第 142 话图集](https://mezamashi.media/articles/gallery/9447)
 

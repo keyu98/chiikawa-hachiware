@@ -135,6 +135,9 @@ button, a { font: inherit; }
   right: 10px;
   bottom: 8px;
   z-index: 2;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.8);
   color: #4a667e;
   font-size: 12px;
   pointer-events: none;
@@ -201,6 +204,24 @@ button, a { font: inherit; }
 .stage-actions button { border-color: #d6e6f1; background: #f7fbfe; }
 .mode-pills button:hover, .stage-actions button:hover { background: #e8f4fb; }
 .stage-hint { margin-top: 8px; color: var(--ink-soft); font-size: 12px; }
+#outfit-peek-canvas, #outfit-peek-paws { z-index: 1; }
+.stage[data-peek-edge] { cursor: default; }
+.stage[data-peek-edge] .stage-floor { display: none; }
+.stage[data-peek-edge]::after {
+  position: absolute;
+  z-index: 2;
+  background: linear-gradient(90deg, #8fb8d2, #b9d9ec);
+  box-shadow: 0 0 0 1px #ffffffb3;
+  pointer-events: none;
+  content: "";
+}
+.stage[data-peek-edge="left"]::after { inset: 0 auto 0 0; width: 5px; }
+.stage[data-peek-edge="right"]::after { inset: 0 0 0 auto; width: 5px; }
+.stage[data-peek-edge="top"]::after { inset: 0 0 auto 0; height: 5px; background: linear-gradient(#8fb8d2, #b9d9ec); }
+.stage[data-peek-edge="bottom"]::after { inset: auto 0 0 0; height: 5px; background: linear-gradient(#b9d9ec, #8fb8d2); }
+.peek-tools { justify-content: flex-start; align-items: center; margin-top: 8px; }
+.peek-tools-label { color: var(--ink-soft); font-size: 12px; font-weight: 650; }
+.stage-actions button:disabled { opacity: .45; cursor: default; }
 
 .outfit-panel { padding: 16px; }
 .outfit-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
