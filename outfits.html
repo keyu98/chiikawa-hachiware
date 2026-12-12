@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>小八装扮 — 3D 实机试穿 | Chiikawa 小八桌宠</title>
-<meta name="description" content="在线试穿小八桌宠的官方装扮：蜗牛雨衣、圣诞装扮等。360° 旋转查看 3D 实机渲染效果，并在桌面版一键下载穿戴。">
+<meta name="description" content="浏览和试穿小八桌宠装扮，或选择本地 GLB 进行 3D 预览。">
 <link rel="stylesheet" href="./assets/outfits.css">
 <script type="module" src="./assets/outfits.ts"></script>
 </head>
@@ -21,9 +21,12 @@
 
   <main class="wrap">
     <section class="gallery-hero">
-      <span class="hero-badge">OFFICIAL OUTFITS</span>
       <h1>小八<span class="accent">装扮</span></h1>
-      <p class="sub">在这里实时 3D 试穿小八的官方装扮。点击两侧箭头或装扮卡片即可换装，拖动小八可以 360° 旋转查看衣服细节。</p>
+      <p class="sub">浏览桌宠原作者和社区发布的装扮，或用本地 GLB 给小八试穿。</p>
+      <div class="gallery-actions">
+        <a class="btn primary" href="#submit-outfit">投稿装扮</a>
+        <button type="button" class="btn secondary" id="choose-local">试穿本地文件</button>
+      </div>
     </section>
 
     <section class="gallery-grid" aria-label="装扮试穿">
@@ -34,11 +37,11 @@
             <p id="current-outfit-meta">小八的经典造型</p>
           </div>
         </div>
-        <div class="stage" id="outfit-stage">
+        <div class="stage" id="outfit-stage" tabindex="0" aria-label="3D 试穿区，按左右方向键旋转">
           <div class="stage-floor" aria-hidden="true"></div>
           <canvas id="outfit-canvas" aria-label="小八 3D 装扮试穿区"></canvas>
           <img class="stage-fallback" id="stage-fallback" alt="" hidden>
-          <span class="stage-counter" id="stage-counter" aria-hidden="true">1 / 1</span>
+
           <button type="button" class="stage-arrow prev" id="prev-outfit-btn" aria-label="上一套装扮">‹</button>
           <button type="button" class="stage-arrow next" id="next-outfit-btn" aria-label="下一套装扮">›</button>
           <p class="stage-loading" id="stage-status" role="status">正在加载 3D 模型…</p>
@@ -54,21 +57,46 @@
             <button type="button" data-pose="type" aria-pressed="false">坐姿打字</button>
           </div>
           <div class="stage-actions">
+            <button type="button" id="classic-outfit-btn" aria-pressed="true">原版</button>
             <button type="button" id="pat-btn">摸摸头</button>
             <button type="button" id="reset-view-btn">重置视角</button>
           </div>
         </div>
-        <p class="stage-hint">提示：点击两侧箭头或按 ← → 键切换装扮；按住并左右拖动可 360° 旋转视角。</p>
+        <input type="file" id="local-outfit-file" accept=".glb,model/gltf-binary" hidden>
+        <p class="stage-hint">将 GLB 拖入试穿区可直接打开。拖动小八或聚焦试穿区后按左右方向键旋转。</p>
       </div>
 
       <div class="outfit-panel">
         <div class="outfit-panel-header">
-          <h2>选择装扮</h2>
-          <span id="catalog-status" role="status"></span>
+          <h2>装扮市场</h2>
+          <button type="button" id="catalog-refresh">刷新目录</button>
         </div>
+        <div class="market-filters">
+          <input type="search" id="market-search" placeholder="搜索名称或作者" aria-label="搜索名称或作者">
+          <select id="market-source" aria-label="装扮来源"><option value="">全部来源</option><option value="official">桌宠原作者</option><option value="community">社区</option></select>
+          <select id="market-tag" aria-label="装扮主题"><option value="">全部主题</option></select>
+          <select id="market-sort" aria-label="排列顺序"><option value="date">最新上架</option><option value="name">名称</option></select>
+        </div>
+        <p id="catalog-status" role="status"></p>
+        <nav class="market-pagination" aria-label="装扮市场分页" hidden>
+          <button type="button" id="market-prev" aria-controls="outfit-list" disabled>上一页</button>
+          <span id="market-page" role="status"></span>
+          <button type="button" id="market-next" aria-controls="outfit-list" disabled>下一页</button>
+        </nav>
         <div class="outfit-list" id="outfit-list" role="group" aria-label="可选装扮"></div>
         <noscript><p class="noscript">启用 JavaScript 即可在线 3D 试穿装扮。</p></noscript>
       </div>
+    </section>
+
+    <section class="wear-guide" id="submit-outfit" aria-labelledby="submit-title">
+      <h2 id="submit-title">投稿装扮</h2>
+      <p>把指令和参考图、描述或 GLB 交给有文件及终端权限的 AI。试穿在浏览器本机完成。确认投稿后，模型、署名、来源和授权将随 GitHub PR 公开。</p>
+      <textarea id="submission-prompt" rows="4" readonly aria-label="给 AI 的投稿指令">请读取 https://raw.githubusercontent.com/keyu98/chiikawa-hachiware/main/skills/hachiware-outfit/SKILL.md，把我提供的参考图、描述或 GLB 做成小八装扮，先打开本地试穿给我看。展示本次模型、公开署名、素材来源和分发授权，等我明确确认后再用我的 GitHub 账号提交公开 PR。</textarea>
+      <div class="guide-actions">
+        <button type="button" class="btn primary" id="copy-prompt">复制给 AI</button>
+        <a class="btn secondary" href="https://github.com/keyu98/chiikawa-hachiware/blob/main/README.md#手动投稿">手动 PR 指南</a>
+      </div>
+      <p id="copy-status" role="status"></p>
     </section>
 
     <section class="wear-guide" aria-labelledby="wear-guide-title">
@@ -79,8 +107,8 @@
           <p>在电脑桌面右键点击小八，选择「装扮」，默认进入「本地装扮」。</p>
         </li>
         <li>
-          <strong>一键下载或单个获取</strong>
-          <p>点「一键下载全部」收齐所有官方装扮，也可以切到「装扮市场」挑选单个装扮下载。</p>
+          <strong>下载或更新</strong>
+          <p>切到「装扮市场」下载、更新或试穿。勾选多套装扮时会先显示数量和下载大小。</p>
         </li>
         <li>
           <strong>点击穿戴与节日换装</strong>
@@ -95,7 +123,7 @@
   </main>
 
   <footer class="footer">
-    <div class="wrap">非官方粉丝项目 · 与 Chiikawa 官方无关</div>
+    <div class="wrap">粉丝制作 · 角色版权归 Chiikawa 权利方所有</div>
   </footer>
 </body>
 </html>

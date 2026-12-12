@@ -1,6 +1,5 @@
 {
-  "schemaVersion": 1,
-  "outfits": [
+  "official": [
     {
       "id": "christmas",
       "name": "圣诞装扮",
@@ -18,7 +17,12 @@
           12,
           25
         ]
-      ]
+      ],
+      "author": "桌宠原作者",
+      "tags": [
+        "节日"
+      ],
+      "publishedAt": "2026-12-11"
     },
     {
       "id": "official-snail-raincoat",
@@ -27,7 +31,13 @@
       "rigVersion": 1,
       "thumbnail": true,
       "sha256": "e57e8c38bf0e08d6b19bf06e3040c9e9ea5ffac21e9520ab07c1495105836cca",
-      "bytes": 971128
+      "bytes": 971128,
+      "author": "桌宠原作者",
+      "tags": [
+        "雨衣"
+      ],
+      "publishedAt": "2026-12-11"
     }
-  ]
+  ],
+  "withdrawn": []
 }
