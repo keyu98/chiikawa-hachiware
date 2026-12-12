@@ -37,6 +37,54 @@
         "雨衣"
       ],
       "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "christmas-snowman",
+      "name": "雪人小八",
+      "version": 1,
+      "rigVersion": 1,
+      "thumbnail": true,
+      "sha256": "9b81782adfc8bc786ebcfc2a4b494092137ab5959b1556763ff1f537da74dcd4",
+      "bytes": 1055768,
+      "holidayDates": [
+        [
+          12,
+          24
+        ],
+        [
+          12,
+          25
+        ]
+      ],
+      "author": "桌宠原作者",
+      "tags": [
+        "节日"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "christmas-white-santa",
+      "name": "白绒圣诞",
+      "version": 1,
+      "rigVersion": 1,
+      "thumbnail": true,
+      "sha256": "7eed7933bda13b2f81817c0ebafdc1199557887e9c625792ec31b63b2f3b525e",
+      "bytes": 1882760,
+      "holidayDates": [
+        [
+          12,
+          24
+        ],
+        [
+          12,
+          25
+        ]
+      ],
+      "author": "桌宠原作者",
+      "tags": [
+        "节日"
+      ],
+      "publishedAt": "2026-12-12"
     }
   ],
   "withdrawn": []
