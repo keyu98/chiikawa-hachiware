@@ -22,7 +22,7 @@ const fixtures = ['christmas', 'official-snail-raincoat'].map((id) => {
 });
 const [first, second] = fixtures;
 const samples = Array.from({ length: 298 }, (_, index) => ({
-  ...first, id: `community-sample-${index}`, name: `样本 ${index}`, author: '社区作者',
+  ...first, holidayDates: undefined, id: `community-sample-${index}`, name: `样本 ${index}`, author: '社区作者',
   source: 'community', thumbnail: true, sha256: createHash('sha256').update(`sample ${index}`).digest('hex'), tags: index === 297 ? ['特别主题'] : ['样本'], publishedAt: '2026-12-01',
 }));
 
@@ -38,7 +38,7 @@ try {
     executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
   });
-  const context = await browser.newContext({ viewport: { width: 1220, height: 960 }, permissions: ['clipboard-read', 'clipboard-write'] });
+  const context = await browser.newContext({ viewport: { width: 1220, height: 960 }, locale: 'zh-CN', permissions: ['clipboard-read', 'clipboard-write'] });
   const page = await context.newPage();
   const requests = [];
   const errors = [];
