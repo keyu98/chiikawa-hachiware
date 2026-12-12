@@ -3,11 +3,11 @@
     {
       "id": "christmas",
       "name": "圣诞装扮",
-      "version": 1,
+      "version": 2,
       "rigVersion": 1,
       "thumbnail": true,
-      "sha256": "f7686e8f3d99b90a7e57f62c2f6582737b68e76dd8d363fc4204c244959d15fe",
-      "bytes": 542084,
+      "sha256": "036c41ddf8f4a16058a42b6f53cbb3d193ece01cce0cc487f0a46b02a22a8bb9",
+      "bytes": 1071288,
       "holidayDates": [
         [
           12,
@@ -27,11 +27,11 @@
     {
       "id": "official-snail-raincoat",
       "name": "蜗牛雨衣",
-      "version": 2,
+      "version": 3,
       "rigVersion": 1,
       "thumbnail": true,
-      "sha256": "e57e8c38bf0e08d6b19bf06e3040c9e9ea5ffac21e9520ab07c1495105836cca",
-      "bytes": 971128,
+      "sha256": "e4bbad19815875b14d33142feff1450aa8521bf3e4bf47a70274159375d60026",
+      "bytes": 971136,
       "author": "桌宠原作者",
       "tags": [
         "雨衣"

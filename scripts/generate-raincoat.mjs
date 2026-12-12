@@ -79,14 +79,20 @@ const lipAngle = (phi) => 1.015 - .12 * Math.sin(phi);
 const hoodPoint = (theta, phi) => {
   const sinPhi = Math.sin(phi);
   const height = sinPhi < 0 ? .62 : 1.00;
-  const rearDrape = .37 * THREE.MathUtils.smoothstep(theta, 1.09, 1.93)
-    * Math.sin(theta) * Math.max(0, -sinPhi) ** 1.4;
-  const faceBrim = .34 * Math.max(0, -sinPhi) ** 1.1
+  // Carry the sides down over the shoulders.
+  const drape = .42 * THREE.MathUtils.smoothstep(theta, lipAngle(phi), 1.63)
+    * Math.sin(theta) * Math.max(0, -sinPhi);
+  const chin = THREE.MathUtils.smoothstep(theta, lipAngle(phi), 1.32);
+  const faceBrim = .398 * Math.max(0, -sinPhi) ** 1.1
     * (1 - THREE.MathUtils.smoothstep(theta, lipAngle(phi), 1.62));
-  return [1.075 * Math.sin(theta) * Math.cos(phi), .155 + height * Math.sin(theta) * sinPhi - rearDrape,
-    .735 * Math.cos(theta) - .025 + faceBrim];
+  return [1.075 * Math.sin(theta) * Math.cos(phi), .155 + height * Math.sin(theta) * sinPhi - drape,
+    .735 * Math.cos(theta) - .025 + faceBrim * (1 + .48 * chin)];
 };
-const hood = shell(36, 88, (u, phi) => hoodPoint(THREE.MathUtils.lerp(lipAngle(phi), Math.PI, u), phi));
+const hoodSteps = 88;
+const hood = shell(36, hoodSteps, (u, phi) => hoodPoint(THREE.MathUtils.lerp(lipAngle(phi), Math.PI, u), phi));
+// The last ring collapses to a pole. Give the outline a single normal there.
+const hoodNormals = hood.getAttribute('normal');
+for (let i = hoodNormals.count - hoodSteps - 1; i < hoodNormals.count; i++) hoodNormals.setXYZ(i, 0, 0, -1);
 head.add(mesh(hood, palette.rain), outline(hood, .029));
 const lip = Array.from({ length: 64 }, (_, i) => {
   const phi = i / 64 * Math.PI * 2;
@@ -133,11 +139,14 @@ body.name = 'body';
 // The torso and decorations share a seated morph, including the wider seated hips.
 const profile = new THREE.CatmullRomCurve3([
   new Vector3(.695, .202, .474), new Vector3(.752, .277, .524), new Vector3(.741, .395, .535),
-  new Vector3(.711, .55, .515), new Vector3(.806, .875, .602),
+  new Vector3(.711, .55, .515), new Vector3(.755, .70, .55), new Vector3(.806, .82, .554),
 ]);
 const jacket = shell(32, 80, (u, phi) => {
   const p = profile.getPoint(u);
-  return [p.x * Math.sin(phi), p.y - .104 * u ** 3 * Math.abs(Math.sin(phi)) ** 6, p.z * Math.cos(phi)];
+  // Tuck the shoulders inside the hood while keeping the neckline below the chin.
+  const side = Math.sin(phi);
+  const shoulder = THREE.MathUtils.smoothstep(u, .62, 1) * side ** 2;
+  return [(p.x + .105 * shoulder) * side, p.y + .25 * shoulder, (p.z + .075 * shoulder) * Math.cos(phi)];
 }, true);
 body.add(mesh(jacket, palette.rain), outline(jacket, .025));
 const seamPoints = Array.from({ length: 64 }, (_, i) => {
@@ -214,7 +223,7 @@ const marketFile = new URL('../market.json', import.meta.url);
 const market = JSON.parse(await readFile(marketFile, 'utf8'));
 const entry = market.official.find(({ id }) => id === 'official-snail-raincoat');
 if (!entry) throw new Error('Add the snail raincoat metadata to market.json before exporting');
-Object.assign(entry, { version: 2, sha256: createHash('sha256').update(buffer).digest('hex'), bytes: buffer.length });
+Object.assign(entry, { version: 3, sha256: createHash('sha256').update(buffer).digest('hex'), bytes: buffer.length });
 await writeFile(new URL(`${entry.id}-${entry.version}.glb`, output), buffer);
 await writeFile(marketFile, `${JSON.stringify(market, null, 2)}\n`);
 console.log(`${entry.id} ${entry.bytes} bytes ${entry.sha256}`);
