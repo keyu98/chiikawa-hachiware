@@ -57,8 +57,8 @@ try {
   await page.goto(new URL('outfits.html', base).href);
   const results = page.locator('#outfit-list .outfit-card');
   const modelRequests = () => requests.filter(({ url }) => url.endsWith('.glb'));
-  await page.getByText('1 / 13 页 · 300 套', { exact: true }).waitFor();
-  assert.equal(await results.count(), 24);
+  await page.getByText('1 / 38 页 · 300 套', { exact: true }).waitFor();
+  assert.equal(await results.count(), 8);
   assert.equal(await page.getByRole('button', { name: '上一页' }).isDisabled(), true);
   assert.deepEqual(modelRequests(), []);
 
@@ -70,21 +70,21 @@ try {
   const firstIds = await mountedIds();
   await page.waitForFunction(() => document.querySelector('#outfit-list img')?.naturalWidth > 0);
   const firstThumbnails = new Set(thumbnails());
-  assert.ok(firstThumbnails.size > 0 && firstThumbnails.size < 24);
+  assert.ok(firstThumbnails.size > 0 && firstThumbnails.size < 8);
   assert.ok([...firstThumbnails].every((name) => firstIds.includes(name.replace(/-\d+\.png$/, ''))));
   if (capture) await page.screenshot({ path: join(dirname(capture), 'website-market-page1.png') });
 
   const next = page.getByRole('button', { name: '下一页' });
   await next.focus();
   await page.keyboard.press('Enter');
-  await page.getByText('2 / 13 页 · 300 套', { exact: true }).waitFor();
-  assert.equal(await results.count(), 24);
+  await page.getByText('2 / 38 页 · 300 套', { exact: true }).waitFor();
+  assert.equal(await results.count(), 8);
   assert.equal(await next.evaluate((control) => control === document.activeElement), true);
   const secondIds = await mountedIds();
   assert.ok(secondIds.every((id) => !firstIds.includes(id)));
   await page.waitForFunction(() => document.querySelector('#outfit-list img')?.naturalWidth > 0);
   const secondThumbnails = [...new Set(thumbnails())].filter((name) => !firstThumbnails.has(name));
-  assert.ok(secondThumbnails.length > 0 && secondThumbnails.length < 24);
+  assert.ok(secondThumbnails.length > 0 && secondThumbnails.length < 8);
   assert.ok(secondThumbnails.every((name) => secondIds.includes(name.replace(/-\d+\.png$/, ''))));
   if (capture) await page.screenshot({ path: join(dirname(capture), 'website-market-page2.png') });
 
@@ -173,7 +173,7 @@ try {
   await page.getByRole('button', { name: '刷新目录' }).click();
   await page.getByText('刷新失败，显示缓存', { exact: false }).waitFor();
   await page.reload();
-  await page.getByText('1 / 13 页 · 300 套', { exact: true }).waitFor();
+  await page.getByText('1 / 38 页 · 300 套', { exact: true }).waitFor();
   await page.getByText('刷新失败，显示缓存', { exact: false }).waitFor();
   const deepLink = await context.newPage();
   deepLink.on('pageerror', (error) => errors.push(String(error)));
