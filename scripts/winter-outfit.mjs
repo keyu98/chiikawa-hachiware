@@ -32,8 +32,8 @@ export function shell(rows, sides, point, reverse = false) {
   return geometry;
 }
 
-// Split only vertices on colour boundaries to keep the unlit fills crisp.
-export function paint(geometry, colorAt) {
+// Split only the vertices on colour boundaries. The scarf and fur use flat, unlit colours.
+function paint(geometry, colorAt) {
   const source = geometry.attributes.position;
   const positions = [], colors = [], indices = [];
   const vertices = new Map();
