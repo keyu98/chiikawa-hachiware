@@ -85,6 +85,34 @@
         "节日"
       ],
       "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "magical-charge",
+      "name": "魔法少女·初代",
+      "version": 1,
+      "rigVersion": 1,
+      "thumbnail": true,
+      "sha256": "299ef5e62b4f2d263090d773c2e66cec1b6e059aaec3e1dee1ad322b14a7ed16",
+      "bytes": 1478428,
+      "author": "桌宠原作者",
+      "tags": [
+        "魔法少女"
+      ],
+      "publishedAt": "2026-12-14"
+    },
+    {
+      "id": "magical-power-up",
+      "name": "魔法少女·蝶翼",
+      "version": 1,
+      "rigVersion": 1,
+      "thumbnail": true,
+      "sha256": "ba0b55d861a5306595a2510cfdadb708b2a56f076176d7be397d045b0fb721ac",
+      "bytes": 1837368,
+      "author": "桌宠原作者",
+      "tags": [
+        "魔法少女"
+      ],
+      "publishedAt": "2026-12-14"
     }
   ],
   "withdrawn": []

@@ -97,6 +97,12 @@ export async function save(id, head, body) {
     const p = part.geometry.attributes.position;
     const seated = p.clone();
     for (let i = 0; i < p.count; i++) {
+      // Mouse and keyboard both use the seated pose. Retract handheld
+      // accessories inside the torso before the paw reaches the desk.
+      if (part.name === 'heldProp') {
+        seated.setXYZ(i, 0, .78, 0);
+        continue;
+      }
       const y = p.getY(i);
       const hip = 1 - THREE.MathUtils.smoothstep(y, .15, .64);
       const cheek = THREE.MathUtils.smoothstep(y, .48, .72);
