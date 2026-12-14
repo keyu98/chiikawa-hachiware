@@ -196,10 +196,10 @@
   <div class="wrap">
     <div class="latest" id="latest">
       <h2>
-        最新版本 <span id="latest-version">v5.4.0</span>
-        <span class="tag ghost" id="latest-date">2026-12-13</span>
+        最新版本 <span id="latest-version">v5.4.1</span>
+        <span class="tag ghost" id="latest-date">2026-12-14</span>
       </h2>
-      <p class="meta" id="latest-notes">右键小八，打开「装扮」，就能在装扮市场挑选蜗牛雨衣和三套圣诞新装。</p>
+      <p class="meta" id="latest-notes">小八跟着鼠标转头时，围巾会贴着身体一起动，蝴蝶结、爱心和条纹都能保持原来的形状。</p>
       <div class="dl-row" id="latest-downloads"></div>
     </div>
   </div>
@@ -303,10 +303,25 @@
 const MAX_RELEASES = 4;
 const RELEASES = [
   {
+    version: "v5.4.1",
+    tag: "v5.4.1-hachiware",
+    date: "2026-12-14",
+    latest: true,
+    notes: [
+      "小八跟着鼠标转头时，围巾会贴着身体一起动，蝴蝶结、爱心和条纹都能保持原来的形状。",
+      "更新桌宠后，已下载的装扮直接生效，无需重新下载。"
+    ],
+    assets: [
+      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.4.1.exe", size: "5.2 MB" },
+      { name: "macOS 安装包", file: "KuroCatHachiware-macOS-universal-v5.4.1.dmg", size: "6.6 MB" },
+      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.4.1.app.tar.gz", size: "6.1 MB" }
+    ]
+  },
+  {
     version: "v5.4.0",
     tag: "v5.4.0-hachiware",
     date: "2026-12-13",
-    latest: true,
+    latest: false,
     notes: [
       "右键小八，打开「装扮」，就能在装扮市场挑选蜗牛雨衣和三套圣诞新装。",
       "按名称或作者搜索，按主题筛选，勾选后可批量下载或更新。在「本地装扮」里点选就能换上。",
@@ -349,21 +364,6 @@ const RELEASES = [
       { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.2.2.exe", size: "5.0 MB" },
       { name: "macOS 安装包", file: "KuroCatHachiware-macOS-universal-v5.2.2.dmg", size: "6.3 MB" },
       { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.2.2.app.tar.gz", size: "5.8 MB" }
-    ]
-  },
-  {
-    version: "v5.2.1",
-    tag: "v5.2.1-hachiware",
-    date: "2026-12-09",
-    latest: false,
-    notes: [
-      "修复 macOS 区域截图只定格上半屏的问题，现可在整块显示器上拖选截图区域。",
-      "缺少屏幕录制权限时按截图快捷键会提示授权，授权后再次按下即可截图。"
-    ],
-    assets: [
-      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.2.1.exe", size: "5.0 MB" },
-      { name: "macOS 安装包", file: "KuroCatHachiware-macOS-universal-v5.2.1.dmg", size: "6.3 MB" },
-      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.2.1.app.tar.gz", size: "5.8 MB" }
     ]
   },
 ];
