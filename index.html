@@ -175,13 +175,17 @@
   }
   .peek-visual > img { padding: 8px 12px 8px 4px; object-position: right center; }
 
-  .play-visual .wand-sticker {
-    position: absolute; left: 4px; bottom: 4px; width: 34%; height: 58%;
-    padding: 3px; border: 1px solid #d4e7f4; border-radius: 10px; background: rgba(255, 255, 255, .9);
-    box-shadow: 0 3px 10px rgba(40, 110, 155, .12); transform: rotate(-5deg);
+  .play-visual {
+    display: grid; grid-template-columns: .85fr 1.15fr; align-items: stretch; padding: 8px;
   }
-  .play-visual .wand-sticker img { padding: 2px; }
-  .play-visual .fish-scene { width: 88%; margin-left: auto; padding: 6px 4px 6px 0; }
+  .play-pane { position: relative; display: grid; place-items: center; min-width: 0; }
+  .play-pane + .play-pane { border-left: 1px dashed #c3ddef; }
+  .play-pane img { display: block; width: 100%; height: 100%; padding: 4px 4px 20px; object-fit: contain; }
+  .play-pane span {
+    position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%);
+    padding: 0 7px; border-radius: 99px; background: rgba(255, 255, 255, .88);
+    color: #386988; font-size: 10.5px; font-weight: 700; white-space: nowrap;
+  }
 
   .camera-visual::before {
     position: absolute; inset: 12px; pointer-events: none; content: "";
@@ -209,39 +213,9 @@
   .outfit-item img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1.05; object-fit: contain; }
   .outfit-item span { display: block; margin-top: 2px; color: #386988; font-size: 11px; font-weight: 700; white-space: nowrap; }
 
-  .props-visual > img { width: 100%; padding: 8px; object-position: 78% center; }
-  .visual-badge {
-    position: absolute; right: 8px; bottom: 8px; z-index: 2;
-    padding: 1px 7px; border: 1px solid #cfe4f2; border-radius: 999px;
-    background: rgba(255, 255, 255, .92); color: var(--blue-deep); font-size: 10.5px; font-weight: 700;
-  }
-  .flip-badge {
-    position: absolute; right: 8px; top: 8px; z-index: 2; display: grid; place-items: center;
-    width: 26px; height: 26px; border: 1px solid #cfe4f2; border-radius: 50%;
-    background: rgba(255, 255, 255, .94); color: var(--blue-deep); font-size: 15px; font-weight: 700;
-  }
-  .mini-browser {
-    position: absolute; left: 8px; right: 8px; bottom: 8px; top: 18px;
-    overflow: hidden; border: 1px solid #bfd9ec; border-radius: 9px; background: rgba(255, 255, 255, .82);
-    box-shadow: 0 3px 10px rgba(40, 110, 155, .10);
-  }
-  .mini-browser-bar {
-    display: flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px;
-    border-bottom: 1px solid #e1eef7; background: #fff; color: #54708a; font-size: 9.5px;
-  }
-  .mini-browser-bar i { width: 5px; height: 5px; border-radius: 50%; background: #9cc6e2; }
-  .mini-browser-bar span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .mini-browser > img { display: block; width: 100%; height: calc(100% - 20px); padding: 3px 4px 0; object-fit: contain; object-position: center bottom; }
-  .mini-update {
-    position: absolute; left: 10px; right: 10px; top: 50%; transform: translateY(-50%);
-    padding: 10px 11px; border: 1px solid #cfe4f2; border-radius: 10px;
-    background: rgba(255, 255, 255, .94); box-shadow: 0 3px 10px rgba(40, 110, 155, .10);
-  }
-  .mini-update-head { display: flex; justify-content: space-between; color: var(--ink); font-size: 11px; font-weight: 700; }
-  .mini-update-head span { color: var(--blue-deep); font-weight: 600; }
-  .mini-update-bar { height: 5px; margin-top: 8px; overflow: hidden; border-radius: 99px; background: #e3eff8; }
-  .mini-update-bar i { display: block; width: 72%; height: 100%; border-radius: inherit; background: var(--blue-deep); }
-  .mini-update-foot { margin-top: 6px; color: #54708a; font-size: 9.5px; }
+  .more-line { margin-top: 14px; color: var(--ink-soft); font-size: 12.5px; line-height: 1.8; }
+  .more-line strong { color: #386988; font-weight: 700; }
+  .more-line code { padding: 0 5px; border-radius: 5px; background: var(--blue-soft); font-size: 12px; }
 
   @media (hover: hover) {
     .bento-card:hover {
@@ -274,10 +248,9 @@
     .bento-card:not(.wide) .card-meta, .bento-card:not(.wide) .card-kbd,
     .bento-card:not(.wide) .card-code { padding-top: 7px; }
     .bento-card.wide .card-visual { width: 100%; height: 156px; min-height: 0; border-right: 0; border-bottom: 1px solid #e1eef7; }
-    .mini-update { left: 7px; right: 7px; padding: 9px; }
-    .mini-update-head { font-size: 10px; }
-    .mini-update-head span, .mini-update-foot { display: none; }
-    .mini-browser { left: 6px; right: 6px; top: 12px; bottom: 8px; }
+    .play-visual { grid-template-columns: 1fr; padding: 4px; }
+    .play-visual .wand-pane { display: none; }
+    .play-pane img { padding: 2px 2px 16px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -473,8 +446,14 @@
 
       <article class="bento-card">
         <div class="card-visual play-visual" aria-hidden="true">
-          <img class="fish-scene" src="assets/features/fishing.png" alt="" width="750" height="563" loading="lazy">
-          <div class="wand-sticker"><img src="assets/features/wand.png" alt="" width="223" height="315" loading="lazy"></div>
+          <div class="play-pane">
+            <img src="assets/features/wand.png" alt="" width="281" height="311" loading="lazy">
+            <span>逗猫棒</span>
+          </div>
+          <div class="play-pane">
+            <img src="assets/features/fishing.png" alt="" width="750" height="570" loading="lazy">
+            <span>钓鱼</span>
+          </div>
         </div>
         <div class="card-body">
           <span class="card-pill">休闲玩法</span>
@@ -524,61 +503,8 @@
           <a class="card-link" href="./outfits.html">前往装扮页试穿 →</a>
         </div>
       </article>
-
-      <article class="bento-card">
-        <div class="card-visual props-visual" aria-hidden="true">
-          <img src="assets/features/typing.png" alt="" width="727" height="549" loading="lazy">
-          <span class="visual-badge">可隐藏</span>
-        </div>
-        <div class="card-body">
-          <span class="card-pill">桌面细节</span>
-          <h3>讨伐棒与花瓶</h3>
-          <p>坐下时纸箱后摆出讨伐棒和蓝丝带花瓶，在桌面设置里可一键隐藏。</p>
-        </div>
-      </article>
-
-      <article class="bento-card">
-        <div class="card-visual" aria-hidden="true">
-          <img src="assets/features/mirror.png" alt="" width="727" height="549" loading="lazy">
-          <span class="flip-badge" title="左右镜像">⇋</span>
-        </div>
-        <div class="card-body">
-          <span class="card-pill">桌面细节</span>
-          <h3>换个方向</h3>
-          <p>打开「镜像」，小八和键盘、鼠标一起左右翻转，摆在桌面哪边都顺手。</p>
-        </div>
-      </article>
-
-      <article class="bento-card">
-        <div class="card-visual" aria-hidden="true">
-          <div class="mini-browser">
-            <div class="mini-browser-bar"><i></i><i></i><span>127.0.0.1:27422/obs</span></div>
-            <img src="assets/features/pat.png" alt="" width="436" height="529" loading="lazy">
-          </div>
-        </div>
-        <div class="card-body">
-          <span class="card-pill">实用工具</span>
-          <h3>直播时也带上小八</h3>
-          <p>在 OBS 添加「浏览器」来源，填入默认地址，就能让小八出现在直播画面里。</p>
-          <div class="card-code"><code>http://127.0.0.1:27422/obs</code></div>
-        </div>
-      </article>
-
-      <article class="bento-card">
-        <div class="card-visual" aria-hidden="true">
-          <div class="mini-update">
-            <div class="mini-update-head">小八桌宠<span>检查更新</span></div>
-            <div class="mini-update-bar"><i></i></div>
-            <div class="mini-update-foot">右键菜单即可更新或打开发布页</div>
-          </div>
-        </div>
-        <div class="card-body">
-          <span class="card-pill">桌面细节</span>
-          <h3>在桌面上更新</h3>
-          <p>右键小八选「检查更新」即可在应用内安装新版，也能随时打开小八发布页。</p>
-        </div>
-      </article>
     </div>
+    <p class="more-line"><strong>更多细节：</strong>纸箱旁的讨伐棒与花瓶可一键隐藏 · 支持左右镜像摆放 · OBS 浏览器源 <code>http://127.0.0.1:27422/obs</code> · 右键菜单「检查更新」</p>
   </section>
 
   <section id="releases">

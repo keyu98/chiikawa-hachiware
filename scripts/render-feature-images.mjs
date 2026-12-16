@@ -69,15 +69,11 @@ try {
         engine.rafId = engine.idleTimer = null;
         engine.nextIdleAct = engine.nextBlink = Infinity;
 
-        const cropTransparent = (source, pad = 16, flip = false) => {
+        const cropTransparent = (source, pad = 16) => {
           const canvas = document.createElement('canvas');
           canvas.width = source.width;
           canvas.height = source.height;
           const ctx = canvas.getContext('2d');
-          if (flip) {
-            ctx.translate(canvas.width, 0);
-            ctx.scale(-1, 1);
-          }
           ctx.drawImage(source, 0, 0);
           const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height);
           let minX = width, minY = height, maxX = -1, maxY = -1;
@@ -113,7 +109,7 @@ try {
           engine.clearKeyPopups();
           engine.update(1 / 60);
           engine.renderer.render(engine.scene, engine.camera);
-          return cropTransparent(deskCanvas, 16, engine.mirrored);
+          return cropTransparent(deskCanvas);
         };
 
         window.renderers = {
@@ -129,18 +125,6 @@ try {
             engine.annoy = 0;
             engine.isCross = false;
             engine.hachiwareFocusTongue = 1;
-            return renderDesk();
-          },
-          async mirror() {
-            engine.showKeyBubbles = false;
-            engine.setMirrored(true);
-            engine.hachiwareFocusTongue = 0;
-            stepDesk(120, (i) => {
-              if (i % 22 === 0) { engine.desk.releaseAllKeys(); engine.onKeyDown(0x46); }
-            });
-            engine.desk.releaseAllKeys();
-            engine.annoy = 0;
-            engine.isCross = false;
             return renderDesk();
           },
           async pat() {
@@ -192,33 +176,34 @@ try {
           async fishing() {
             deskCanvas.style.display = 'none';
             const scene = new FishingScene3D(gameCanvas);
-            scene.anchor = [0.50, 0.64];
-            const settings = { catBreed: HACHIWARE.id, scale: 1.15 };
+            scene.anchor = [0.50, 0.60];
+            const settings = { catBreed: HACHIWARE.id, scale: 1.0 };
             scene.setAppearance(settings);
             scene.resize(600, 480, [0, 0, 0, 0], settings);
             const loop = new FishingLoop();
             loop.type(200);
-            let caught = false;
-            for (let i = 0; i < 360 && !caught; i++) {
-              if (loop.step(1 / 60)) caught = true;
+            for (let i = 0; i < 420; i++) {
+              loop.step(1 / 60);
+              if (loop.phase === 'reel' && loop.age >= 1.05) break;
             }
             scene.draw(loop, 1 / 60);
-            return cropTransparent(gameCanvas, 8);
+            return cropTransparent(gameCanvas, 12);
           },
           async wand() {
             deskCanvas.style.display = 'none';
             const game = new FeatherWand();
             const scene = new FeatherWandScene3D(gameCanvas);
             game.resize(600, 480);
-            game.setAppearance(HACHIWARE.id, 1.15, { x: 0.58, y: 0.80 });
+            game.setAppearance(HACHIWARE.id, 1.05, { x: 0.62, y: 0.80 });
             scene.resize(600, 480, 1.5, game);
-            game.movePointer(0.28, 0.52, true);
-            for (let i = 0; i < 110; i++) {
+            game.movePointer(0.24, 0.44, true);
+            for (let i = 0; i < 360; i++) {
               game.step(1 / 120);
-              game.step(1 / 120);
+              const cat = game.cats[0];
+              if (cat.action === 'strike' && cat.age >= 0.06) break;
             }
             scene.draw(game);
-            return cropTransparent(gameCanvas, 8);
+            return cropTransparent(gameCanvas, 12);
           },
         };
         window.ready = true;
@@ -229,7 +214,7 @@ try {
   await page.goto(`http://127.0.0.1:${port}/feature-render.html`);
   await page.waitForFunction('window.ready === true');
 
-  for (const name of ['typing', 'mirror', 'pat', 'camera', 'peek', 'fishing', 'wand']) {
+  for (const name of ['typing', 'pat', 'camera', 'peek', 'fishing', 'wand']) {
     const base64 = await page.evaluate((key) => window.renderers[key](), name);
     if (name === 'peek') {
       await page.screenshot({ path: `${outDir}${name}.png`, omitBackground: true, clip: base64 });

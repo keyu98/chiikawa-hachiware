@@ -22,7 +22,7 @@ node scripts/render-outfit-thumbnails.mjs dist/outfits .outfit-preview/thumbnail
 node vendor/kurocat/node_modules/vite/bin/vite.js preview
 ```
 
-首页「小八桌宠能做什么」板块的动作插画（打字吐舌、镜像、摸头、探头、举相机、钓鱼、逗猫棒）由 `scripts/render-feature-images.mjs` 调用同一套 3D 引擎实机渲染并裁切透明边距，输出到 `assets/features/`。调整引擎动作或子模块版本后可重新运行：
+首页「小八桌宠能做什么」板块的动作插画（打字吐舌、摸头、探头、举相机、钓鱼、逗猫棒）由 `scripts/render-feature-images.mjs` 调用同一套 3D 引擎实机渲染并裁切透明边距，输出到 `assets/features/`。调整引擎动作或子模块版本后可重新运行：
 
 ```sh
 node scripts/render-feature-images.mjs
