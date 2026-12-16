@@ -22,6 +22,12 @@ node scripts/render-outfit-thumbnails.mjs dist/outfits .outfit-preview/thumbnail
 node vendor/kurocat/node_modules/vite/bin/vite.js preview
 ```
 
+首页「小八桌宠能做什么」板块的动作插画（打字吐舌、镜像、摸头、探头、举相机、钓鱼、逗猫棒）由 `scripts/render-feature-images.mjs` 调用同一套 3D 引擎实机渲染并裁切透明边距，输出到 `assets/features/`。调整引擎动作或子模块版本后可重新运行：
+
+```sh
+node scripts/render-feature-images.mjs
+```
+
 ## 桌宠原作者的装扮资源
 
 `market.json` 的 `official` 列表记录桌宠原作者的装扮。GLB 和预览 PNG 与目录一起发布到 `outfits/`。每个条目使用稳定的小写 ID，`classic` 保留给客户端的原版外观。更新模型时递增版本并写入对应的文件大小与 SHA-256。`rigVersion: 1` 对应第一版小八挂点，支持 GLB 根节点 `head` 和 `body`，身体网格可提供 `seated` 形变与名为 `sleeves`（前爪）或 `boots`（后脚）的无光照材质网格。开启 `thumbnail` 后，客户端读取与 GLB 同名的 PNG。可选的 `holidayDates` 以本地日期的月、日为一组，供已下载的装扮自动换装。
