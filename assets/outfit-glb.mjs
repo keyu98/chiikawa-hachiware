@@ -47,6 +47,8 @@ export function inspectOutfitGlb(bytes) {
   if (new Set(names).size !== roots.length || names.some((name) => !['head', 'body'].includes(name))) {
     throw new Error('每个挂点只能有一个同名的场景根节点');
   }
+  const head = roots.find((index) => nodes[index].name === 'head');
+  const expression = nodes[head]?.extras?.hachiwareExpression;
   const visited = new Set();
   let vertices = 0;
   let primitives = 0;
@@ -58,6 +60,9 @@ export function inspectOutfitGlb(bytes) {
       const node = nodes[index];
       if (!node || visited.has(index)) throw new Error('模型节点树无效');
       visited.add(index);
+      if (index !== head && node.extras?.hachiwareExpression !== undefined) {
+        throw new Error('请将 hachiwareExpression 写入 head 根节点的 extras');
+      }
       for (const child of node.children ?? []) stack.push(child);
       if (node.mesh === undefined) continue;
       const parts = model.meshes?.[node.mesh]?.primitives;
@@ -72,5 +77,5 @@ export function inspectOutfitGlb(bytes) {
     if (primitives === before) throw new Error('挂点内必须包含至少一个网格');
   }
   if (vertices > 160_000 || primitives > 160) throw new Error('网格超出 160,000 顶点或 160 个图元');
-  return { anchors: names, vertices };
+  return { anchors: names, vertices, expression };
 }

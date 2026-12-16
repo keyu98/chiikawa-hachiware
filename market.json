@@ -113,6 +113,29 @@
         "魔法少女"
       ],
       "publishedAt": "2026-12-14"
+    },
+    {
+      "id": "halloween-maid",
+      "name": "万圣节女仆小八",
+      "version": 1,
+      "rigVersion": 1,
+      "thumbnail": true,
+      "sha256": "437db775f042c55a87a53f31c38682e65645a93b2866801726aca7312cc67fe6",
+      "bytes": 1557248,
+      "holidayDates": [
+        [
+          10,
+          31
+        ]
+      ],
+      "author": "桌宠原作者",
+      "tags": [
+        "节日",
+        "万圣节",
+        "女仆",
+        "护士"
+      ],
+      "publishedAt": "2026-12-16"
     }
   ],
   "withdrawn": []

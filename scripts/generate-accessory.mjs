@@ -1,12 +1,14 @@
+import { validateModel } from './outfit-submission.mjs';
 import { writeFile } from 'node:fs/promises';
 import * as THREE from '../vendor/kurocat/node_modules/three/build/three.module.js';
 import { GLTFExporter } from '../vendor/kurocat/node_modules/three/examples/jsm/exporters/GLTFExporter.js';
 
-const [output, style = 'star-pin', color = '#ecab48', trim = '#744913', sizeText = '1'] = process.argv.slice(2);
+const [output, style = 'star-pin', color = '#ecab48', trim = '#744913', sizeText = '1', expression] = process.argv.slice(2);
 const size = Number(sizeText);
 if (!output || !['star-pin', 'bow-tie'].includes(style)
+  || (expression !== undefined && style !== 'star-pin')
   || ![color, trim].every((value) => /^#[a-f\d]{6}$/i.test(value)) || !(size >= 0.5 && size <= 1.4)) {
-  throw new Error('用法：node scripts/generate-accessory.mjs output.glb star-pin|bow-tie "#ecab48" "#744913" 1');
+  throw new Error('用法：node scripts/generate-accessory.mjs output.glb star-pin|bow-tie "#ecab48" "#744913" 1 [仅 star-pin 可选待机表情]');
 }
 globalThis.FileReader = class {
   async readAsArrayBuffer(blob) {
@@ -28,6 +30,7 @@ accessory.scale.setScalar(size);
 
 if (style === 'star-pin') {
   anchor.name = 'head';
+  if (expression !== undefined) anchor.userData.hachiwareExpression = expression;
   // Head origin is the head bone. +Z faces forward and +Y points up.
   accessory.position.set(.62, .67, .52);
   accessory.rotation.y = .24;
@@ -60,5 +63,6 @@ if (style === 'star-pin') {
 }
 
 const buffer = Buffer.from(await new GLTFExporter().parseAsync(scene, { binary: true }));
+await validateModel(buffer);
 await writeFile(output, buffer);
 console.log(`${output} · ${anchor.name} · ${buffer.length} bytes`);

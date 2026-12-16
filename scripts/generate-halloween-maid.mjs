@@ -1,0 +1,139 @@
+import { THREE, white, tau, mesh, shell, save } from './winter-outfit.mjs';
+import { bake, puff, stroke } from './outfit-ink.mjs';
+
+const { sin, cos, PI } = Math;
+const black = '#282433';
+const sauce = '#bb3c43';
+const sides = [-1, 1];
+const samples = (n, fn) => Array.from({ length: n + 1 }, (_, i) => fn(i / n));
+
+function heart(parent, x, y, z, scale, color) {
+  const pin = new THREE.Group();
+  puff(pin, [[0, .052], [.045, .079], [.091, .056], [.085, -.005], [0, -.083],
+    [-.086, -.006], [-.09, .05], [-.047, .081]], [0, 0, 0], .027, color, .012);
+  pin.scale.setScalar(scale);
+  pin.position.set(x, y, z);
+  parent.add(pin);
+}
+
+function cap() {
+  const hat = new THREE.Group();
+  // Half-dome between the ears, with a tucked-in lower rim.
+  const crown = (u, a) => {
+    const r = cos(u * PI / 2);
+    return [.41 * sin(a) * r, .703 + .353 * sin(u * PI / 2), .078 + .255 * cos(a) * r];
+  };
+  hat.add(mesh(shell(18, 64, crown), white));
+  hat.add(stroke(samples(72, (u) => crown(.005, tau * u)).slice(0, -1), .017, true));
+  for (const side of sides) {
+    const contour = (u) => {
+      const t = PI * u;
+      return [.41 * cos(t), .703 + .353 * sin(t), .078];
+    };
+    // The inset seam follows the curve of the front and back panels.
+    hat.add(stroke(samples(36, (u) => {
+      const [x, y, z] = contour(u);
+      return [.95 * x, .703 + (y - .703) * .88, z + side * (.087 + .04 * sin(PI * u))];
+    }), .011, false, '#958990'));
+    const bat = new THREE.Group();
+    bat.position.set(side * .384, .751, .265);
+    bat.scale.x = side;
+    puff(bat, [[-.101, -.046], [-.082, .048], [-.025, .042], [.029, .099], [.061, .032],
+      [.122, -.019], [.045, -.022], [.04, -.092], [-.025, -.048]], [0, 0, 0], .038, black, .013);
+    hat.add(bat);
+  }
+  hat.add(stroke(samples(40, (u) => [.41 * cos(PI * u), .703 + .353 * sin(PI * u), .078]), .022));
+  heart(hat, 0, .873, .326, .95, black);
+  return bake(hat);
+}
+
+// The pinafore, shoulder straps and tied waist all share the same cloth surface.
+// Parameter u runs from the hem to the neckline, a from the centre front around the body.
+const waist = .57;
+const profile = new THREE.SplineCurve([[.855, .602], [.788, .551], [.737, .526],
+  [.702, .512], [.725, .555], [.776, .591], [.829, .616]]
+  .map(([x, z]) => new THREE.Vector2(x, z)));
+function cloth(u, a, lift = 0) {
+  const flare = Math.max(0, 1 - u / waist) ** 1.4;
+  const pleat = .016 * cos(12 * a) * flare;
+  const hem = .227 + .102 * sin(a) ** 2 + .008 * cos(12 * a);
+  const top = .873 + .047 * sin(a) ** 2;
+  const { x, y: z } = profile.getPoint(u);
+  const armhole = .085 * sin(a) ** 2 * THREE.MathUtils.smoothstep(cos(a), 0, .42)
+    * THREE.MathUtils.smoothstep(u, .35, .65);
+  return [(x + lift + pleat - armhole) * sin(a), hem + u * (top - hem), (z + lift + pleat) * cos(a)];
+}
+
+// Open strips use separate end vertices, unlike a closed skirt ring.
+function ribbon(parent, point, rows, columns, trim = true) {
+  const geo = new THREE.PlaneGeometry(1, 1, columns, rows);
+  const pos = geo.attributes.position;
+  for (let row = 0; row <= rows; row++) {
+    for (let col = 0; col <= columns; col++) {
+      pos.setXYZ(row * (columns + 1) + col, ...point(1 - row / rows, col / columns));
+    }
+  }
+  parent.add(mesh(geo, white));
+  if (trim) {
+    for (const edge of [0, 1]) parent.add(stroke(samples(rows, (u) => point(u, edge)), .012));
+  }
+}
+
+function dress() {
+  const parts = new THREE.Group();
+  const gown = shell(24, 120, cloth);
+  const lining = gown.clone();
+  lining.index.array.reverse();
+  parts.add(mesh(gown, black), mesh(lining, black));
+  const rim = (u, lift) => Array.from({ length: 120 }, (_, i) => cloth(u, i * tau / 120, lift));
+  for (const u of [0, 1]) parts.add(stroke(rim(u, 0), .02, true));
+
+  ribbon(parts, (u, v) => cloth(.47 + .105 * u, v * tau, .012), 3, 120, false);
+  parts.add(stroke(rim(.47, .012), .011, true), stroke(rim(.575, .012), .011, true));
+  const apron = (u, a, lift = 0) => cloth(.713 * u, a, .036 + lift);
+  ribbon(parts, (u, v) => apron(u, (v - .5) * 1.43), 18, 48);
+  for (const u of [0, 1]) parts.add(stroke(samples(40, (v) => apron(u, (v - .5) * 1.43)), .014));
+  for (const side of sides) {
+    for (const back of [0, PI]) {
+      const start = back ? .577 : .713;
+      ribbon(parts, (u, v) => cloth(start + (1 - start) * u,
+        back + side * (.627 + .057 * u) + (v - .5) * .164, .021), 12, 6);
+    }
+    const collar = new THREE.Group();
+    collar.scale.x = side;
+    puff(collar, [[0, .856], [.143, .88], [.345, .884], [.305, .788], [.20, .755],
+      [.085, .786]], [.17, .827, .607], .041, white, .016);
+    parts.add(collar);
+    const bow = new THREE.Group();
+    bow.scale.set(side, 1, -1);
+    puff(bow, [[0, .57], [.164, .64], [.205, .572], [.175, .512], [.078, .525]],
+      [.118, .565, .568], .036, white, .012);
+    puff(bow, [[0, .544], [.06, .563], [.158, .445], [.078, .42]],
+      [.081, .497, .566], .022, white, .011);
+    parts.add(bow);
+  }
+  puff(parts, [[-.054, .595], [.049, .597], [.057, .524], [-.05, .518]],
+    [0, .558, -.604], .032, white, .011);
+  heart(parts, ...apron(.786, .396, .049), .78, '#ff929b');
+
+  // Irregular printed spots, sampled directly on the curved apron.
+  for (const [a, u, w, h] of [[-.505, .42, .088, .126], [-.299, .084, .115, .074],
+    [-.255, .17, .04, .078], [-.042, .249, .031, .042], [.09, .633, .072, .082],
+    [.357, .164, .084, .122], [.527, .2, .033, .038]]) {
+    const print = shell(5, 36, (t, angle) => {
+      const r = (1 - t) * (1 + .11 * cos(5 * angle) + .07 * sin(3 * angle));
+      return apron(u + h * r * cos(angle), a + w * r * (sin(angle) + .36 * cos(angle)), .009);
+    }, true);
+    parts.add(mesh(print, sauce));
+  }
+  return bake(parts);
+}
+
+const head = new THREE.Group();
+head.userData.hachiwareExpression = 'halloween';
+head.add(cap());
+const body = new THREE.Group();
+const sleeves = mesh(new THREE.BoxGeometry(.01, .01, .01), white);
+sleeves.name = 'sleeves';
+body.add(dress(), sleeves);
+await save('halloween-maid', head, body);
