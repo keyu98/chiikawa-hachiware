@@ -196,10 +196,10 @@
   <div class="wrap">
     <div class="latest" id="latest">
       <h2>
-        最新版本 <span id="latest-version">v5.4.2</span>
-        <span class="tag ghost" id="latest-date">2026-12-14</span>
+        最新版本 <span id="latest-version">v5.4.3</span>
+        <span class="tag ghost" id="latest-date">2026-12-16</span>
       </h2>
-      <p class="meta" id="latest-notes">本地装扮支持搜索和分页，本地装扮、装扮市场和发布页统一为每页 8 套。</p>
+      <p class="meta" id="latest-notes">右键菜单换上漫画风新装，更新桌宠和安装装扮时都能看到进度条。</p>
       <div class="dl-row" id="latest-downloads"></div>
     </div>
   </div>
@@ -303,10 +303,26 @@
 const MAX_RELEASES = 4;
 const RELEASES = [
   {
+    version: "v5.4.3",
+    tag: "v5.4.3-hachiware",
+    date: "2026-12-16",
+    latest: true,
+    notes: [
+      "右键菜单换上漫画风新装，更新桌宠和安装装扮时都能看到进度条。",
+      "在装扮市场一次选多套，可以同时看到当前这套的进度和整批的总进度。",
+      "更新桌宠时，菜单底部会显示已传输的大小。安装包大小已知时，还会显示百分比。"
+    ],
+    assets: [
+      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.4.3.exe", size: "5.2 MB" },
+      { name: "macOS 安装包", file: "KuroCatHachiware-macOS-universal-v5.4.3.dmg", size: "6.6 MB" },
+      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.4.3.app.tar.gz", size: "6.1 MB" }
+    ]
+  },
+  {
     version: "v5.4.2",
     tag: "v5.4.2-hachiware",
     date: "2026-12-14",
-    latest: true,
+    latest: false,
     notes: [
       "本地装扮支持按名称、ID 或社区作者搜索，超过 8 套时显示分页。",
       "本地装扮、装扮市场和发布页装扮市场统一为每页 8 套。",
@@ -348,23 +364,6 @@ const RELEASES = [
       { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.4.0.exe", size: "5.2 MB" },
       { name: "macOS 安装包", file: "KuroCatHachiware-macOS-universal-v5.4.0.dmg", size: "6.6 MB" },
       { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.4.0.app.tar.gz", size: "6.1 MB" }
-    ]
-  },
-  {
-    version: "v5.3.0",
-    tag: "v5.3.0-hachiware",
-    date: "2026-12-10",
-    latest: false,
-    notes: [
-      "小八坐箱时新增讨伐棒和蓝丝带花瓶摆设，可在桌面设置里隐藏。",
-      "键鼠专注时随机出现吐舌或向右舔舐表情，站立待机时也会随机眯眼笑。",
-      "握鼠标停留时长可在设置中调整（默认 4 秒），支持键鼠闲置后一直坐着不站立。",
-      "右键菜单在「检查更新」旁新增「小八发布页」入口。"
-    ],
-    assets: [
-      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.3.0.exe", size: "5.0 MB" },
-      { name: "macOS 安装包", file: "KuroCatHachiware-macOS-universal-v5.3.0.dmg", size: "6.4 MB" },
-      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.3.0.app.tar.gz", size: "5.8 MB" }
     ]
   },
 ];
