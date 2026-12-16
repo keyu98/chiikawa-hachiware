@@ -28,6 +28,7 @@ const peekEdgeButtons = [...peekEdgeTools.querySelectorAll<HTMLButtonElement>('[
 const peekCanvas = document.querySelector<HTMLCanvasElement>('#outfit-peek-canvas')!;
 const peekPaws = document.querySelector<HTMLElement>('#outfit-peek-paws')!;
 const patButton = document.querySelector<HTMLButtonElement>('#pat-btn')!;
+const hideHeldButton = document.querySelector<HTMLButtonElement>('#hide-held-props')!;
 const resetButton = document.querySelector<HTMLButtonElement>('#reset-view-btn')!;
 
 const search = document.querySelector<HTMLInputElement>('#market-search')!;
@@ -279,6 +280,7 @@ async function selectOutfit(option: OfficialOutfit): Promise<void> {
   const seq = ++loadSeq;
   selected = option;
   delete stage.dataset.loadedOutfit;
+  hideHeldButton.hidden = true;
   updateSelectionUi();
   const url = new URL(location.href);
   if (option.id === CLASSIC.id || option.id === LOCAL_ID) url.searchParams.delete('outfit');
@@ -300,6 +302,7 @@ async function selectOutfit(option: OfficialOutfit): Promise<void> {
       ? async () => draft.data : verifiedRemoteModel);
     if (seq !== loadSeq) return;
     stage.dataset.loadedOutfit = option.id;
+    hideHeldButton.hidden = !engine.hasHachiwareHeldProp;
     loadingOverlay.hidden = true;
     status.textContent = poseHint();
   } catch (error) {
@@ -320,6 +323,7 @@ async function previewLocal(file: File): Promise<void> {
   engine.setHachiwareOutfit('classic');
   selected = CLASSIC;
   delete stage.dataset.loadedOutfit;
+  hideHeldButton.hidden = true;
   updateSelectionUi();
   showLoading('正在读取本地文件…');
   try {
@@ -372,6 +376,11 @@ for (const button of poseButtons) {
     setPose(next === 'type' || next === 'peek' ? next : 'stand');
   });
 }
+hideHeldButton.addEventListener('click', () => {
+  const hidden = hideHeldButton.getAttribute('aria-pressed') !== 'true';
+  engine?.setHachiwareHeldPropsHidden(hidden);
+  hideHeldButton.setAttribute('aria-pressed', String(hidden));
+});
 resetButton.addEventListener('click', () => engine?.resetOrbit());
 
 let rubTimer = 0;

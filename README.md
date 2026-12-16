@@ -63,7 +63,9 @@ node scripts/render-outfit-thumbnails.mjs public/outfits .outfit-preview/magical
 
 ### 万圣节女仆小八
 
-以[心形帽挂件的正背面](https://chiikawamarket.jp/products/4571609402718)为服装参考，眼下双线和嘴角酱汁也参考[万圣节插画](https://odm-shop.talking.design/products/ck-halloweennachiikawatohachiwaretousagi-202609-gs20r-100-9)。挂件款留出双爪，背后有围裙系带和蝴蝶结。启用节日自动换装并下载后，10 月 31 日会穿上。
+以[心形帽挂件的正背面](https://chiikawamarket.jp/products/4571609402718)为服装参考，眼下双线和嘴角酱汁也参考[万圣节插画](https://odm-shop.talking.design/products/ck-halloweennachiikawatohachiwaretousagi-202609-gs20r-100-9)。第 2 版按插画增加双爪抱着的针筒，背后保留围裙系带和蝴蝶结。启用节日自动换装并下载后，10 月 31 日会穿上。
+
+桌宠的「装扮 → 隐藏手持物」会记住设置，对针筒和两套魔法少女法杖同时生效。网页在支持的装扮下显示同名按钮，本次试穿中切换装扮保留选择。坐下操作鼠标、打字或举相机时会临时收起道具。旧客户端可加载模型，双爪握持与手持物开关需要更新引擎。
 
 在 GLB 的 `head` 根节点写入 `extras.hachiwareExpression` 可指定普通待机脸，支持 `idleSmile`、`surprise`、`tearful`、`angry`、`halloween`，无需修改市场元数据。互动时仍使用动作表情。旧版桌宠会忽略该字段。投稿示例见[制作指南](skills/hachiware-outfit/SKILL.md)。
 

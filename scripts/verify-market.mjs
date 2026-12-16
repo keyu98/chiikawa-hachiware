@@ -181,8 +181,34 @@ try {
   await deepLink.locator(`[data-loaded-outfit="${first.id}"][data-peek-edge="top"]`).waitFor();
   await deepLink.locator('#outfit-peek-canvas').waitFor();
   await deepLink.close();
+
+  // Use the actual catalog to exercise the new prop and both previously published wands.
+  await page.unroute('**/outfits/index.json');
+  await page.evaluate(() => localStorage.removeItem('hachiware-market'));
+  await page.goto(new URL('outfits.html?outfit=halloween-maid', base).href);
+  const held = page.getByRole('button', { name: '隐藏手持物' });
+  const stage = page.locator('#outfit-stage');
+  for (const id of ['halloween-maid', 'magical-charge', 'magical-power-up']) {
+    if (id !== 'halloween-maid') {
+      await page.getByRole('searchbox').fill(market.outfits.find((item) => item.id === id).name);
+      await page.locator(`[data-outfit="${id}"]`).click();
+    }
+    await page.locator(`[data-loaded-outfit="${id}"]`).waitFor();
+    await held.waitFor();
+    assert.equal(await held.getAttribute('aria-pressed'), String(id !== 'halloween-maid'));
+    if (id !== 'halloween-maid') await held.click();
+    const requestsBefore = modelRequests().length;
+    if (capture) await stage.screenshot({ path: join(dirname(capture), id + '-shown.png') });
+    await held.click();
+    assert.equal(await held.getAttribute('aria-pressed'), 'true');
+    if (capture) await stage.screenshot({ path: join(dirname(capture), id + '-hidden.png') });
+    assert.equal(modelRequests().length, requestsBefore, 'Toggling does not fetch the GLB again');
+  }
+  await page.getByRole('button', { name: '原版', exact: true }).click();
+  await page.locator('[data-loaded-outfit="classic"]').waitFor();
+  assert.equal(await held.count(), 0);
   assert.deepEqual(errors, []);
-  console.log('300 条网页目录、分页、筛选、焦点、按需 GLB、快速切换、剪贴板、本地试穿/拖放、四边缘探头预览与目录缓存通过');
+  console.log('300 条网页目录、分页、筛选、焦点、按需 GLB、快速切换、剪贴板、本地试穿/拖放、四边缘探头预览、目录缓存与三款手持物切换通过');
 } finally {
   await browser?.close();
   await new Promise((resolve) => server.httpServer.close(resolve));

@@ -19,6 +19,28 @@ test('the Halloween model carries the idle face, holiday and seated dress', asyn
   assert.ok(body.children.some((index) => gltf.meshes[gltf.nodes[index].mesh].extras?.targetNames.includes('seated')));
 });
 
+test('both existing wands and the Halloween syringe retract independently from clothing', async () => {
+  for (const id of ['magical-charge', 'magical-power-up', 'halloween-maid']) {
+    const entry = market.official.find((item) => item.id === id);
+    const data = await readFile(new URL(`../public/outfits/${id}-${entry.version}.glb`, import.meta.url));
+    const gltf = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)));
+    const body = gltf.nodes.find((node) => node.name === 'body');
+    const parts = body.children.map((i) => gltf.nodes[i]);
+    const prop = parts.find((node) => node.name === 'heldProp');
+    assert.ok(prop && parts.some((node) => node !== prop && node.name !== 'sleeves'));
+    const model = gltf.meshes[prop.mesh];
+    assert.deepEqual(model.extras.targetNames, ['seated']);
+    const position = gltf.accessors[model.primitives[0].attributes.POSITION];
+    assert.ok(position.min[1] >= .54 && position.max[1] >= .78);
+    if (id === 'halloween-maid') {
+      const grips = prop.extras.grips;
+      assert.equal(grips.length, 2);
+      assert.ok(grips[0][0] < 0 && grips[1][0] > 0);
+      assert.ok(grips.every((v) => v.length === 3 && v.every((n) => Number.isFinite(n) && Math.abs(n) <= 2)));
+    }
+  }
+});
+
 test('ordinary accessories keep the default face', async () => {
   const pin = await readFile(new URL('../skills/hachiware-outfit/assets/star-pin.glb', import.meta.url));
   assert.equal((await validateModel(pin)).expression, undefined);

@@ -200,8 +200,9 @@ button, a { font: inherit; }
   color: #205b81;
   box-shadow: 0 1px 3px #286e9b16;
 }
-.stage-actions { display: flex; gap: 6px; }
+.stage-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .stage-actions button { border-color: #d6e6f1; background: #f7fbfe; }
+.stage-actions button[aria-pressed="true"] { border-color: var(--blue-deep); background: var(--blue-soft); }
 .mode-pills button:hover, .stage-actions button:hover { background: #e8f4fb; }
 .stage-hint { margin-top: 8px; color: var(--ink-soft); font-size: 12px; }
 #outfit-peek-canvas, #outfit-peek-paws { z-index: 1; }

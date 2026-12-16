@@ -129,11 +129,68 @@ function dress() {
   return bake(parts);
 }
 
+// A single rigid, removable prop. The local X axis runs from the tip to the plunger.
+function syringe() {
+  const prop = new THREE.Group();
+  const glass = '#d1e7ea';
+  const edge = '#40252a';
+  const barrel = '#b57e83';
+  // Round the ends of each disc and outline both rims so the silhouette also
+  // reads from the side. The inverted hull supplies the long contour lines.
+  function cylinder(x, length, r, color, line = .015) {
+    const geo = new THREE.CylinderGeometry(r, r, length, 40).rotateZ(-PI / 2).translate(x, 0, 0);
+    const hull = new THREE.CylinderGeometry(r + line, r + line, length + line, 40)
+      .rotateZ(-PI / 2).translate(x, 0, 0);
+    hull.index.array.reverse();
+    prop.add(mesh(hull, edge), mesh(geo, color));
+    for (const sign of sides) {
+      prop.add(mesh(new THREE.TorusGeometry(r, line, 8, 40).rotateY(PI / 2)
+        .translate(x + sign * length / 2, 0, 0), edge));
+    }
+  }
+  cylinder(-.07, 1.04, .178, glass, .018);
+  cylinder(-.71, .235, .032, glass);
+  cylinder(.49, .068, .233, glass);
+  cylinder(.609, .17, .085, glass);
+  cylinder(.72, .057, .196, glass);
+  // Paint on the curved glass. Leave a pale rim and soften the fill corners.
+  for (const sign of sides) {
+    const panel = new THREE.PlaneGeometry(1, 1, 12, 36);
+    const pos = panel.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const v = pos.getY(i) * 2;
+      const a = v * 1.02;
+      const x = -.07 + pos.getX(i) * (.951 - .091 * v ** 8);
+      pos.setXYZ(i, sign * x, .181 * sin(a), sign * .181 * cos(a));
+    }
+    prop.add(mesh(panel, barrel));
+    for (let i = 0; i < 12; i++) {
+      const x = -.472 + i * .073;
+      const tick = i % 4 === 3 ? .62 : .34;
+      prop.add(stroke(samples(5, (u) => {
+        const a = -.69 + u * tick;
+        return [x, .187 * sin(a), sign * .187 * cos(a)];
+      }), .012, false, edge));
+    }
+    prop.add(stroke(samples(9, (u) => [-.46 + .52 * u, .112, sign * .146]), .009, false, white));
+  }
+  prop.rotation.set(0, -.215, -.204);
+  prop.position.set(-.02, .902, .796);
+  const result = bake(prop);
+  result.name = 'heldProp';
+  // Wrist targets on the near side of the barrel, in the same rest space.
+  result.userData.grips = [-.17, .594].map((x) =>
+    new THREE.Vector3(x, -.045, x < 0 ? .244 : .209).applyMatrix4(prop.matrixWorld).toArray());
+  result.geometry.computeBoundingBox();
+  if (result.geometry.boundingBox.min.y < .54) throw new Error('针筒低于刚性挂点范围');
+  return result;
+}
+
 const head = new THREE.Group();
 head.userData.hachiwareExpression = 'halloween';
 head.add(cap());
 const body = new THREE.Group();
 const sleeves = mesh(new THREE.BoxGeometry(.01, .01, .01), white);
 sleeves.name = 'sleeves';
-body.add(dress(), sleeves);
+body.add(dress(), syringe(), sleeves);
 await save('halloween-maid', head, body);
