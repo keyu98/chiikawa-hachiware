@@ -80,18 +80,182 @@
     background: var(--white); border: 1px solid var(--line); border-radius: 14px;
     box-shadow: var(--shadow); overflow: hidden;
   }
-  .shot img { display: block; width: 100%; height: auto; }
+  .shot img {
+    display: block; width: 100%; height: auto; padding: 12px 12px 0;
+    border-bottom: 1px solid #e1eef7;
+    background:
+      radial-gradient(ellipse at 50% 34%, #f9fdffeb, #f7fcff00 70%),
+      radial-gradient(circle, #8cb9d44d 1px, transparent 1.5px) 5px 5px / 16px 16px,
+      linear-gradient(150deg, #ebf7ff, #e0f0fa 60%, #d8edf8);
+  }
   .shot .cap { padding: 10px 14px; font-size: 13px; color: var(--ink-soft); }
 
-  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-  .feature {
-    background: var(--white); border: 1px solid var(--line); border-radius: 12px;
-    padding: 16px 18px;
+  .section-eyebrow {
+    display: block; margin-bottom: 4px; color: #386988;
+    font-size: 11px; font-weight: 700; letter-spacing: .12em;
   }
-  .feature h3 { font-size: 15px; margin-bottom: 4px; color: var(--blue-deep); }
-  .feature p { font-size: 13px; color: var(--ink-soft); }
-  .feature code {
-    background: var(--blue-soft); border-radius: 6px; padding: 0 6px; font-size: 12.5px;
+  .bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .bento-card {
+    display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+    background: var(--white); border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(63, 143, 196, 0.05);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .bento-card.wide { grid-column: span 2; flex-direction: row; }
+  .card-visual {
+    position: relative; flex-shrink: 0; overflow: hidden;
+    height: 136px; border-bottom: 1px solid #e1eef7;
+    background:
+      radial-gradient(ellipse at 50% 34%, #f9fdffeb, #f7fcff00 70%),
+      radial-gradient(circle, #8cb9d44d 1px, transparent 1.5px) 5px 5px / 16px 16px,
+      linear-gradient(150deg, #ebf7ff, #e0f0fa 60%, #d8edf8);
+  }
+  .wide .card-visual {
+    width: 44%; height: auto; min-height: 196px;
+    border-bottom: 0; border-right: 1px solid #e1eef7;
+  }
+  .card-visual > img {
+    display: block; width: 100%; height: 100%; object-fit: contain;
+    padding: 10px; transition: transform .24s ease;
+  }
+  .card-body { display: flex; flex: 1; flex-direction: column; padding: 15px 17px 16px; }
+  .card-pill {
+    align-self: flex-start; padding: 1px 8px; border-radius: 999px;
+    background: var(--blue-soft); color: var(--blue-deep);
+    font-size: 11px; font-weight: 700; line-height: 1.6;
+  }
+  .bento-card h3 { margin: 7px 0 4px; font-size: 15.5px; line-height: 1.4; color: var(--ink); }
+  .bento-card p { font-size: 13px; line-height: 1.68; color: var(--ink-soft); }
+  .card-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; padding-top: 10px; }
+  .card-chip {
+    padding: 1px 7px; border: 1px solid #d8eaf6; border-radius: 6px;
+    background: #f4faff; color: #386988; font-size: 11.5px; line-height: 1.6;
+  }
+  .card-kbd {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+    margin-top: auto; padding-top: 10px; color: var(--ink-soft); font-size: 11.5px;
+  }
+  kbd {
+    padding: 0 5px; border: 1px solid #c9dfef; border-bottom-width: 2px; border-radius: 5px;
+    background: #f7fbfe; color: #286e9b; font-family: inherit; font-size: 11px; font-weight: 700;
+  }
+  .card-link {
+    align-self: flex-start; margin-top: auto; padding-top: 10px;
+    color: var(--blue-deep); font-size: 13px; font-weight: 700; text-decoration: none;
+  }
+  .card-link:hover { text-decoration: underline; }
+  .card-code {
+    align-self: flex-start; margin-top: auto; padding-top: 10px;
+    color: var(--blue-deep); font-size: 11.5px;
+  }
+  .card-code code { background: var(--blue-soft); border-radius: 6px; padding: 1px 6px; font-size: 11.5px; }
+
+  /* Visual compositions */
+  .duo-frames { position: relative; }
+  .duo-frame {
+    position: absolute; width: 64%; height: 84%; padding: 4px;
+    border: 1px solid #d4e7f4; border-radius: 12px; background: rgba(255, 255, 255, .88);
+    box-shadow: 0 4px 12px rgba(40, 110, 155, .10);
+  }
+  .duo-frame img { width: 100%; height: 100%; object-fit: contain; }
+  .duo-frame.back { right: 6%; top: 4%; transform: rotate(4deg); }
+  .duo-frame.front { left: 4%; bottom: 4%; transform: rotate(-3deg); }
+  .duo-tag {
+    position: absolute; z-index: 2; padding: 1px 7px; border-radius: 999px;
+    border: 1px solid #cfe4f2; background: #fff; color: var(--blue-deep);
+    box-shadow: 0 2px 6px rgba(40, 110, 155, .12); font-size: 11px; font-weight: 700; white-space: nowrap;
+  }
+  .duo-tag.one { left: 7%; bottom: 8%; }
+  .duo-tag.two { right: 7%; top: 8%; }
+
+  .peek-visual::after {
+    position: absolute; inset: 0 0 0 auto; width: 5px; content: "";
+    background: linear-gradient(90deg, #8fb8d2, #b9d9ec);
+    box-shadow: 0 0 0 1px #ffffffb3;
+  }
+  .peek-visual > img { padding: 8px 12px 8px 4px; object-position: right center; }
+
+  .play-visual {
+    display: grid; grid-template-columns: .85fr 1.15fr; align-items: stretch; padding: 8px;
+  }
+  .play-pane { position: relative; display: grid; place-items: center; min-width: 0; }
+  .play-pane + .play-pane { border-left: 1px dashed #c3ddef; }
+  .play-pane img { display: block; width: 100%; height: 100%; padding: 4px 4px 20px; object-fit: contain; }
+  .play-pane span {
+    position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%);
+    padding: 0 7px; border-radius: 99px; background: rgba(255, 255, 255, .88);
+    color: #386988; font-size: 10.5px; font-weight: 700; white-space: nowrap;
+  }
+
+  .camera-visual::before {
+    position: absolute; inset: 12px; pointer-events: none; content: "";
+    background:
+      linear-gradient(#6db3e0, #6db3e0) left top / 16px 2px,
+      linear-gradient(#6db3e0, #6db3e0) left top / 2px 16px,
+      linear-gradient(#6db3e0, #6db3e0) right top / 16px 2px,
+      linear-gradient(#6db3e0, #6db3e0) right top / 2px 16px,
+      linear-gradient(#6db3e0, #6db3e0) left bottom / 16px 2px,
+      linear-gradient(#6db3e0, #6db3e0) left bottom / 2px 16px,
+      linear-gradient(#6db3e0, #6db3e0) right bottom / 16px 2px,
+      linear-gradient(#6db3e0, #6db3e0) right bottom / 2px 16px;
+    background-repeat: no-repeat; opacity: .75;
+  }
+
+  .outfit-fan { position: relative; display: flex; align-items: center; justify-content: center; padding: 14px 12px; }
+  .outfit-item {
+    flex: 0 1 126px; width: 31%; margin: 0 -4px; padding: 5px 5px 7px;
+    border: 1px solid #d4e7f4; border-radius: 12px;
+    background: rgba(255, 255, 255, .94); box-shadow: 0 4px 12px rgba(40, 110, 155, .12); text-align: center;
+  }
+  .outfit-item:nth-child(1) { transform: rotate(-6deg) translateY(3px); }
+  .outfit-item:nth-child(2) { z-index: 1; transform: translateY(-4px); }
+  .outfit-item:nth-child(3) { transform: rotate(6deg) translateY(3px); }
+  .outfit-item img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1.05; object-fit: contain; }
+  .outfit-item span { display: block; margin-top: 2px; color: #386988; font-size: 11px; font-weight: 700; white-space: nowrap; }
+
+  .more-line { margin-top: 14px; color: var(--ink-soft); font-size: 12.5px; line-height: 1.8; }
+  .more-line strong { color: #386988; font-weight: 700; }
+  .more-line code { padding: 0 5px; border-radius: 5px; background: var(--blue-soft); font-size: 12px; }
+
+  @media (hover: hover) {
+    .bento-card:hover {
+      transform: translateY(-3px); border-color: #9cc6e2;
+      box-shadow: 0 10px 26px rgba(63, 143, 196, 0.13);
+    }
+    .bento-card:hover .card-visual > img { transform: scale(1.04); }
+    .duo-frame, .outfit-item { transition: transform .24s ease; }
+    .bento-card:hover .duo-frame.front { transform: rotate(-1.5deg) scale(1.03); }
+    .bento-card:hover .duo-frame.back { transform: rotate(2deg) scale(1.02); }
+    .bento-card:hover .outfit-item:nth-child(1) { transform: rotate(-8deg) translateY(1px); }
+    .bento-card:hover .outfit-item:nth-child(2) { transform: translateY(-7px); }
+    .bento-card:hover .outfit-item:nth-child(3) { transform: rotate(8deg) translateY(1px); }
+  }
+
+  @media (max-width: 860px) and (min-width: 561px) {
+    .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bento-card.wide { grid-column: span 2; }
+  }
+
+  @media (max-width: 560px) {
+    .bento { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .bento-card.wide { grid-column: auto; flex-direction: column; }
+    .bento-card:not(.wide) { flex-direction: row; align-items: center; }
+    .bento-card:not(.wide) .card-visual {
+      flex: 0 0 106px; width: 106px; height: 106px; margin: 10px 0 10px 10px;
+      border: 1px solid #e1eef7; border-radius: 11px;
+    }
+    .bento-card:not(.wide) .card-body { padding: 12px 14px 12px 12px; }
+    .bento-card:not(.wide) .card-meta, .bento-card:not(.wide) .card-kbd,
+    .bento-card:not(.wide) .card-code { padding-top: 7px; }
+    .bento-card.wide .card-visual { width: 100%; height: 156px; min-height: 0; border-right: 0; border-bottom: 1px solid #e1eef7; }
+    .play-visual { grid-template-columns: 1fr; padding: 4px; }
+    .play-visual .wand-pane { display: none; }
+    .play-pane img { padding: 2px 2px 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bento-card, .card-visual > img, .duo-frame, .outfit-item { transition: none; }
+    .bento-card:hover { transform: none; }
   }
 
   .release {
@@ -227,49 +391,120 @@
   </section>
 
   <section id="features">
+    <span class="section-eyebrow">FEATURES</span>
     <h2 class="title">小八桌宠能做什么</h2>
-    <div class="features">
-      <div class="feature">
-        <h3>坐在纸箱上陪你工作</h3>
-        <p>打字时，小八跟你一起敲键盘，专注时还会随机吐舌或向右舔舐。用鼠标时会一爪托腮，键鼠停留时长可以在设置里调整，也能让小八一直坐着不站立。</p>
-      </div>
-      <div class="feature">
-        <h3>纸箱旁的讨伐棒与花瓶</h3>
-        <p>小八坐下敲键盘或用鼠标时，纸箱后方会摆出讨伐棒和蓝丝带花瓶。不想要摆设时，在桌面设置里一键隐藏。</p>
-      </div>
-      <div class="feature">
-        <h3>摸头与表情</h3>
-        <p>摸摸头，小八会眯起眼睛笑；站着发呆时也会偶尔眯眼笑，视线还会跟着你的鼠标走。多逗它几下，看看它还有哪些表情。</p>
-      </div>
-      <div class="feature">
-        <h3>屏幕边缘探头</h3>
-        <p>把小八拖到屏幕边缘，它会用两只小爪扒住边边探头看你。</p>
-      </div>
-      <div class="feature">
-        <h3>逗猫棒与钓鱼</h3>
-        <p>挥挥逗猫棒，看小八扑向羽毛。也可以陪它等鱼上钩，把钓到的鱼收进图鉴。</p>
-      </div>
-      <div class="feature">
-        <h3>小八帮你截图</h3>
-        <p>在桌面上按 Ctrl + Shift + 9（Mac 上按 ⌘ + Shift + 9），拖动框出要截的地方。点「确认截图」看小八按快门。拍好后可以直接粘贴，也能在「图片」目录里的 KuroCat 文件夹找到截图。</p>
-      </div>
-      <div class="feature">
-        <h3>换个方向</h3>
-        <p>打开「镜像」，小八和它的键盘、鼠标就会一起左右翻转。想把它摆在桌面的哪一边都可以。</p>
-      </div>
-      <div class="feature">
-        <h3>直播时也带上小八</h3>
-        <p>在 OBS 里添加「浏览器」来源，默认地址填 <code>http://127.0.0.1:27422/obs</code>，就能让小八出现在直播画面里。</p>
-      </div>
-      <div class="feature">
-        <h3>在桌面上更新</h3>
-        <p>右键点小八，选择「检查更新」就能在应用里安装新版，也可以点旁边的「小八发布页」查看版本记录。</p>
-      </div>
-      <div class="feature">
-        <h3>给小八换装</h3>
-        <p>右键小八打开「装扮」，在「装扮市场」下载桌宠原作者发布的蜗牛雨衣、圣诞装扮等装扮，也可以先前往 <a href="./outfits.html">小八装扮页</a> 360° 实机试穿。</p>
-      </div>
+    <p class="hint">不只是坐在桌角陪你打字——摸头、探头、钓鱼、截图、换装，右键菜单里还有更多玩法。</p>
+    <div class="bento">
+      <article class="bento-card wide">
+        <div class="card-visual duo-frames" aria-hidden="true">
+          <div class="duo-frame back"><img src="assets/hachiware-mouse.png" alt="" width="840" height="880" loading="lazy"></div>
+          <div class="duo-frame front"><img src="assets/features/typing.png" alt="" width="727" height="549" loading="lazy"></div>
+          <span class="duo-tag one">打字跟随</span>
+          <span class="duo-tag two">鼠标托腮</span>
+        </div>
+        <div class="card-body">
+          <span class="card-pill">陪伴办公</span>
+          <h3>坐在纸箱上陪你工作</h3>
+          <p>你敲键盘，小八跟着敲，专注时还会偷偷吐舌或向右舔舐；切到鼠标就一爪托腮。键鼠停留时长可在设置里调整，也能让小八一直坐着不站立。</p>
+          <div class="card-meta">
+            <span class="card-chip">专注吐舌</span>
+            <span class="card-chip">停留时长可调</span>
+            <span class="card-chip">可常坐不站</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="bento-card">
+        <div class="card-visual" aria-hidden="true">
+          <img src="assets/features/pat.png" alt="" width="436" height="529" loading="lazy">
+        </div>
+        <div class="card-body">
+          <span class="card-pill">治愈互动</span>
+          <h3>摸头与表情</h3>
+          <p>摸摸头就眯起眼睛笑；站着发呆也会偶尔笑，视线还会跟着你的鼠标走。</p>
+          <div class="card-meta">
+            <span class="card-chip">摸头眯眼笑</span>
+            <span class="card-chip">视线跟随</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="bento-card">
+        <div class="card-visual peek-visual" aria-hidden="true">
+          <img src="assets/features/peek.png" alt="" width="372" height="459" loading="lazy">
+        </div>
+        <div class="card-body">
+          <span class="card-pill">治愈互动</span>
+          <h3>屏幕边缘探头</h3>
+          <p>把小八拖到屏幕任意一边，它会扒住边边探头看你，帽子和触角也完整露出。</p>
+          <div class="card-meta">
+            <span class="card-chip">四边可探头</span>
+            <span class="card-chip">装扮同步</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="bento-card">
+        <div class="card-visual play-visual" aria-hidden="true">
+          <div class="play-pane">
+            <img src="assets/features/wand.png" alt="" width="281" height="311" loading="lazy">
+            <span>逗猫棒</span>
+          </div>
+          <div class="play-pane">
+            <img src="assets/features/fishing.png" alt="" width="750" height="570" loading="lazy">
+            <span>钓鱼</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <span class="card-pill">休闲玩法</span>
+          <h3>逗猫棒与钓鱼</h3>
+          <p>挥挥逗猫棒看小八扑向羽毛，也可以陪它抛竿等鱼上钩，把钓到的鱼收进图鉴。</p>
+          <div class="card-meta">
+            <span class="card-chip">逗猫棒扑击</span>
+            <span class="card-chip">钓鱼图鉴</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="bento-card">
+        <div class="card-visual camera-visual" aria-hidden="true">
+          <img src="assets/features/camera.png" alt="" width="438" height="517" loading="lazy">
+        </div>
+        <div class="card-body">
+          <span class="card-pill">实用工具</span>
+          <h3>小八帮你截图</h3>
+          <p>框选屏幕区域后，小八按快门帮你拍照：自动复制到剪贴板，也能在「图片/KuroCat」找到。</p>
+          <div class="card-kbd">
+            <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd>
+            <span>· Mac：⌘+Shift+9</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="bento-card wide">
+        <div class="card-visual outfit-fan" aria-hidden="true">
+          <div class="outfit-item">
+            <img src="outfits/official-snail-raincoat-3.png" alt="" width="420" height="440" loading="lazy">
+            <span>蜗牛雨衣</span>
+          </div>
+          <div class="outfit-item">
+            <img src="outfits/christmas-snowman-1.png" alt="" width="420" height="440" loading="lazy">
+            <span>雪人小八</span>
+          </div>
+          <div class="outfit-item">
+            <img src="outfits/magical-power-up-1.png" alt="" width="420" height="440" loading="lazy">
+            <span>魔法少女</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <span class="card-pill">装扮扩展</span>
+          <h3>给小八换装</h3>
+          <p>在装扮市场下载桌宠原作者发布的装扮，支持节日自动换装；也能先去装扮页 360° 实机试穿。</p>
+          <a class="card-link" href="./outfits.html">前往装扮页试穿 →</a>
+        </div>
+      </article>
     </div>
+    <p class="more-line"><strong>更多细节：</strong>纸箱旁的讨伐棒与花瓶可一键隐藏 · 支持左右镜像摆放 · OBS 浏览器源 <code>http://127.0.0.1:27422/obs</code> · 右键菜单「检查更新」</p>
   </section>
 
   <section id="releases">
