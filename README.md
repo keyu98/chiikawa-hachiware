@@ -65,7 +65,7 @@ node scripts/render-outfit-thumbnails.mjs public/outfits .outfit-preview/magical
 
 ### 万圣节女仆小八
 
-第 3 版参考[万圣节插画](https://odm-shop.talking.design/products/ck-halloweennachiikawatohachiwaretousagi-202609-gs20r-100-9)绘制眼下双线、嘴角酱汁和抱针筒的站姿。一只小爪从筒身下沿探出，另一只藏在推杆后。空手时的黑袖白爪和服装背面参考[心形帽挂件](https://chiikawamarket.jp/products/4571609402718)。启用节日自动换装并下载后，10 月 31 日会穿上。
+第 4 版参考[万圣节插画](https://odm-shop.talking.design/products/ck-halloweennachiikawatohachiwaretousagi-202609-gs20r-100-9)绘制眼下双线、嘴角酱汁和抱针筒的站姿。为让手臂在桌宠尺寸下也看得清，两侧黑袖沿针筒下方弯到白爪，一只托住筒身，另一只从下方环住推杆。空手时的黑袖白爪和服装背面参考[心形帽挂件](https://chiikawamarket.jp/products/4571609402718)。启用节日自动换装并下载后，10 月 31 日会穿上。
 
 桌宠的「装扮 → 隐藏手持物」会记住设置，对针筒和两套魔法少女法杖同时生效。网页在支持的装扮下显示同名按钮，本次试穿中切换装扮保留选择。坐下操作鼠标、打字或举相机时会临时收起道具。旧客户端可加载模型，双爪握持与手持物开关需要更新引擎。
 

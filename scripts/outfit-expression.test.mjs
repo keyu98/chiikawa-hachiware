@@ -36,9 +36,39 @@ test('both existing wands and the Halloween syringe retract independently from c
       const grips = prop.extras.grips;
       assert.equal(grips.length, 2);
       assert.ok(Math.abs(grips[0][0]) < .1 && grips[1][0] > .4);
-      assert.ok(grips[0][2] > grips[1][2]);
+      // Both tips curl over the front, including the one on the plunger.
+      assert.ok(grips.every((p) => p[2] > 1));
       assert.ok(grips.every((v) => v.length === 3 && v.every((n) => Number.isFinite(n) && Math.abs(n) <= 2)));
     }
+  }
+});
+
+test('both syringe paws share a cuff seam with the black sleeves', () => {
+  const length = bytes.readUInt32LE(12);
+  const gltf = JSON.parse(bytes.toString('utf8', 20, 20 + length));
+  const paws = gltf.nodes.find((node) => node.name === 'standingPaws');
+  const { attributes } = gltf.meshes[paws.mesh].primitives[0];
+  // The official exporter writes tightly packed float triples in the GLB BIN chunk.
+  function triples(index) {
+    const accessor = gltf.accessors[index];
+    const view = gltf.bufferViews[accessor.bufferView];
+    const offset = bytes.byteOffset + 28 + length + (view.byteOffset ?? 0) + (accessor.byteOffset ?? 0);
+    return new Float32Array(bytes.buffer, offset, accessor.count * 3);
+  }
+  const xyz = triples(attributes.POSITION);
+  const rgb = triples(attributes.COLOR_0);
+  const sleeves = new Set();
+  const white = [];
+  for (let i = 0; i < xyz.length; i += 3) {
+    const point = xyz.subarray(i, i + 3);
+    if (rgb[i] < .03) sleeves.add(point.join());
+    if (rgb[i] > .9) white.push(point);
+  }
+  // The colour split duplicates the vertices along each ring. A detached
+  // mitten or a missing sleeve colour would leave no matching coordinates.
+  const seam = white.filter((point) => sleeves.has(point.join()));
+  for (const side of [-1, 1]) {
+    assert.equal(seam.filter(([x]) => x * side > 0).length, 24);
   }
 });
 

@@ -13,11 +13,13 @@ export function bake(parts) {
     const geo = part.geometry.applyMatrix4(part.matrixWorld);
     geo.deleteAttribute('normal');
     geo.deleteAttribute('uv');
-    const count = geo.attributes.position.count;
-    // Each surface uses a single flat fill, including after merging.
-    const colors = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) part.material.color.toArray(colors, 3 * i);
-    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    // Preserve vertex colours on pieces with more than one fabric.
+    if (!geo.attributes.color) {
+      const count = geo.attributes.position.count;
+      const colors = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) part.material.color.toArray(colors, 3 * i);
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    }
     if (part.matrixWorld.determinant() < 0) geo.index.array.reverse();
     surfaces.push(geo);
   });

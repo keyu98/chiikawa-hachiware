@@ -1,4 +1,4 @@
-import { THREE, white, tau, mesh, shell, save } from './winter-outfit.mjs';
+import { THREE, white, tau, mesh, outlined, shell, save } from './winter-outfit.mjs';
 import { bake, dressSleeves, mitten, puff, stroke } from './outfit-ink.mjs';
 
 const { sin, cos, PI } = Math;
@@ -178,12 +178,34 @@ function syringe() {
   prop.position.set(-.02, .902, .796);
   const result = bake(prop);
   result.name = 'heldProp';
-  // One paw peeks over the lower rim. The other closes behind the plunger.
-  result.userData.grips = [[.052, -.077, .246], [.574, .115, -.128]].map((p) =>
+  // Both paws curl up from below, against the barrel and plunger shaft.
+  result.userData.grips = [[.045, -.026, .249], [.61, .044, .144]].map((p) =>
     new THREE.Vector3(...p).applyMatrix4(prop.matrixWorld).toArray());
   result.geometry.computeBoundingBox();
   if (result.geometry.boundingBox.min.y < .54) throw new Error('针筒低于刚性挂点范围');
   return result;
+}
+
+// Sweep a continuous silhouette from the shoulder around the underside of the
+// syringe. Change fabric colour on a ring so the wrist has no gap or end cap.
+function cradlingArm(points, cuff) {
+  const path = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)));
+  const rows = 72;
+  const segments = 24;
+  const frames = path.computeFrenetFrames(rows, false);
+  const length = path.getLength();
+  const centers = path.getSpacedPoints(rows);
+  const arm = shell(rows, segments, (u, a) => {
+    const row = Math.round(u * rows);
+    const radius = .113 - .038 * THREE.MathUtils.smoothstep(u, .1, cuff);
+    const distance = Math.min(u, 1 - u) * length;
+    const r = Math.sqrt(radius ** 2 - Math.max(0, radius - distance) ** 2);
+    return centers[row].clone()
+      .addScaledVector(frames.normals[row], r * cos(a))
+      .addScaledVector(frames.binormals[row], r * sin(a)).toArray();
+  });
+  const cuffTriangle = Math.round(rows * cuff) * segments * 2;
+  return outlined(arm, (triangle) => triangle < cuffTriangle ? black : white, .016);
 }
 
 function paws(prop) {
@@ -196,14 +218,14 @@ function paws(prop) {
     return pair;
   }
   const [front, rear] = prop.userData.grips;
-  mitten(pair, [-.515, .769, .286], [-.183, .804, .625], .101, black);
-  mitten(pair, [-.183, .804, .611], [-.064, .749, .9], .071, black);
-  mitten(pair, [-.064, .73, .914], [-.039, .751, .985], .07);
-  mitten(pair, [-.039, .751, .985], front, .074, white, .022);
-  pair.add(stroke([[-.11, .783, 1.007], [-.068, .755, 1.061],
-    [-.013, .732, 1.065], [.034, .731, 1.009]], .018));
-  mitten(pair, [.509, .766, .268], [.578, .83, .671], .107, black);
-  mitten(pair, [.578, .831, .697], rear, .079);
+  pair.add(cradlingArm([
+    [-.516, .79, .298], [-.584, .732, .475], [-.465, .669, .673],
+    [-.269, .636, .78], [-.125, .648, .895], [-.061, .746, .99], front,
+  ], .705));
+  pair.add(cradlingArm([
+    [.514, .794, .286], [.672, .698, .47], [.682, .59, .7],
+    [.567, .557, .887], [.509, .645, 1.037], [.512, .726, 1.068], rear,
+  ], .735));
   return pair;
 }
 
