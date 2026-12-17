@@ -117,11 +117,11 @@
     {
       "id": "halloween-maid",
       "name": "万圣节女仆小八",
-      "version": 4,
+      "version": 5,
       "rigVersion": 1,
       "thumbnail": true,
-      "sha256": "a186990ad9dc9c1253310cdbfcc90c220ad4f48bdd10c084fc33b246a0c514e0",
-      "bytes": 2508292,
+      "sha256": "61c14ec8aaec8fdc1bb2cad4932f09e3fe9636311511cb71cd6a42431458797a",
+      "bytes": 2509676,
       "holidayDates": [
         [
           10,

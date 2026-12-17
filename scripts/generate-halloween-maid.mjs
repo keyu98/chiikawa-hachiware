@@ -59,9 +59,11 @@ function cloth(u, a, lift = 0) {
   const hem = .227 + .102 * sin(a) ** 2 + .008 * cos(12 * a);
   const top = .873 + .047 * sin(a) ** 2;
   const { x, y: z } = profile.getPoint(u);
-  const armhole = .085 * sin(a) ** 2 * THREE.MathUtils.smoothstep(cos(a), 0, .42)
-    * THREE.MathUtils.smoothstep(u, .35, .65);
-  return [(x + lift + pleat - armhole) * sin(a), hem + u * (top - hem), (z + lift + pleat) * cos(a)];
+  // Wrap the flanks under the sleeves, including the wider seated cheeks.
+  // Fade the extra width towards the front so the apron stays on the chest.
+  const ease = .079 - .052 * THREE.MathUtils.smoothstep(u, .67, 1);
+  const side = ease * sin(a) ** 2 * THREE.MathUtils.smoothstep(u, .28, .67);
+  return [(x + lift + pleat + side) * sin(a), hem + u * (top - hem), (z + lift + pleat) * cos(a)];
 }
 
 // Open strips use separate end vertices, unlike a closed skirt ring.
@@ -80,6 +82,9 @@ function ribbon(parent, point, rows, columns, trim = true) {
 }
 
 function dress() {
+  // The engine binds each mesh by its standing height range. Keep the
+  // collar and its ink rigid, separate from the torso and skirt.
+  const neck = new THREE.Group();
   const parts = new THREE.Group();
   const gown = shell(24, 120, cloth);
   const lining = gown.clone();
@@ -90,12 +95,13 @@ function dress() {
 
   ribbon(parts, (u, v) => cloth(.47 + .105 * u, v * tau, .012), 3, 120, false);
   parts.add(stroke(rim(.47, .012), .011, true), stroke(rim(.575, .012), .011, true));
-  const apron = (u, a, lift = 0) => cloth(.713 * u, a, .036 + lift);
+  const apronTop = .64;
+  const apron = (u, a, lift = 0) => cloth(apronTop * u, a, .036 + lift);
   ribbon(parts, (u, v) => apron(u, (v - .5) * 1.43), 18, 48);
   for (const u of [0, 1]) parts.add(stroke(samples(40, (v) => apron(u, (v - .5) * 1.43)), .014));
   for (const side of sides) {
     for (const back of [0, PI]) {
-      const start = back ? .577 : .713;
+      const start = back ? .577 : apronTop;
       ribbon(parts, (u, v) => cloth(start + (1 - start) * u,
         back + side * (.627 + .057 * u) + (v - .5) * .164, .021), 12, 6);
     }
@@ -103,7 +109,7 @@ function dress() {
     collar.scale.x = side;
     puff(collar, [[0, .856], [.143, .88], [.345, .884], [.305, .788], [.20, .755],
       [.085, .786]], [.17, .827, .607], .041, white, .016);
-    parts.add(collar);
+    neck.add(collar);
     const bow = new THREE.Group();
     bow.scale.set(side, 1, -1);
     puff(bow, [[0, .57], [.164, .64], [.205, .572], [.175, .512], [.078, .525]],
@@ -114,7 +120,7 @@ function dress() {
   }
   puff(parts, [[-.054, .595], [.049, .597], [.057, .524], [-.05, .518]],
     [0, .558, -.604], .032, white, .011);
-  heart(parts, ...apron(.786, .396, .049), .78, '#ff929b');
+  heart(parts, ...apron(.776, .396, .049), .72, '#ff929b');
 
   // Irregular printed spots, sampled directly on the curved apron.
   for (const [a, u, w, h] of [[-.505, .42, .088, .126], [-.299, .084, .115, .074],
@@ -126,7 +132,11 @@ function dress() {
     }, true);
     parts.add(mesh(print, sauce));
   }
-  return bake(parts);
+  const neckline = bake(neck);
+  neckline.name = 'neckline';
+  const skirt = bake(parts);
+  skirt.name = 'skirt';
+  return [skirt, neckline];
 }
 
 // A single rigid, removable prop. The local X axis runs from the tip to the plunger.
@@ -234,5 +244,5 @@ head.userData.hachiwareExpression = 'halloween';
 head.add(cap());
 const body = new THREE.Group();
 const prop = syringe();
-body.add(dress(), prop, dressSleeves(paws(prop), paws()));
+body.add(...dress(), prop, dressSleeves(paws(prop), paws()));
 await save('halloween-maid', head, body);
