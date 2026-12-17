@@ -8,7 +8,7 @@ const size = Number(sizeText);
 if (!output || !['star-pin', 'bow-tie'].includes(style)
   || (expression !== undefined && style !== 'star-pin')
   || ![color, trim].every((value) => /^#[a-f\d]{6}$/i.test(value)) || !(size >= 0.5 && size <= 1.4)) {
-  throw new Error('用法：node scripts/generate-accessory.mjs output.glb star-pin|bow-tie "#ecab48" "#744913" 1 [仅 star-pin 可选待机表情]');
+  throw new Error('用法：node scripts/generate-accessory.mjs output.glb star-pin|bow-tie "#ecab48" "#744913" 1 [仅 star-pin 可选装扮表情]');
 }
 globalThis.FileReader = class {
   async readAsArrayBuffer(blob) {

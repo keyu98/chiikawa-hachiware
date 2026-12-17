@@ -7,7 +7,7 @@ const market = JSON.parse(await readFile(new URL('../market.json', import.meta.u
 const maid = market.official.find((entry) => entry.id === 'halloween-maid');
 const bytes = await readFile(new URL(`../public/outfits/${maid.id}-${maid.version}.glb`, import.meta.url));
 
-test('the Halloween model carries the idle face, holiday and seated dress', async () => {
+test('the Halloween model carries the outfit face, holiday and seated dress', async () => {
   assert.equal(bytes.length, maid.bytes);
   assert.equal(digest(bytes), maid.sha256);
   assert.deepEqual(maid.holidayDates, [[10, 31]]);
