@@ -99,7 +99,7 @@ export async function save(id, head, body) {
     for (let i = 0; i < p.count; i++) {
       // Mouse and keyboard both use the seated pose. Retract handheld
       // accessories inside the torso before the paw reaches the desk.
-      if (part.name === 'heldProp') {
+      if (part.name === 'heldProp' || part.name === 'standingPaws' || part.name === 'emptyPaws') {
         seated.setXYZ(i, 0, .78, 0);
         continue;
       }

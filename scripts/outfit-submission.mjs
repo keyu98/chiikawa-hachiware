@@ -33,6 +33,9 @@ export function validTags(tags) {
 
 export async function validateModel(bytes) {
   const info = inspectOutfitGlb(bytes);
+  if (info.expression !== undefined && !['idleSmile', 'surprise', 'tearful', 'angry', 'halloween'].includes(info.expression)) {
+    throw new Error('head.extras.hachiwareExpression 须为 idleSmile、surprise、tearful、angry 或 halloween');
+  }
   const report = await validator.validateBytes(new Uint8Array(bytes), {
     maxIssues: 32,
     externalResourceFunction: async () => { throw new Error('外部资源不可用'); },

@@ -16,6 +16,7 @@ const gh = (...params) => execFileSync('gh', params, { encoding: 'utf8' }).trim(
 function disclose({ entry, info, confirmation }) {
   console.log([
     `公开装扮：${entry.name}（${entry.id} v${entry.version}，${entry.bytes} bytes，${info.anchors.join(' + ')}）`,
+    `待机表情：${info.expression ?? '原版'}`,
     `公开署名：${entry.author}`,
     `素材来源：${entry.assetSource}`,
     `分发授权：${entry.license}`,

@@ -1,6 +1,6 @@
 // Magical Charge and Power Up share the same chest brooch and heart wand.
 import { THREE, ink, white, tau, mesh, shell, piping, save } from './winter-outfit.mjs';
-import { mergeGeometries } from '../vendor/kurocat/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js';
+import { bake, dressSleeves, mitten, dot, stroke, puff } from './outfit-ink.mjs';
 
 const { cos, sin, PI } = Math;
 const sky = '#86dff7';
@@ -10,66 +10,6 @@ const frost = '#e4edff';
 const gold = '#ffdf74';
 const sides = [-1, 1];
 const group = () => new THREE.Group();
-
-// Bake each accessory into anchor space before computing the seated morph.
-// Keep a single indexed draw per piece so folds, seams and gems deform together.
-function bake(parts) {
-  parts.updateMatrixWorld();
-  const surfaces = [];
-  parts.traverse((part) => {
-    if (!part.isMesh) return;
-    const geo = part.geometry.applyMatrix4(part.matrixWorld);
-    geo.deleteAttribute('normal');
-    geo.deleteAttribute('uv');
-    const count = geo.attributes.position.count;
-    // Each surface uses a single flat fill, including after merging.
-    const colors = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) part.material.color.toArray(colors, 3 * i);
-    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    if (part.matrixWorld.determinant() < 0) geo.index.array.reverse();
-    surfaces.push(geo);
-  });
-  return mesh(mergeGeometries(surfaces), white);
-}
-
-function dot(parent, x, y, z, r, color, height = r) {
-  parent.add(mesh(new THREE.SphereGeometry(1, 12, 8).scale(r, height, r * .6).translate(x, y, z), color));
-}
-
-// Vary pen pressure along the mesh itself so the line survives rotation and
-// seated deformation. Use a lighter upstroke and lift the pen on open folds.
-function stroke(path, radius, closed = false, color = ink) {
-  const curve = new THREE.CatmullRomCurve3(path.map((p) => new THREE.Vector3(...p)), closed);
-  const steps = Math.max(16, 2 * path.length);
-  const segments = 8;
-  const tube = new THREE.TubeGeometry(curve, steps, radius, segments, closed);
-  const vertices = tube.attributes.position;
-  const point = new THREE.Vector3();
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const center = curve.getPointAt(t);
-    const pressure = closed
-      ? 1 - .23 * curve.getTangentAt(t).y + .09 * sin(3 * tau * t)
-      : (.1 + .9 * sin(PI * t) ** .55) * (1.25 - .65 * t);
-    for (let j = 0; j <= segments; j++) {
-      const k = i * (segments + 1) + j;
-      point.fromBufferAttribute(vertices, k).sub(center).multiplyScalar(pressure).add(center);
-      vertices.setXYZ(k, point.x, point.y, point.z);
-    }
-  }
-  return mesh(tube, color);
-}
-
-function puff(parent, points, center, depth, color, line = .016) {
-  const curve = new THREE.CatmullRomCurve3(points.map(([x, y]) => new THREE.Vector3(x, y, 0)), true);
-  const rim = curve.getPoints(points.length * 4).slice(0, -1);
-  const [cx, cy, cz] = center;
-  const cloth = shell(12, rim.length, (u, a) => {
-    const p = rim[Math.round(a * rim.length / tau)];
-    return [cx + (p.x - cx) * sin(PI * u), cy + (p.y - cy) * sin(PI * u), cz + depth * cos(PI * u)];
-  });
-  parent.add(mesh(cloth, color), stroke(rim.map(({ x, y }) => [x, y, cz]), line, true));
-}
 
 function heart(parent, scale, z) {
   const jewel = group();
@@ -119,20 +59,20 @@ function bow(color, clasp, tails = false) {
 
 function wand(power) {
   const stick = group();
-  // Rig v1 has no moving hand anchor. Keep the entire prop above y=.54 so
-  // the grip and shaft follow the same rigid transform as the tip.
-  // Pass the handle behind the resting paw, then cant the tip clear of the cheek.
-  stick.position.set(-.729, .745, .266);
-  stick.rotation.set(.35, 0, power ? .374 : .361);
-  const length = power ? .695 : .58;
+  // Keep the shaft and wing cuffs in the same rigid head space.
+  stick.position.set(power ? -.827 : -.832, power ? .759 : .838, .653);
+  stick.rotation.set(.19, 0, power ? .236 : .345);
+  const length = power ? .71 : .56;
   for (const [r, color] of [[.053, ink], [.038, sky]]) {
     const shaft = mesh(new THREE.CylinderGeometry(r, r, length + .142, 16)
       .translate(0, (length - .142) / 2, 0), color);
     if (color === ink) shaft.geometry.index.array.reverse();
     stick.add(shaft);
   }
-  puff(stick, [[-.036, -.076], [.036, -.076], [.075, -.153], [-.075, -.153]],
-    [0, -.117, 0], .061, blue, .012);
+  const end = power ? -.181 : -.146;
+  puff(stick, [[-.038, -.054], [.038, -.054], [.075, end], [-.075, end]],
+    [0, (end - .054) / 2, 0], .061, sky, .014);
+  stick.add(stroke([[-.072, end, .024], [0, end - .008, .039], [.072, end, .024]], .016));
   for (let i = 1; i <= 3; i++) dot(stick, 0, length - .104 - i * .092, .04, .018, '#347cb0');
   const tip = group();
   tip.position.y = length;
@@ -253,6 +193,34 @@ function butterfly() {
   return bake(wings);
 }
 
+// The two illustrations place the little wings at the ends of the sash.
+// The charge pose flares diagonally; the power-up pose has taller cuffs.
+function paws(power, holding) {
+  const pair = group();
+  for (const side of sides) {
+    const arm = group();
+    arm.scale.x = side;
+    const sleeve = power ? frost : white;
+    mitten(arm, [.36, .746, .492], [.627, .783, .513], .085, sleeve);
+    const wing = group();
+    wing.position.set(power ? .637 : .649, .807, .714);
+    wing.rotation.z = power ? -.29 : -.53;
+    if (!power) wing.scale.set(1.06, 1.05, 1);
+    puff(wing, [[-.078, -.135], [-.094, .046], [-.038, .172], [.028, .184],
+      [.06, .142], [.047, .077], [.091, .091], [.11, .054], [.067, -.015],
+      [.101, -.017], [.095, -.076], [.047, -.114], [.02, -.16], [-.034, -.17]],
+      [0, 0, 0], .058, white, .016);
+    arm.add(wing);
+    if (side < 0 && holding) {
+      mitten(arm, [.694, .828, .56], [.806, power ? .82 : .84, .63], .055);
+    } else {
+      mitten(arm, [.674, .837, .51], [.82, power ? .90 : .873, .527], .061);
+    }
+    pair.add(arm);
+  }
+  return pair;
+}
+
 for (const power of [false, true]) {
   const head = group();
   const body = group();
@@ -263,9 +231,7 @@ for (const power of [false, true]) {
   const chest = bow(sky, 'star', power);
   chest.position.set(0, .811, .656);
   if (power) chest.scale.set(.91, .985, 1);
-  // The sleeves swatch gives the animated paws the fuller cuff profile.
-  const sleeves = mesh(new THREE.BoxGeometry(.01, .01, .01), white);
-  sleeves.name = 'sleeves';
+  const sleeves = dressSleeves(paws(power, true), paws(power, false));
   body.add(dress(power), bake(chest), wand(power), sleeves);
   if (power) body.add(butterfly());
   else {
