@@ -89,39 +89,39 @@
     {
       "id": "magical-charge",
       "name": "魔法少女·初代",
-      "version": 1,
+      "version": 2,
       "rigVersion": 1,
       "thumbnail": true,
-      "sha256": "12795a66830616821e131b4f0a57b258e77ee1cede797a5450854815e4c088eb",
-      "bytes": 1635968,
+      "sha256": "01387b9f07a5493aeffd5e9811b699f34fd7f7a62df4be5981a1a4f659b420ad",
+      "bytes": 2191568,
       "author": "桌宠原作者",
       "tags": [
         "魔法少女"
       ],
-      "publishedAt": "2026-12-14"
+      "publishedAt": "2026-12-17"
     },
     {
       "id": "magical-power-up",
       "name": "魔法少女·蝶翼",
-      "version": 1,
+      "version": 2,
       "rigVersion": 1,
       "thumbnail": true,
-      "sha256": "dee8edba492287d359729f490b914a1c8b1f97a408412fcc7f97617f876191d9",
-      "bytes": 2024612,
+      "sha256": "0c8ff27d81ae950791ee33c8ea2032abfc0f8ffaad610af532a7e655695d68d8",
+      "bytes": 2580184,
       "author": "桌宠原作者",
       "tags": [
         "魔法少女"
       ],
-      "publishedAt": "2026-12-14"
+      "publishedAt": "2026-12-17"
     },
     {
       "id": "halloween-maid",
       "name": "万圣节女仆小八",
-      "version": 2,
+      "version": 3,
       "rigVersion": 1,
       "thumbnail": true,
-      "sha256": "9edecbd2dd70b39193ca44a768d580c1e585ae8c74cd579940d786e63b452f1f",
-      "bytes": 2058944,
+      "sha256": "3f68b3fad7459314ad706c4696ce2cf9e63d59447dee67adc40633b0c2e06142",
+      "bytes": 2342824,
       "holidayDates": [
         [
           10,
@@ -135,7 +135,7 @@
         "女仆",
         "护士"
       ],
-      "publishedAt": "2026-12-16"
+      "publishedAt": "2026-12-17"
     }
   ],
   "withdrawn": []

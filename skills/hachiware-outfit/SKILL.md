@@ -21,6 +21,7 @@ node scripts/generate-accessory.mjs ./bow.glb bow-tie "#ecab48" "#744913" 1
 
 - rigVersion 1，+Z 朝前、+Y 朝上。场景直接子节点为 `head` 和/或 `body`，每个挂点只出现一次且含网格。头饰以头骨为原点（站姿模型 Y=1.26），衣服用模型坐标。`body` 网格可带 `seated` 形变。用无光照网格 `sleeves`、`boots` 给前爪、后脚提供材质。
 - 需要独立隐藏的手持物合成一个 `body` 下的 `heldProp` 网格，把手、衣服和翅膀留在外面。参考 `scripts/generate-magical.mjs` 的法杖，网格整体位于 Y ≥ 0.54、最高点 ≥ 0.78，并用 `seated` 形变将道具收进身体。双爪抱物可参考 `scripts/generate-halloween-maid.mjs`，在该网格节点的 `extras.grips` 写入两个站姿模型坐标，按画面左爪、右爪排列，每个坐标为三个绝对值不超过 2 的有限数。试穿时切换「隐藏手持物」，检查双爪复位、坐姿收起、站起恢复和换装后的显示状态。
+- 有专属站姿时，先对照该版本的正面插画确认袖口、爪尖和道具的遮挡关系。可用 `scripts/outfit-ink.mjs` 的 `dressSleeves` 在无变换的 `body/sleeves` 材质样本网格下放置 `standingPaws`（持物）和 `emptyPaws`（空手）。每个都是包含双爪的独立叶网格，使用模型坐标并带 `seated` 形变。保留原有打字动作，检查正侧面及隐藏道具时是否有重叠或悬空。
 - 可选表情写在 `head` 根节点的 `extras.hachiwareExpression`。用 Three.js 导出时设置 `head.userData.hachiwareExpression = 'halloween'`。可选 `idleSmile`、`surprise`、`tearful`、`angry`、`halloween`。发夹命令的最后一个参数可省略。仅有身体的装扮沿用默认表情。新版引擎在普通待机时套用表情，保留眨眼与互动，旧版忽略该字段。避免在脸前叠加第二套五官。
 - 单一内嵌缓冲区的 GLB 2.0 ≤ 4 MiB。只用三角网格，最多 256 个节点、160 个图元、160,000 个顶点。纹理限内嵌 PNG/JPEG，每边 ≤ 2048。只支持 `KHR_materials_unlit` 扩展，去掉骨骼和动画。
 

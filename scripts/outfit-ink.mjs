@@ -62,3 +62,30 @@ export function puff(parent, points, center, depth, color, line = .016) {
   });
   parent.add(mesh(cloth, color), stroke(rim.map(({ x, y }) => [x, y, cz]), line, true));
 }
+
+// Pose meshes share the swatch's identity transform. Legacy clients remove
+// the entire swatch, so their animated arms never get a second pair of paws.
+export function dressSleeves(standing, empty) {
+  const swatch = mesh(new THREE.BoxGeometry(.01, .01, .01), white);
+  swatch.name = 'sleeves';
+  for (const [name, parts] of [['standingPaws', standing], ['emptyPaws', empty]]) {
+    const pose = bake(parts);
+    pose.name = name;
+    swatch.add(pose);
+  }
+  return swatch;
+}
+
+// A fully rounded sleeve or mitten between two model-space endpoints.
+export function mitten(parent, start, end, radius, color = white, line = .016) {
+  const a = new THREE.Vector3(...start);
+  const b = new THREE.Vector3(...end);
+  const center = a.clone().lerp(b, .5);
+  const length = a.distanceTo(b);
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.sub(a).normalize());
+  for (const [r, fill] of [[radius + line, ink], [radius, color]]) {
+    const surface = new THREE.CapsuleGeometry(r, length, 6, 20).applyQuaternion(q).translate(...center);
+    if (fill === ink) surface.index.array.reverse();
+    parent.add(mesh(surface, fill));
+  }
+}

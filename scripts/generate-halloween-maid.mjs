@@ -1,5 +1,5 @@
 import { THREE, white, tau, mesh, shell, save } from './winter-outfit.mjs';
-import { bake, puff, stroke } from './outfit-ink.mjs';
+import { bake, dressSleeves, mitten, puff, stroke } from './outfit-ink.mjs';
 
 const { sin, cos, PI } = Math;
 const black = '#282433';
@@ -178,19 +178,39 @@ function syringe() {
   prop.position.set(-.02, .902, .796);
   const result = bake(prop);
   result.name = 'heldProp';
-  // Wrist targets on the near side of the barrel, in the same rest space.
-  result.userData.grips = [-.17, .594].map((x) =>
-    new THREE.Vector3(x, -.045, x < 0 ? .244 : .209).applyMatrix4(prop.matrixWorld).toArray());
+  // One paw peeks over the lower rim. The other closes behind the plunger.
+  result.userData.grips = [[.052, -.077, .246], [.574, .115, -.128]].map((p) =>
+    new THREE.Vector3(...p).applyMatrix4(prop.matrixWorld).toArray());
   result.geometry.computeBoundingBox();
   if (result.geometry.boundingBox.min.y < .54) throw new Error('针筒低于刚性挂点范围');
   return result;
+}
+
+function paws(prop) {
+  const pair = new THREE.Group();
+  if (!prop) {
+    for (const side of sides) {
+      mitten(pair, [side * .554, .777, .27], [side * .586, .682, .442], .119, black);
+      mitten(pair, [side * .567, .68, .485], [side * .511, .676, .562], .085);
+    }
+    return pair;
+  }
+  const [front, rear] = prop.userData.grips;
+  mitten(pair, [-.515, .769, .286], [-.183, .804, .625], .101, black);
+  mitten(pair, [-.183, .804, .611], [-.064, .749, .9], .071, black);
+  mitten(pair, [-.064, .73, .914], [-.039, .751, .985], .07);
+  mitten(pair, [-.039, .751, .985], front, .074, white, .022);
+  pair.add(stroke([[-.11, .783, 1.007], [-.068, .755, 1.061],
+    [-.013, .732, 1.065], [.034, .731, 1.009]], .018));
+  mitten(pair, [.509, .766, .268], [.578, .83, .671], .107, black);
+  mitten(pair, [.578, .831, .697], rear, .079);
+  return pair;
 }
 
 const head = new THREE.Group();
 head.userData.hachiwareExpression = 'halloween';
 head.add(cap());
 const body = new THREE.Group();
-const sleeves = mesh(new THREE.BoxGeometry(.01, .01, .01), white);
-sleeves.name = 'sleeves';
-body.add(dress(), syringe(), sleeves);
+const prop = syringe();
+body.add(dress(), prop, dressSleeves(paws(prop), paws()));
 await save('halloween-maid', head, body);

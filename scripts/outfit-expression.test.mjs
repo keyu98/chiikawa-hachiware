@@ -35,8 +35,31 @@ test('both existing wands and the Halloween syringe retract independently from c
     if (id === 'halloween-maid') {
       const grips = prop.extras.grips;
       assert.equal(grips.length, 2);
-      assert.ok(grips[0][0] < 0 && grips[1][0] > 0);
+      assert.ok(Math.abs(grips[0][0]) < .1 && grips[1][0] > .4);
+      assert.ok(grips[0][2] > grips[1][2]);
       assert.ok(grips.every((v) => v.length === 3 && v.every((n) => Number.isFinite(n) && Math.abs(n) <= 2)));
+    }
+  }
+});
+
+test('each dress provides separate held and empty standing poses under the sleeve swatch', async () => {
+  for (const id of ['magical-charge', 'magical-power-up', 'halloween-maid']) {
+    const entry = market.official.find((item) => item.id === id);
+    const data = await readFile(new URL(`../public/outfits/${id}-${entry.version}.glb`, import.meta.url));
+    assert.equal(data.length, entry.bytes);
+    assert.equal(digest(data), entry.sha256);
+    await validateModel(data);
+    const gltf = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)));
+    const body = gltf.nodes.find((node) => node.name === 'body');
+    const sleeves = body.children.map((i) => gltf.nodes[i]).find((node) => node.name === 'sleeves');
+    const poses = sleeves.children.map((i) => gltf.nodes[i]);
+    assert.deepEqual(poses.map((node) => node.name).sort(), ['emptyPaws', 'standingPaws']);
+    assert.notEqual(poses[0].mesh, poses[1].mesh);
+    for (const pose of poses) {
+      assert.ok(!pose.children?.length);
+      const model = gltf.meshes[pose.mesh];
+      assert.deepEqual(model.extras.targetNames, ['seated']);
+      assert.ok(gltf.accessors[model.primitives[0].attributes.POSITION].count > 0);
     }
   }
 });

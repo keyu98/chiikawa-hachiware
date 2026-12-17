@@ -52,6 +52,8 @@ node scripts/render-outfit-thumbnails.mjs public/outfits .outfit-preview/winter.
 
 「魔法少女·初代」和「魔法少女·蝶翼」可以分别安装。造型参考了官方的[初代正背面](https://chiikawamarket.jp/products/4582662915329)、[爱心发结和星星胸饰插画](https://chiikawamarket.jp/products/4571609330059)及[升级款蝶翼和飘带](https://chiikawamarket.jp/products/4582662970489)。模型由脚本生成，缩略图由桌宠引擎渲染。
 
+第 2 版按[初代插画](https://chiikawamarket.jp/products/4571609330158)和[蝶翼款贴纸](https://chiikawamarket.jp/en/products/4582662961722)重做站姿。双爪从三瓣翼形袖口伸出，初代的手杖向外斜，蝶翼款的手杖更直，杖柄在袖口下露出更多。
+
 手杖是 `body` 下单独的 `heldProp` 网格，站立时对齐前爪。生成器把收杖动作写进 `seated` 形变，小八坐下操作鼠标或打字时收杖，起身后恢复。试穿时可切换「站立展示」和「坐姿打字」检查。调整杖柄时，整个网格的最低点须保持在模型坐标 Y ≥ 0.54，确保转头时整根杖按同一角度转动。
 
 ```sh
@@ -63,7 +65,7 @@ node scripts/render-outfit-thumbnails.mjs public/outfits .outfit-preview/magical
 
 ### 万圣节女仆小八
 
-以[心形帽挂件的正背面](https://chiikawamarket.jp/products/4571609402718)为服装参考，眼下双线和嘴角酱汁也参考[万圣节插画](https://odm-shop.talking.design/products/ck-halloweennachiikawatohachiwaretousagi-202609-gs20r-100-9)。第 2 版按插画增加双爪抱着的针筒，背后保留围裙系带和蝴蝶结。启用节日自动换装并下载后，10 月 31 日会穿上。
+第 3 版参考[万圣节插画](https://odm-shop.talking.design/products/ck-halloweennachiikawatohachiwaretousagi-202609-gs20r-100-9)绘制眼下双线、嘴角酱汁和抱针筒的站姿。一只小爪从筒身下沿探出，另一只藏在推杆后。空手时的黑袖白爪和服装背面参考[心形帽挂件](https://chiikawamarket.jp/products/4571609402718)。启用节日自动换装并下载后，10 月 31 日会穿上。
 
 桌宠的「装扮 → 隐藏手持物」会记住设置，对针筒和两套魔法少女法杖同时生效。网页在支持的装扮下显示同名按钮，本次试穿中切换装扮保留选择。坐下操作鼠标、打字或举相机时会临时收起道具。旧客户端可加载模型，双爪握持与手持物开关需要更新引擎。
 
