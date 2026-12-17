@@ -65,7 +65,7 @@ node scripts/render-outfit-thumbnails.mjs public/outfits .outfit-preview/magical
 
 ### 万圣节女仆小八
 
-第 5 版参考[万圣节插画](https://odm-shop.talking.design/products/ck-halloweennachiikawatohachiwaretousagi-202609-gs20r-100-9)绘制眼下双线、嘴角酱汁和抱针筒的站姿。为让手臂在桌宠尺寸下也看得清，两侧黑袖沿针筒下方弯到白爪，一只托住筒身，另一只从下方环住推杆。空手时的黑袖白爪和服装背面参考[心形帽挂件](https://chiikawamarket.jp/products/4571609402718)。启用节日自动换装并下载后，10 月 31 日会穿上。
+第 6 版参考[万圣节插画](https://odm-shop.talking.design/products/ck-halloweennachiikawatohachiwaretousagi-202609-gs20r-100-9)绘制眼下双线、嘴角酱汁和抱针筒的站姿。相比第 5 版，针筒缩小了 13%，更贴近围裙。两边的黑袖缩短，左侧白爪托住靠近针尖一端的筒身，右侧白爪从下方环住推杆。空手时的黑袖白爪和服装背面参考[心形帽挂件](https://chiikawamarket.jp/products/4571609402718)。启用节日自动换装并下载后，10 月 31 日会穿上。
 
 白领和描边单独跟随头颈，背带和腰带贴着衣身，两侧衣片覆盖坐姿下的躯干。使用下方命令检查鼠标转头和打字效果。
 
@@ -78,7 +78,7 @@ node scripts/generate-halloween-maid.mjs
 mkdir -p .outfit-preview
 node -e "console.log(JSON.stringify(require('./market.json').official.filter(o => o.id === 'halloween-maid')))" > .outfit-preview/maid.json
 node scripts/render-outfit-thumbnails.mjs public/outfits .outfit-preview/maid.json
-node scripts/verify-outfit-motion.mjs public/outfits/halloween-maid-5.glb .outfit-preview/motion
+node scripts/verify-outfit-motion.mjs public/outfits/halloween-maid-6.glb .outfit-preview/motion
 ```
 
 ## 装扮展示页

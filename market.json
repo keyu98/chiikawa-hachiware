@@ -117,11 +117,11 @@
     {
       "id": "halloween-maid",
       "name": "万圣节女仆小八",
-      "version": 5,
+      "version": 6,
       "rigVersion": 1,
       "thumbnail": true,
-      "sha256": "61c14ec8aaec8fdc1bb2cad4932f09e3fe9636311511cb71cd6a42431458797a",
-      "bytes": 2509676,
+      "sha256": "1859c806e6ba9f7116c226092c84e4951cb28e87da4c49a28ecee66f1df1a7b0",
+      "bytes": 2509668,
       "holidayDates": [
         [
           10,
@@ -135,7 +135,7 @@
         "女仆",
         "护士"
       ],
-      "publishedAt": "2026-12-17"
+      "publishedAt": "2026-12-18"
     }
   ],
   "withdrawn": []

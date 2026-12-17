@@ -35,9 +35,10 @@ test('both existing wands and the Halloween syringe retract independently from c
     if (id === 'halloween-maid') {
       const grips = prop.extras.grips;
       assert.equal(grips.length, 2);
-      assert.ok(Math.abs(grips[0][0]) < .1 && grips[1][0] > .4);
-      // Both tips curl over the front, including the one on the plunger.
-      assert.ok(grips.every((p) => p[2] > 1));
+      // Keep the left grip near its shoulder instead of reaching across the apron.
+      assert.ok(grips[0][0] < -.25 && grips[0][0] > -.5 && grips[1][0] > .4);
+      // The tips curl around the barrel and plunger, close to the chest.
+      assert.ok(grips.every(([, , z]) => z > .85 && z < .98));
       assert.ok(grips.every((v) => v.length === 3 && v.every((n) => Number.isFinite(n) && Math.abs(n) <= 2)));
     }
   }
@@ -64,6 +65,11 @@ test('both syringe paws share a cuff seam with the black sleeves', () => {
     if (rgb[i] < .03) sleeves.add(point.join());
     if (rgb[i] > .9) white.push(point);
   }
+  const grips = gltf.nodes.find((node) => node.name === 'heldProp').extras.grips;
+  for (const [x, y, z] of grips) {
+    assert.ok(white.some(([px, py, pz]) => Math.hypot(px - x, py - y, pz - z) < .001));
+  }
+  assert.ok(white.every(([x, , z]) => Math.abs(x) > .22 && z < 1.04));
   // The colour split duplicates the vertices along each ring. A detached
   // mitten or a missing sleeve colour would leave no matching coordinates.
   const seam = white.filter((point) => sleeves.has(point.join()));

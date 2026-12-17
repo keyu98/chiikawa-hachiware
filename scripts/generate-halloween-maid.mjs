@@ -184,12 +184,15 @@ function syringe() {
     }
     prop.add(stroke(samples(9, (u) => [-.46 + .52 * u, .112, sign * .146]), .009, false, white));
   }
-  prop.rotation.set(0, -.215, -.204);
-  prop.position.set(-.02, .902, .796);
+  // Tuck the barrel against the apron. A shallow yaw keeps the plunger
+  // within reach of the far paw when the pet turns.
+  prop.scale.setScalar(.87);
+  prop.rotation.set(0, -.105, -.19);
+  prop.position.set(-.03, .858, .738);
   const result = bake(prop);
   result.name = 'heldProp';
   // Both paws curl up from below, against the barrel and plunger shaft.
-  result.userData.grips = [[.045, -.026, .249], [.61, .044, .144]].map((p) =>
+  result.userData.grips = [[-.34, -.034, .25], [.61, .035, .16]].map((p) =>
     new THREE.Vector3(...p).applyMatrix4(prop.matrixWorld).toArray());
   result.geometry.computeBoundingBox();
   if (result.geometry.boundingBox.min.y < .54) throw new Error('针筒低于刚性挂点范围');
@@ -229,13 +232,13 @@ function paws(prop) {
   }
   const [front, rear] = prop.userData.grips;
   pair.add(cradlingArm([
-    [-.516, .79, .298], [-.584, .732, .475], [-.465, .669, .673],
-    [-.269, .636, .78], [-.125, .648, .895], [-.061, .746, .99], front,
-  ], .705));
+    [-.51, .79, .31], [-.57, .718, .466], [-.534, .68, .638],
+    [-.436, .667, .792], [-.37, .73, .891], front,
+  ], .64));
   pair.add(cradlingArm([
-    [.514, .794, .286], [.672, .698, .47], [.682, .59, .7],
-    [.567, .557, .887], [.509, .645, 1.037], [.512, .726, 1.068], rear,
-  ], .735));
+    [.51, .79, .31], [.602, .708, .471], [.591, .635, .662],
+    [.515, .617, .805], [.482, .677, .904], rear,
+  ], .65));
   return pair;
 }
 
