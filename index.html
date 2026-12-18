@@ -56,6 +56,7 @@
   }
   .tag.ghost { background: var(--blue-soft); color: var(--blue-deep); }
   .latest .meta { color: var(--ink-soft); font-size: 13px; margin-top: 4px; }
+  .latest .notes ul { margin: 6px 0 0 20px; }
   .dl-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
   .btn {
     display: inline-flex; align-items: center; gap: 8px;
@@ -363,7 +364,13 @@
         最新版本 <span id="latest-version">v5.4.4</span>
         <span class="tag ghost" id="latest-date">2026-12-18</span>
       </h2>
-      <p class="meta" id="latest-notes">在装扮市场更新万圣节女仆小八，短短的爪子就能稳稳抱住针筒。右键打开「装扮」，勾选「隐藏手持物」就能收起针筒或法杖。</p>
+      <div class="meta notes" id="latest-notes">
+        <ul>
+          <li>在装扮市场更新万圣节女仆小八，短短的爪子就能稳稳抱住针筒。右键打开「装扮」，勾选「隐藏手持物」就能收起针筒或法杖。</li>
+          <li>换上带表情的装扮，打字、移动鼠标和互动时也会保留这张脸。</li>
+          <li>把小八拖到屏幕边缘，探头时会自动收起手里的道具，离开边缘后恢复原来的设置。</li>
+        </ul>
+      </div>
       <div class="dl-row" id="latest-downloads"></div>
     </div>
   </div>
@@ -619,7 +626,7 @@ function render() {
   const latest = shown.find(r => r.latest) || shown[0];
   document.getElementById("latest-version").textContent = latest.version;
   document.getElementById("latest-date").textContent = latest.date;
-  document.getElementById("latest-notes").textContent = latest.notes[0];
+  document.getElementById("latest-notes").innerHTML = `<ul>${latest.notes.map(n => `<li>${n}</li>`).join("")}</ul>`;
   document.getElementById("latest-downloads").innerHTML = downloadButtons(latest, true);
 
   document.getElementById("release-list").innerHTML = shown.map(r => `
