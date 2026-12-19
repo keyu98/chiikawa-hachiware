@@ -136,6 +136,21 @@
         "护士"
       ],
       "publishedAt": "2026-12-18"
+    },
+    {
+      "id": "pajamas",
+      "name": "睡衣小八",
+      "version": 1,
+      "rigVersion": 1,
+      "thumbnail": true,
+      "sha256": "fb4bdea2e9929ce17c227b6dc143e54edc18d3ece9e4aa3b0ab79b466bf1998f",
+      "bytes": 1006552,
+      "author": "桌宠原作者",
+      "tags": [
+        "睡衣",
+        "睡衣派对"
+      ],
+      "publishedAt": "2026-12-19"
     }
   ],
   "withdrawn": []

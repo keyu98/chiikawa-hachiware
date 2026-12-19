@@ -81,6 +81,18 @@ node scripts/render-outfit-thumbnails.mjs public/outfits .outfit-preview/maid.js
 node scripts/verify-outfit-motion.mjs public/outfits/halloween-maid-6.glb .outfit-preview/motion
 ```
 
+### 睡衣小八
+
+「睡衣小八」参考了[漫画里的试穿场景](https://x.com/ngnchiikawa/status/1311656824098103302)和[穿着睡衣熬夜的分镜](https://x.com/ngnchiikawa/status/1312319124261937153)。浅蓝连体衣包住手脚，猫耳兜帽露出八字刘海，胸前有两颗白扣。站姿的短袖口略向外垂，打字时由桌宠引擎接管前爪。表情和尾巴沿用原版。
+
+```sh
+node scripts/generate-pajamas.mjs
+mkdir -p .outfit-preview
+node -e "console.log(JSON.stringify(require('./market.json').official.filter(o => o.id === 'pajamas')))" > .outfit-preview/pajamas.json
+node scripts/render-outfit-thumbnails.mjs public/outfits .outfit-preview/pajamas.json
+node scripts/verify-outfit-motion.mjs public/outfits/pajamas-1.glb .outfit-preview/motion
+```
+
 ## 装扮展示页
 
 `outfits.html`（`https://kyle-z.com/chiikawa-hachiware/outfits.html`）读取发布后的 `outfits/index.json`，用 `KuroCatEngine3D` 实时渲染装扮，支持按名称或作者搜索、按来源或主题筛选，与桌面端装扮市场一样每页显示 8 套。试穿区支持切换装扮、站立/坐姿打字、拖动 360° 旋转视角，以及「边缘偷看」预览（左、右、上、下四个屏幕边缘，与桌面端共用 `vendor/kurocat/src/edgePeekView.ts` 的画面合成与爪子样式）。支持 `?outfit=<id>` 参数直达指定装扮（如 `outfits.html?outfit=official-snail-raincoat`），可加 `&peek=left|right|top|bottom` 直达边缘探头预览；桌宠客户端的「实机演示」入口会跳转到该页面。

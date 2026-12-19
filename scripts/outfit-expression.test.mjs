@@ -100,6 +100,30 @@ test('each dress provides separate held and empty standing poses under the sleev
   }
 });
 
+test('pajamas keep the default face and hand off the short sleeves to the live paws', async () => {
+  const entry = market.official.find((item) => item.id === 'pajamas');
+  const data = await readFile(new URL(`../public/outfits/pajamas-${entry.version}.glb`, import.meta.url));
+  assert.equal(data.length, entry.bytes);
+  assert.equal(digest(data), entry.sha256);
+  const info = await validateModel(data);
+  assert.deepEqual(info.anchors, ['head', 'body']);
+  assert.equal(info.expression, undefined);
+
+  const gltf = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)));
+  const body = gltf.nodes.find((node) => node.name === 'body');
+  const parts = body.children.map((index) => gltf.nodes[index]);
+  const sleeves = parts.find((node) => node.name === 'sleeves');
+  const boots = parts.find((node) => node.name === 'boots');
+  function fabric(part) {
+    const { material } = gltf.meshes[part.mesh].primitives[0];
+    return gltf.materials[material].pbrMetallicRoughness.baseColorFactor;
+  }
+  assert.ok(fabric(sleeves));
+  assert.deepEqual(fabric(sleeves), fabric(boots));
+  const paws = sleeves.children.map((index) => gltf.nodes[index]).find((node) => node.name === 'emptyPaws');
+  assert.deepEqual(gltf.meshes[paws.mesh].extras.targetNames, ['seated']);
+});
+
 test('ordinary accessories keep the default face', async () => {
   const pin = await readFile(new URL('../skills/hachiware-outfit/assets/star-pin.glb', import.meta.url));
   assert.equal((await validateModel(pin)).expression, undefined);
