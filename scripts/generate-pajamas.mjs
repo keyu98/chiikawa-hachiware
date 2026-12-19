@@ -14,30 +14,40 @@ function hoodPoint(u, angle) {
   const radius = sin(theta);
   const s = sin(angle);
   const rim = 1 - smoothstep(u, 0, .28);
-  const x = 1.075 * radius * cos(angle);
-  const z = .765 * cos(theta) + rim * (.157 * Math.max(-s, 0) - .102 * Math.max(s, 0) - .096 * cos(angle) ** 2);
+  // The comic's front view is about 1.22 times as wide as it is tall.
+  // Bring the sides in at the opening only, leaving the full crown intact.
+  const x = (1.075 - .064 * rim) * radius * cos(angle);
+  const z = .765 * cos(theta) + rim * (.135 * Math.max(-s, 0) ** 1.65 - .102 * Math.max(s, 0) - .057 * cos(angle) ** 2);
   // Leave room for the ears to fold outwards when cross. Compensate for
   // the crown sloping down towards the sides without raising the tips.
   const offset = Math.abs(x) - .58;
   const distance = Math.hypot(offset / .30, (z - .06) / .34);
   const ear = s > 0 ? (.31 + .42 * offset) * Math.max(0, 1 - distance ** 1.65) * smoothstep(u, 0, .13) : 0;
-  const height = s > 0 ? .83 - .029 * rim : .738 - .045 * rim;
+  // Turn the cloth down under the opening to overlap the shoulders on head turns.
+  const tuck = .093 * smoothstep(u, 0, .065) * rim;
+  const height = s > 0 ? .83 + .015 * rim : .738 + .012 * rim + tuck;
   return [x, .065 + height * radius * s + ear, z];
 }
-const hood = outlined(shell(84, 144, hoodPoint, true), blue, .037);
+const sides = 144;
+const hood = outlined(shell(84, sides, hoodPoint, true), blue, .037);
+// Join the outline to the opening so it cannot float off the cheek in rear views.
+const outline = hood.children[0].geometry.attributes.position;
+for (let i = 0; i < sides; i++) outline.copyAt(i, hood.geometry.attributes.position, i);
 hood.material.side = THREE.DoubleSide;
 head.add(hood, piping(Array.from({ length: 96 }, (_, i) => hoodPoint(0, tau * i / 96)), .021));
 
 // Round the hips into the enclosed feet and tuck the shoulders inside the hood.
 const profile = new THREE.CatmullRomCurve3([
   [0, .104, 0], [.28, .126, .216], [.48, .206, .344], [.617, .35, .438],
-  [.715, .53, .514], [.746, .68, .559], [.799, .754, .575], [.839, .801, .538], [.854, .868, .45],
+  [.715, .53, .514], [.746, .68, .559], [.799, .733, .532], [.839, .801, .49], [.854, .868, .45],
 ].map((point) => new THREE.Vector3(...point)));
 body.add(outlined(shell(40, 88, (u, a) => {
   const p = profile.getPoint(u);
   // Extend the sides and back under the hood without covering the chin.
-  const shoulder = smoothstep(u, .62, 1) * (1 - smoothstep(cos(a), .48, 1));
-  return [(p.x + .084 * shoulder) * sin(a), p.y + .186 * shoulder, (p.z + .149 * shoulder) * cos(a)];
+  const shoulder = smoothstep(u, .62, 1) * (1 - smoothstep(cos(a), .60, 1));
+  // Allow for the wider cheeks when seated, especially while looking up.
+  const cheek = smoothstep(u, .5, .62) * (1 - smoothstep(u, .72, .8)) * sin(a) ** 2 * Math.max(cos(a), 0);
+  return [(p.x + .084 * shoulder) * sin(a), p.y + .186 * shoulder, (p.z + .164 * shoulder) * cos(a) + .085 * cheek];
 }), blue, .034));
 
 // White buttons with an ink border, tilted to lie against the curved belly.
