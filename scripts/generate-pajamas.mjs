@@ -14,10 +14,13 @@ function hoodPoint(u, angle) {
   const radius = sin(theta);
   const s = sin(angle);
   const rim = 1 - smoothstep(u, 0, .28);
-  // The comic's front view is about 1.22 times as wide as it is tall.
   // Bring the sides in at the opening only, leaving the full crown intact.
   const x = (1.075 - .064 * rim) * radius * cos(angle);
-  const z = .765 * cos(theta) + rim * (.135 * Math.max(-s, 0) ** 1.65 - .102 * Math.max(s, 0) - .057 * cos(angle) ** 2);
+  // Lift the lower edge towards the mouth, tapering off at the cheeks.
+  const chin = Math.max(-s, 0) ** 2.25;
+  const lift = .082 * chin * (1 - smoothstep(u, 0, .05));
+  const depth = .135 * Math.max(-s, 0) ** 1.65 - .102 * Math.max(s, 0) - .057 * cos(angle) ** 2;
+  const z = .765 * cos(theta) + rim * depth + .017 * chin * rim;
   // Leave room for the ears to fold outwards when cross. Compensate for
   // the crown sloping down towards the sides without raising the tips.
   const offset = Math.abs(x) - .58;
@@ -26,7 +29,7 @@ function hoodPoint(u, angle) {
   // Turn the cloth down under the opening to overlap the shoulders on head turns.
   const tuck = .093 * smoothstep(u, 0, .065) * rim;
   const height = s > 0 ? .83 + .015 * rim : .738 + .012 * rim + tuck;
-  return [x, .065 + height * radius * s + ear, z];
+  return [x, .065 + height * radius * s + ear + lift, z];
 }
 const sides = 144;
 const hood = outlined(shell(84, sides, hoodPoint, true), blue, .037);
