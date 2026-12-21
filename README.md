@@ -93,6 +93,18 @@ node scripts/render-outfit-thumbnails.mjs public/outfits .outfit-preview/pajamas
 node scripts/verify-outfit-motion.mjs public/outfits/pajamas-1.glb .outfit-preview/motion
 ```
 
+### MLB 小熊队棒球衣
+
+这套装扮参考 [Chiikawa × MLB Tokyo Series 2025 小熊队小八立牌](https://chiikawamarket.jp/products/4970381714949)。蓝帽上的红白 C、白底蓝细条纹、左胸圆形队徽和分段腰带都用网格绘制。立牌只展示正面，背面沿用条纹和腰带。张嘴表情使用引擎的 `surprise` 预设。站姿抬起右爪，打字时切回桌宠的实时前爪，蓝鞋跟随后脚移动。
+
+```sh
+node scripts/generate-mlb-cubs.mjs
+mkdir -p .outfit-preview
+node -e "console.log(JSON.stringify(require('./market.json').official.filter(o => o.id === 'mlb-cubs')))" > .outfit-preview/cubs.json
+node scripts/render-outfit-thumbnails.mjs public/outfits .outfit-preview/cubs.json
+node scripts/verify-outfit-motion.mjs public/outfits/mlb-cubs-1.glb .outfit-preview/motion
+```
+
 ## 装扮展示页
 
 `outfits.html`（`https://kyle-z.com/chiikawa-hachiware/outfits.html`）读取发布后的 `outfits/index.json`，用 `KuroCatEngine3D` 实时渲染装扮，支持按名称或作者搜索、按来源或主题筛选，与桌面端装扮市场一样每页显示 8 套。试穿区支持切换装扮、站立/坐姿打字、拖动 360° 旋转视角，以及「边缘偷看」预览（左、右、上、下四个屏幕边缘，与桌面端共用 `vendor/kurocat/src/edgePeekView.ts` 的画面合成与爪子样式）。支持 `?outfit=<id>` 参数直达指定装扮（如 `outfits.html?outfit=official-snail-raincoat`），可加 `&peek=left|right|top|bottom` 直达边缘探头预览；桌宠客户端的「实机演示」入口会跳转到该页面。

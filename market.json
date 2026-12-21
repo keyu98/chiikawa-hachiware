@@ -151,6 +151,22 @@
         "睡衣派对"
       ],
       "publishedAt": "2026-12-19"
+    },
+    {
+      "id": "mlb-cubs",
+      "name": "MLB 小熊队棒球衣",
+      "version": 1,
+      "rigVersion": 1,
+      "thumbnail": true,
+      "sha256": "59f3cec56309f0dcd96c3d1504cd6543383eae5557abe60d5009cacaf201bbc4",
+      "bytes": 1492600,
+      "author": "桌宠原作者",
+      "tags": [
+        "棒球",
+        "MLB",
+        "小熊队"
+      ],
+      "publishedAt": "2026-12-22"
     }
   ],
   "withdrawn": []
