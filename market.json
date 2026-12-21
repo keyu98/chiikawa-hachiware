@@ -167,6 +167,22 @@
         "小熊队"
       ],
       "publishedAt": "2026-12-22"
+    },
+    {
+      "id": "mlb-dodgers",
+      "name": "MLB 道奇队棒球衣",
+      "version": 1,
+      "rigVersion": 1,
+      "thumbnail": true,
+      "sha256": "449d5b894ea01397f6c8b737bac3a43701cebb6c33584052ca3e56dee66ddf36",
+      "bytes": 1376784,
+      "author": "桌宠原作者",
+      "tags": [
+        "棒球",
+        "MLB",
+        "道奇队"
+      ],
+      "publishedAt": "2026-12-22"
     }
   ],
   "withdrawn": []

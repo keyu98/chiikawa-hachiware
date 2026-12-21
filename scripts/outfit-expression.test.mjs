@@ -44,11 +44,8 @@ test('both existing wands and the Halloween syringe retract independently from c
   }
 });
 
-test('both syringe paws share a cuff seam with the black sleeves', () => {
+function vertexData(bytes, gltf, attributes) {
   const length = bytes.readUInt32LE(12);
-  const gltf = JSON.parse(bytes.toString('utf8', 20, 20 + length));
-  const paws = gltf.nodes.find((node) => node.name === 'standingPaws');
-  const { attributes } = gltf.meshes[paws.mesh].primitives[0];
   // The official exporter writes tightly packed float triples in the GLB BIN chunk.
   function triples(index) {
     const accessor = gltf.accessors[index];
@@ -58,6 +55,15 @@ test('both syringe paws share a cuff seam with the black sleeves', () => {
   }
   const xyz = triples(attributes.POSITION);
   const rgb = triples(attributes.COLOR_0);
+  return { xyz, rgb };
+}
+
+test('both syringe paws share a cuff seam with the black sleeves', () => {
+  const length = bytes.readUInt32LE(12);
+  const gltf = JSON.parse(bytes.toString('utf8', 20, 20 + length));
+  const paws = gltf.nodes.find((node) => node.name === 'standingPaws');
+  const { attributes } = gltf.meshes[paws.mesh].primitives[0];
+  const { xyz, rgb } = vertexData(bytes, gltf, attributes);
   const sleeves = new Set();
   const white = [];
   for (let i = 0; i < xyz.length; i += 3) {
@@ -124,29 +130,43 @@ test('pajamas keep the default face and hand off the short sleeves to the live p
   assert.deepEqual(gltf.meshes[paws.mesh].extras.targetNames, ['seated']);
 });
 
-test('Cubs uniform keeps the open mouth, retracts the raised paws and dresses the live feet', async () => {
-  const entry = market.official.find((item) => item.id === 'mlb-cubs');
-  const data = await readFile(new URL(`../public/outfits/${entry.id}-${entry.version}.glb`, import.meta.url));
-  assert.equal(data.length, entry.bytes);
-  assert.equal(digest(data), entry.sha256);
-  const info = await validateModel(data);
-  assert.deepEqual(info.anchors, ['head', 'body']);
-  assert.equal(info.expression, 'surprise');
+for (const id of ['mlb-cubs', 'mlb-dodgers']) {
+  test(id + ' keeps the open mouth, retracts the raised paws and dresses the live feet', async () => {
+    const entry = market.official.find((item) => item.id === id);
+    const data = await readFile(new URL(`../public/outfits/${entry.id}-${entry.version}.glb`, import.meta.url));
+    assert.equal(data.length, entry.bytes);
+    assert.equal(digest(data), entry.sha256);
+    const info = await validateModel(data);
+    assert.deepEqual(info.anchors, ['head', 'body']);
+    assert.equal(info.expression, 'surprise');
 
-  const gltf = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)));
-  const body = gltf.nodes.find((node) => node.name === 'body');
-  const parts = body.children.map((index) => gltf.nodes[index]);
-  const sleeves = parts.find((node) => node.name === 'sleeves');
-  const boots = parts.find((node) => node.name === 'boots');
-  const paws = sleeves.children.map((index) => gltf.nodes[index]).find((node) => node.name === 'emptyPaws');
-  const suit = parts.find((node) => node !== sleeves && node !== boots);
-  for (const { mesh } of [suit, paws]) {
-    assert.deepEqual(gltf.meshes[mesh].extras.targetNames, ['seated']);
-  }
-  const { material } = gltf.meshes[boots.mesh].primitives[0];
-  const [r, g, b] = gltf.materials[material].pbrMetallicRoughness.baseColorFactor;
-  assert.ok(b > g && g > r);
-});
+    const gltf = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)));
+    const body = gltf.nodes.find((node) => node.name === 'body');
+    const parts = body.children.map((index) => gltf.nodes[index]);
+    const sleeves = parts.find((node) => node.name === 'sleeves');
+    const boots = parts.find((node) => node.name === 'boots');
+    const paws = sleeves.children.map((index) => gltf.nodes[index]).find((node) => node.name === 'emptyPaws');
+    const suit = parts.find((node) => node !== sleeves && node !== boots);
+    for (const { mesh } of [suit, paws]) {
+      assert.deepEqual(gltf.meshes[mesh].extras.targetNames, ['seated']);
+    }
+    // Both jerseys carry blue embroidery on the front. Only the Cubs
+    // pinstripes continue around the back and onto the sleeves.
+    function hasBlue(part, at) {
+      const { xyz, rgb } = vertexData(data, gltf, gltf.meshes[part.mesh].primitives[0].attributes);
+      for (let i = 0; i < xyz.length; i += 3) {
+        if (rgb[i + 2] > rgb[i] && at(xyz[i + 2])) return true;
+      }
+      return false;
+    }
+    assert.ok(hasBlue(suit, (z) => z > 0));
+    assert.equal(hasBlue(suit, (z) => z < 0), id === 'mlb-cubs');
+    assert.equal(hasBlue(paws, () => true), id === 'mlb-cubs');
+    const { material } = gltf.meshes[boots.mesh].primitives[0];
+    const [r, g, b] = gltf.materials[material].pbrMetallicRoughness.baseColorFactor;
+    assert.ok(b > g && g > r);
+  });
+}
 
 test('ordinary accessories keep the default face', async () => {
   const pin = await readFile(new URL('../skills/hachiware-outfit/assets/star-pin.glb', import.meta.url));

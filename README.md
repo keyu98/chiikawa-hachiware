@@ -93,16 +93,22 @@ node scripts/render-outfit-thumbnails.mjs public/outfits .outfit-preview/pajamas
 node scripts/verify-outfit-motion.mjs public/outfits/pajamas-1.glb .outfit-preview/motion
 ```
 
-### MLB 小熊队棒球衣
+### MLB 东京系列棒球衣
 
-这套装扮参考 [Chiikawa × MLB Tokyo Series 2025 小熊队小八立牌](https://chiikawamarket.jp/products/4970381714949)。蓝帽上的红白 C、白底蓝细条纹、左胸圆形队徽和分段腰带都用网格绘制。立牌只展示正面，背面沿用条纹和腰带。张嘴表情使用引擎的 `surprise` 预设。站姿抬起右爪，打字时切回桌宠的实时前爪，蓝鞋跟随后脚移动。
+在装扮页搜索「MLB」可分别试穿两套球衣，造型参考 Chiikawa × MLB Tokyo Series 2025 的小八立牌。
+
+- [小熊队](https://chiikawamarket.jp/products/4970381714949)穿白底蓝细条纹球衣，左胸有圆形队徽，蓝帽配红白 C。
+- [道奇队](https://chiikawamarket.jp/products/4970381714918)穿纯白球衣，胸前是蓝色 Dodgers 连笔字和下划线，蓝帽配白色 LA。
+
+帽标和胸标都用网格绘制。立牌只展示正面，背面沿用各自的面料和分段腰带。两套都使用引擎的 `surprise` 张嘴表情，站姿抬起右爪，打字时切回实时前爪，蓝鞋跟随后脚移动。
 
 ```sh
-node scripts/generate-mlb-cubs.mjs
+node scripts/generate-mlb.mjs
 mkdir -p .outfit-preview
-node -e "console.log(JSON.stringify(require('./market.json').official.filter(o => o.id === 'mlb-cubs')))" > .outfit-preview/cubs.json
-node scripts/render-outfit-thumbnails.mjs public/outfits .outfit-preview/cubs.json
-node scripts/verify-outfit-motion.mjs public/outfits/mlb-cubs-1.glb .outfit-preview/motion
+node -e "console.log(JSON.stringify(require('./market.json').official.filter(o => o.id.startsWith('mlb-'))))" > .outfit-preview/mlb.json
+node scripts/render-outfit-thumbnails.mjs public/outfits .outfit-preview/mlb.json
+node scripts/verify-outfit-motion.mjs public/outfits/mlb-cubs-1.glb .outfit-preview/cubs-motion
+node scripts/verify-outfit-motion.mjs public/outfits/mlb-dodgers-1.glb .outfit-preview/dodgers-motion
 ```
 
 ## 装扮展示页
