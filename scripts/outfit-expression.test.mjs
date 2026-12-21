@@ -131,37 +131,48 @@ test('pajamas keep the default face and hand off the short sleeves to the live p
 });
 
 for (const id of ['mlb-cubs', 'mlb-dodgers']) {
-  test(id + ' keeps the open mouth, retracts the raised paws and dresses the live feet', async () => {
+  test(id + ' matches the mascot cap placement, knit and live paws', async () => {
     const entry = market.official.find((item) => item.id === id);
     const data = await readFile(new URL(`../public/outfits/${entry.id}-${entry.version}.glb`, import.meta.url));
     assert.equal(data.length, entry.bytes);
     assert.equal(digest(data), entry.sha256);
     const info = await validateModel(data);
-    assert.deepEqual(info.anchors, ['head', 'body']);
-    assert.equal(info.expression, 'surprise');
+    const cubs = id === 'mlb-cubs';
+    assert.deepEqual(info.anchors, cubs ? ['body'] : ['head', 'body']);
+    assert.equal(info.expression, undefined);
 
     const gltf = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)));
+    assert.deepEqual(gltf.images.map((image) => image.mimeType), ['image/png']);
     const body = gltf.nodes.find((node) => node.name === 'body');
     const parts = body.children.map((index) => gltf.nodes[index]);
     const sleeves = parts.find((node) => node.name === 'sleeves');
     const boots = parts.find((node) => node.name === 'boots');
-    const paws = sleeves.children.map((index) => gltf.nodes[index]).find((node) => node.name === 'emptyPaws');
-    const suit = parts.find((node) => node !== sleeves && node !== boots);
-    for (const { mesh } of [suit, paws]) {
-      assert.deepEqual(gltf.meshes[mesh].extras.targetNames, ['seated']);
+    const poses = sleeves.children.map((index) => gltf.nodes[index]);
+    const paws = poses.find((node) => node.name === 'emptyPaws');
+    const prop = parts.find((node) => node.name === 'heldProp');
+    assert.equal(Boolean(prop), cubs);
+    assert.equal(poses.some((pose) => pose.name === 'standingPaws'), cubs);
+    const suit = parts.find((node) => node !== sleeves && node !== boots && node !== prop);
+    for (const { mesh } of [suit, ...poses, ...(prop ? [prop] : [])]) {
+      const model = gltf.meshes[mesh];
+      assert.deepEqual(model.extras.targetNames, ['seated']);
+      const { attributes, material } = model.primitives[0];
+      assert.ok(Number.isInteger(attributes.TEXCOORD_0));
+      assert.equal(gltf.materials[material].pbrMetallicRoughness.baseColorTexture.index, 0);
     }
-    // Both jerseys carry blue embroidery on the front. Only the Cubs
-    // pinstripes continue around the back and onto the sleeves.
+    // Both jerseys have a front logo and back lettering. Only the Cubs
+    // pinstripes continue below the name and onto the sleeves.
     function hasBlue(part, at) {
       const { xyz, rgb } = vertexData(data, gltf, gltf.meshes[part.mesh].primitives[0].attributes);
       for (let i = 0; i < xyz.length; i += 3) {
-        if (rgb[i + 2] > rgb[i] && at(xyz[i + 2])) return true;
+        if (rgb[i + 2] > rgb[i] && at(xyz[i + 2], xyz[i + 1])) return true;
       }
       return false;
     }
     assert.ok(hasBlue(suit, (z) => z > 0));
-    assert.equal(hasBlue(suit, (z) => z < 0), id === 'mlb-cubs');
-    assert.equal(hasBlue(paws, () => true), id === 'mlb-cubs');
+    assert.ok(hasBlue(suit, (z, y) => z < 0 && y > .45));
+    assert.equal(hasBlue(suit, (z, y) => z < 0 && y < .36), cubs);
+    assert.equal(hasBlue(paws, () => true), cubs);
     const { material } = gltf.meshes[boots.mesh].primitives[0];
     const [r, g, b] = gltf.materials[material].pbrMetallicRoughness.baseColorFactor;
     assert.ok(b > g && g > r);
