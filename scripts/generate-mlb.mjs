@@ -78,6 +78,9 @@ function dodgersScript(embroider, blue) {
   stroke([[10, -8], [14, -7.4], [22, -6.7]], 7);
 }
 
+// Anchor the Cubs cap and wrist together, ahead of the chin even at full tilt.
+const carryCenter = new THREE.Vector3(-.16, .81, .97);
+
 function baseballCap(cubs) {
   const cap = new THREE.Group();
   const band = '#102046';
@@ -139,8 +142,8 @@ function baseballCap(cubs) {
     // cap upright below the neck blend, and pitch it forward at chest level
     // with a default glTF morph. All vertices stay on the same torso bone.
     const geometry = hat.geometry.scale(.979, .82, .718);
-    const held = geometry.clone().rotateX(1.1).rotateZ(-.07).translate(-.16, .858, .84).attributes.position;
-    geometry.translate(-.16, .235, .84);
+    const held = geometry.clone().rotateX(1.1).rotateZ(-.07).translate(...carryCenter).attributes.position;
+    geometry.translate(carryCenter.x, .235, carryCenter.z);
     const seated = position.clone();
     // Both morph deltas add to the rest position. At full seat, cancel
     // the carried shape and retract the cap inside the torso.
@@ -301,7 +304,7 @@ function standingPaws(cubs, name) {
   const sides = grip ? [-1] : name === 'standingPaws' ? [1] : [-1, 1];
   for (const side of sides) {
     const start = new THREE.Vector3(.66 * side, .724, grip ? .236 : .19);
-    const end = grip ? new THREE.Vector3(-.619, .64, .695)
+    const end = grip ? new THREE.Vector3(-.466, -.204, -.146).add(carryCenter)
       : new THREE.Vector3(.772 * side, .587, .25);
     const axis = end.clone().sub(start);
     const length = axis.length();
@@ -315,7 +318,7 @@ function standingPaws(cubs, name) {
     const cuff = samples(24, (u) => new THREE.Vector3(.09 * sin(tau * u), 0, .09 * cos(tau * u))
       .applyQuaternion(q).add(end).toArray());
     arms.add(piping(cuff, .009, true, '#ae9c95'));
-    const tip = grip ? new THREE.Vector3(-.537, .637, .827)
+    const tip = grip ? new THREE.Vector3(-.405, -.146, .03).add(carryCenter)
       : new THREE.Vector3(.786 * side, .535, .268);
     mitten(arms, end.toArray(), tip.toArray(), .074, white, .016);
   }

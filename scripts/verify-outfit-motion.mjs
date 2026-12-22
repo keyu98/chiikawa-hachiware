@@ -77,17 +77,29 @@ try {
       }
       return points;
     }
-    // A shared screen silhouette is intentional. Compare the actual surfaces
-    // along the torso's forward axis after head and seated deformation.
-    function chestClearance(cap) {
-      const jersey = outfit.body.getObjectByName('jersey');
-      const local = model.root.matrixWorld.clone().invert().multiply(jersey.matrixWorld);
+    // Check the full depth envelope after skinning. The chin can extend
+    // beyond the front of the jersey when the head tilts toward the cap.
+    function frontDepth(mesh) {
+      const local = model.root.matrixWorld.clone().invert().multiply(mesh.matrixWorld);
       const point = model.head.position.clone();
       let front = -Infinity;
-      for (let i = 0; i < jersey.geometry.attributes.position.count; i++) {
-        front = Math.max(front, jersey.getVertexPosition(i, point).applyMatrix4(local).z);
+      for (let i = 0; i < mesh.geometry.attributes.position.count; i++) {
+        front = Math.max(front, mesh.getVertexPosition(i, point).applyMatrix4(local).z);
       }
-      return cap.reduce((gap, p) => Math.min(gap, p.z - front), Infinity);
+      return front;
+    }
+    // The wrist bends with the sleeve. Check the posed paw against the
+    // cap rim to catch a floating cap even if both clear the body.
+    function checkGrip(cap, rear) {
+      const grip = outfit.heldProp.getObjectByName('capGrip');
+      const local = model.root.matrixWorld.clone().invert().multiply(grip.matrixWorld);
+      const point = model.head.position.clone();
+      const rim = cap.filter((p) => p.x < -.4);
+      for (let i = 0; i < grip.geometry.attributes.position.count; i++) {
+        grip.getVertexPosition(i, point).applyMatrix4(local);
+        if (point.z >= rear && rim.some((p) => point.distanceToSquared(p) < .01 ** 2)) return;
+      }
+      throw Error('右爪没有握住帽子');
     }
     for (const seated of [false, true]) {
       engine.setKeyboardHidden(!seated);
@@ -95,21 +107,30 @@ try {
       let baseline;
       let drift = 0;
       let clearance = Infinity;
+      let headClearance = Infinity;
       const yaw = [];
-      for (const [dir, x, y] of [['left', .04, .05], ['right', .96, .95], ['up', .96, .05], ['down', .04, .95]]) {
+      const directions = [['left', .04, .05], ['right', .96, .95], ['up', .96, .05], ['down', .04, .95]];
+      if (checkCubs && !seated) directions.push(['center', .5, .5], ['low', .5, 1], ['high', .5, 0]);
+      for (const [dir, x, y] of directions) {
         engine.onWindowCursor(x, y, false);
         engine.onGlobalMouseMove(x, y);
         advance(70);
         yaw.push(model.head.rotation.y);
         const points = sample(seated);
-        if (checkCubs && !seated) clearance = Math.min(clearance, chestClearance(points));
+        if (checkCubs && !seated) {
+          const rear = points.reduce((z, p) => Math.min(z, p.z), Infinity);
+          checkGrip(points, rear);
+          clearance = Math.min(clearance, rear - frontDepth(outfit.body.getObjectByName('jersey')));
+          // The coat outline shader inflates its surface by .042.
+          headClearance = Math.min(headClearance, rear - frontDepth(model.coat) - .042);
+        }
         baseline ??= points;
         points.forEach((point, i) => { drift = Math.max(drift, baseline[i].distanceTo(point)); });
         await capture(pose + '-' + dir);
       }
       results.push({ pose, turn: Math.max(...yaw) - Math.min(...yaw), seat: model.palette.uSeated.value,
         ...(baseline.length ? { vertices: baseline.length, drift } : {}),
-        ...(checkCubs && !seated ? { clearance } : {}) });
+        ...(checkCubs && !seated ? { clearance, headClearance } : {}) });
       if (window.capture) {
         for (const [view, angle] of [['left-side', 78], ['right-side', -78], ['back', 165]]) {
           engine.resetOrbit();
@@ -146,7 +167,10 @@ try {
     console.log(result);
     assert.ok(result.turn > .1);
     assert.ok(result.pose === 'standing' ? result.seat < .01 : result.seat > .99);
-    if (checkCubs && result.pose === 'standing') assert.ok(result.clearance > 0, '手持帽与球衣相交');
+    if (checkCubs && result.pose === 'standing') {
+      assert.ok(result.clearance > 0, '手持帽与球衣相交');
+      assert.ok(result.headClearance > .08, '手持帽后沿离下巴太近');
+    }
     if (sha256 === maid.sha256 || (checkCubs && result.pose === 'standing')) {
       assert.ok(result.vertices > 0 && result.drift < .001, '装扮相对挂点发生偏移');
     }
