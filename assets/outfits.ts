@@ -490,7 +490,8 @@ async function bootstrap(): Promise<void> {
     engine = new KuroCatEngine3D(canvas, { embedded: true });
     engine.setCatSkin(HACHIWARE);
     engine.setKeyboardConfig('65', 'viewer');
-    engine.setRenderScale(1.08);
+    // Leave room for caps above the ears, including during the idle bounce.
+    engine.setRenderScale(0.96);
     new ResizeObserver(() => engine?.resize()).observe(stage);
     if (requestedPeek === 'left' || requestedPeek === 'right' || requestedPeek === 'top' || requestedPeek === 'bottom') {
       setPeekEdge(requestedPeek);

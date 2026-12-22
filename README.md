@@ -93,6 +93,22 @@ node scripts/render-outfit-thumbnails.mjs public/outfits .outfit-preview/pajamas
 node scripts/verify-outfit-motion.mjs public/outfits/pajamas-1.glb .outfit-preview/motion
 ```
 
+### MLB 东京系列棒球衣
+
+在装扮页搜索「MLB」可试穿球衣。剪裁、配色和背字参考 Chiikawa × MLB Tokyo Series 2025 [公仔正背面及实拍图](https://universe.oneone.com.tw/posts/2251)。站立时空着的爪子自然垂在短袖下方。
+
+[道奇队](https://chiikawamarket.jp/en/collections/chiikawamlb/products/4571609359241)穿纯白球衣，前襟有蓝色 Dodgers 连笔字，头戴深蓝 LA 帽。
+
+背后有弧形 HACHIWARE 字样。针织纹理由 `scripts/mlb-fabric.mjs` 生成并嵌入 GLB，缝线、下摆和标志用网格绘制。保留桌宠的头身、表情、尾巴和实时步态，省略公仔挂链。生成模型需先运行 `npm ci` 安装 PNG 编码依赖。
+
+```sh
+node scripts/generate-mlb.mjs
+mkdir -p .outfit-preview
+node -e "console.log(JSON.stringify(require('./market.json').official.filter(o => o.id.startsWith('mlb-'))))" > .outfit-preview/mlb.json
+node scripts/render-outfit-thumbnails.mjs public/outfits .outfit-preview/mlb.json
+node scripts/verify-outfit-motion.mjs public/outfits/mlb-dodgers-1.glb .outfit-preview/dodgers-motion
+```
+
 ## 装扮展示页
 
 `outfits.html`（`https://kyle-z.com/chiikawa-hachiware/outfits.html`）读取发布后的 `outfits/index.json`，用 `KuroCatEngine3D` 实时渲染装扮，支持按名称或作者搜索、按来源或主题筛选，与桌面端装扮市场一样每页显示 8 套。试穿区支持切换装扮、站立/坐姿打字、拖动 360° 旋转视角，以及「边缘偷看」预览（左、右、上、下四个屏幕边缘，与桌面端共用 `vendor/kurocat/src/edgePeekView.ts` 的画面合成与爪子样式）。支持 `?outfit=<id>` 参数直达指定装扮（如 `outfits.html?outfit=official-snail-raincoat`），可加 `&peek=left|right|top|bottom` 直达边缘探头预览；桌宠客户端的「实机演示」入口会跳转到该页面。

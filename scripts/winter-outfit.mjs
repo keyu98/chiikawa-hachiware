@@ -80,26 +80,32 @@ export function piping(path, radius, closed = true, color = ink) {
   return mesh(new THREE.TubeGeometry(curve, path.length * 2, radius, 8, closed), color);
 }
 
-export async function save(id, head, body) {
+export async function save(id, head, body, exporter) {
   const scene = new THREE.Scene();
-  head.name = 'head';
+  if (head) {
+    head.name = 'head';
+    scene.add(head);
+  }
   body.name = 'body';
-  scene.add(head, body);
+  scene.add(body);
   scene.traverse((part) => {
     if (!part.isMesh) return;
-    // All surfaces are unlit and texture-free.
+    // A custom exporter may use UVs to add an embedded texture.
     part.geometry.deleteAttribute('normal');
-    part.geometry.deleteAttribute('uv');
+    if (!exporter) part.geometry.deleteAttribute('uv');
   });
   // Body vertices are in model space. Follow the seated hip compression and raised cheeks.
   body.traverse((part) => {
     if (!part.isMesh || ['boots', 'sleeves'].includes(part.name)) return;
+    // A prop with a default carry morph supplies its own seated correction.
+    if (part.morphTargetDictionary?.seated !== undefined) return;
     const p = part.geometry.attributes.position;
     const seated = p.clone();
     for (let i = 0; i < p.count; i++) {
       // Mouse and keyboard both use the seated pose. Retract handheld
       // accessories inside the torso before the paw reaches the desk.
-      if (part.name === 'heldProp' || part.name === 'standingPaws' || part.name === 'emptyPaws') {
+      if (part.name === 'heldProp' || part.parent.name === 'heldProp' ||
+          part.name === 'standingPaws' || part.name === 'emptyPaws') {
         seated.setXYZ(i, 0, .78, 0);
         continue;
       }
@@ -119,7 +125,7 @@ export async function save(id, head, body) {
       this.onloadend();
     }
   };
-  const bytes = Buffer.from(await new GLTFExporter().parseAsync(scene, { binary: true }));
+  const bytes = Buffer.from(await (exporter ?? new GLTFExporter()).parseAsync(scene, { binary: true }));
   const info = await validateModel(bytes);
   const file = new URL('../market.json', import.meta.url);
   const market = JSON.parse(await readFile(file, 'utf8'));

@@ -151,6 +151,22 @@
         "睡衣派对"
       ],
       "publishedAt": "2026-12-19"
+    },
+    {
+      "id": "mlb-dodgers",
+      "name": "MLB 道奇队棒球衣",
+      "version": 1,
+      "rigVersion": 1,
+      "thumbnail": true,
+      "sha256": "84a357b1f8205f1408df2fa7e8d4e0c5f430c15e36a16be5eacc9a6b4b6d7342",
+      "bytes": 2682828,
+      "author": "桌宠原作者",
+      "tags": [
+        "棒球",
+        "MLB",
+        "道奇队"
+      ],
+      "publishedAt": "2026-12-22"
     }
   ],
   "withdrawn": []

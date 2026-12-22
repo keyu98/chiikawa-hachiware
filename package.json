@@ -3,5 +3,8 @@
   "private": true,
   "dependencies": {
     "gltf-validator": "2.0.0-dev.3.10"
+  },
+  "devDependencies": {
+    "pngjs": "7.0.0"
   }
 }

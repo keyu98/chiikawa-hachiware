@@ -60,12 +60,13 @@ try {
       await window.capture(name, engine.renderer.domElement.toDataURL().split(',')[1]);
     }
     // Measure in bone-local space to ignore the pet's own movement.
-    function sample() {
+    function sample(seated) {
       if (!checkMaid) return [];
       const points = [];
-      for (const [name, anchor] of [['neckline', model.head], ['skirt', model.root]]) {
+      const targets = [['neckline', model.head], ['skirt', model.root]];
+      for (const [name, anchor] of targets) {
         const mesh = outfit.body.getObjectByName(name);
-        if (!mesh) throw Error('Missing dress mesh: ' + name);
+        if (!mesh?.visible) throw Error('Missing or hidden outfit mesh: ' + name);
         const local = anchor.matrixWorld.clone().invert().multiply(mesh.matrixWorld);
         const pos = mesh.geometry.attributes.position;
         for (let i = 0; i < pos.count; i++) {
@@ -81,18 +82,19 @@ try {
       let baseline;
       let drift = 0;
       const yaw = [];
-      for (const [dir, x, y] of [['left', .04, .05], ['right', .96, .95], ['up', .96, .05], ['down', .04, .95]]) {
+      const directions = [['left', .04, .05], ['right', .96, .95], ['up', .96, .05], ['down', .04, .95]];
+      for (const [dir, x, y] of directions) {
         engine.onWindowCursor(x, y, false);
         engine.onGlobalMouseMove(x, y);
         advance(70);
         yaw.push(model.head.rotation.y);
-        const points = sample();
+        const points = sample(seated);
         baseline ??= points;
         points.forEach((point, i) => { drift = Math.max(drift, baseline[i].distanceTo(point)); });
         await capture(pose + '-' + dir);
       }
       results.push({ pose, turn: Math.max(...yaw) - Math.min(...yaw), seat: model.palette.uSeated.value,
-        ...(checkMaid ? { vertices: baseline.length, drift } : {}) });
+        ...(baseline.length ? { vertices: baseline.length, drift } : {}) });
       if (window.capture) {
         for (const [view, angle] of [['left-side', 78], ['right-side', -78], ['back', 165]]) {
           engine.resetOrbit();
@@ -104,13 +106,15 @@ try {
       }
     }
     engine.onWindowCursor(.5, .5, false);
+    // The orbit captures can outlast the desk idle timer. Settle back at
+    // the desk before checking the typing pose and retracted props.
+    engine.onGlobalMouseMove(.5, .5);
     advance(65);
     engine.onKeyDown(71);
     advance(10);
     await capture('typing');
     engine.onKeyUp(71);
     engine.setKeyboardHidden(true);
-    engine.setHachiwareHeldPropsHidden(true);
     advance(75);
     await capture('empty');
     return results;
@@ -119,7 +123,9 @@ try {
     console.log(result);
     assert.ok(result.turn > .1);
     assert.ok(result.pose === 'standing' ? result.seat < .01 : result.seat > .99);
-    if (sha256 === maid.sha256) assert.ok(result.vertices > 0 && result.drift < .001);
+    if (sha256 === maid.sha256) {
+      assert.ok(result.vertices > 0 && result.drift < .001, '装扮相对挂点发生偏移');
+    }
   }
 } finally {
   await browser?.close();

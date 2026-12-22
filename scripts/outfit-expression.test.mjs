@@ -44,20 +44,27 @@ test('both existing wands and the Halloween syringe retract independently from c
   }
 });
 
+function triples(bytes, gltf, index) {
+  const length = bytes.readUInt32LE(12);
+  // The official exporter writes tightly packed float triples in the GLB BIN chunk.
+  const accessor = gltf.accessors[index];
+  const view = gltf.bufferViews[accessor.bufferView];
+  const offset = bytes.byteOffset + 28 + length + (view.byteOffset ?? 0) + (accessor.byteOffset ?? 0);
+  return new Float32Array(bytes.buffer, offset, accessor.count * 3);
+}
+
+function vertexData(bytes, gltf, attributes) {
+  const xyz = triples(bytes, gltf, attributes.POSITION);
+  const rgb = triples(bytes, gltf, attributes.COLOR_0);
+  return { xyz, rgb };
+}
+
 test('both syringe paws share a cuff seam with the black sleeves', () => {
   const length = bytes.readUInt32LE(12);
   const gltf = JSON.parse(bytes.toString('utf8', 20, 20 + length));
   const paws = gltf.nodes.find((node) => node.name === 'standingPaws');
   const { attributes } = gltf.meshes[paws.mesh].primitives[0];
-  // The official exporter writes tightly packed float triples in the GLB BIN chunk.
-  function triples(index) {
-    const accessor = gltf.accessors[index];
-    const view = gltf.bufferViews[accessor.bufferView];
-    const offset = bytes.byteOffset + 28 + length + (view.byteOffset ?? 0) + (accessor.byteOffset ?? 0);
-    return new Float32Array(bytes.buffer, offset, accessor.count * 3);
-  }
-  const xyz = triples(attributes.POSITION);
-  const rgb = triples(attributes.COLOR_0);
+  const { xyz, rgb } = vertexData(bytes, gltf, attributes);
   const sleeves = new Set();
   const white = [];
   for (let i = 0; i < xyz.length; i += 3) {
@@ -122,6 +129,61 @@ test('pajamas keep the default face and hand off the short sleeves to the live p
   assert.deepEqual(fabric(sleeves), fabric(boots));
   const paws = sleeves.children.map((index) => gltf.nodes[index]).find((node) => node.name === 'emptyPaws');
   assert.deepEqual(gltf.meshes[paws.mesh].extras.targetNames, ['seated']);
+});
+
+test('mlb-dodgers keeps free paws short and the cap clear of the jersey', async () => {
+  const entry = market.official.find((item) => item.id === 'mlb-dodgers');
+  const data = await readFile(new URL(`../public/outfits/${entry.id}-${entry.version}.glb`, import.meta.url));
+  assert.equal(data.length, entry.bytes);
+  assert.equal(digest(data), entry.sha256);
+  const info = await validateModel(data);
+  assert.deepEqual(info.anchors, ['head', 'body']);
+  assert.equal(info.expression, undefined);
+
+  const gltf = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)));
+  assert.deepEqual(gltf.images.map((image) => image.mimeType), ['image/png']);
+  const body = gltf.nodes.find((node) => node.name === 'body');
+  const parts = body.children.map((index) => gltf.nodes[index]);
+  const sleeves = parts.find((node) => node.name === 'sleeves');
+  const boots = parts.find((node) => node.name === 'boots');
+  const poses = sleeves.children.map((index) => gltf.nodes[index]);
+  const prop = parts.find((node) => node.name === 'heldProp');
+  assert.equal(prop, undefined);
+  assert.equal(poses.some((pose) => pose.name === 'standingPaws'), false);
+  const suit = parts.find((node) => node !== sleeves && node !== boots && node !== prop);
+  function bounds(node) {
+    return gltf.accessors[gltf.meshes[node.mesh].primitives[0].attributes.POSITION];
+  }
+  for (const pose of poses) {
+    const { xyz } = vertexData(data, gltf, gltf.meshes[pose.mesh].primitives[0].attributes);
+    for (const side of [-1, 1]) {
+      let lowest = Infinity;
+      for (let i = 0; i < xyz.length; i += 3) {
+        if (side * xyz[i] > .72) lowest = Math.min(lowest, xyz[i + 1]);
+      }
+      assert.ok(lowest > .41 && lowest < .49, pose.name + ' should hang above the hem');
+    }
+  }
+  for (const { mesh } of [suit, ...poses]) {
+    const model = gltf.meshes[mesh];
+    assert.deepEqual(model.extras.targetNames, ['seated']);
+    const { attributes, material } = model.primitives[0];
+    assert.ok(Number.isInteger(attributes.TEXCOORD_0));
+    assert.equal(gltf.materials[material].pbrMetallicRoughness.baseColorTexture.index, 0);
+  }
+  // The jersey has a front logo and back lettering.
+  function hasBlue(part, at) {
+    const { xyz, rgb } = vertexData(data, gltf, gltf.meshes[part.mesh].primitives[0].attributes);
+    for (let i = 0; i < xyz.length; i += 3) {
+      if (rgb[i + 2] > rgb[i] && at(xyz[i + 2], xyz[i + 1])) return true;
+    }
+    return false;
+  }
+  assert.ok(hasBlue(suit, (z) => z > 0));
+  assert.ok(hasBlue(suit, (z, y) => z < 0 && y > .45));
+  const { material } = gltf.meshes[boots.mesh].primitives[0];
+  const [r, g, b] = gltf.materials[material].pbrMetallicRoughness.baseColorFactor;
+  assert.ok(b > g && g > r);
 });
 
 test('ordinary accessories keep the default face', async () => {
