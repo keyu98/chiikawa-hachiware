@@ -104,7 +104,7 @@ function baseballCap(cubs) {
     const r = sin(PI * u);
     const x = .382 * r * sin(a);
     const z = .374 + .286 * r * cos(a);
-    return [x, -.022 * cos(PI * u) - .31 * x * x - (cubs ? .34 : .19) * (z - .31) - .015, z];
+    return [x, -.022 * cos(PI * u) - .31 * x * x - (cubs ? .24 : .19) * (z - .31) - .015, z];
   });
   cap.add(outlined(bill, '#1a3062', .018));
   for (let i = 0; i < 48; i++) {
@@ -124,19 +124,9 @@ function baseballCap(cubs) {
   }
   const hat = fabric(cap, (x, y, z) => .72 + .64 * smoothstep(y, -.07, .4) - .48 * x + .23 * z);
   if (cubs) {
-    // The Cubs mascot holds the cap with the bill pointing down. Bake its
-    // transform before the engine computes the seat and held-prop bounds.
-    // Gather the cloth across the top of the cap, as on the sewn mascot.
-    const { position, color, uv } = hat.geometry.attributes;
-    for (let i = 0; i < position.count; i++) {
-      const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
-      const fold = Math.exp(-((z - .025 * cos(9 * x)) ** 2) / .0024) * smoothstep(y, .08, .32);
-      position.setY(i, y - .092 * fold);
-      const shade = 1 - .42 * fold;
-      color.setXYZ(i, color.getX(i) * shade, color.getY(i) * shade, color.getZ(i) * shade);
-      uv.setXY(i, x * 3.4, (z + .28 * y) * 3.4);
-    }
-    hat.geometry.scale(.979, .82, .718).rotateX(1.1).rotateZ(-.07).translate(-.16, .826, .695);
+    // Carry the cap beside the lowered paw with the bill pointing out.
+    // Bake the whole cap below Y=.62, where the rig assigns zero head weight.
+    hat.geometry.scale(.95, .82, .92).rotateY(-.21).rotateZ(.11).translate(-1.236, .245, .29);
     hat.name = 'heldProp';
   } else {
     hat.rotation.x = .055;
@@ -279,15 +269,14 @@ function backName(parts, cubs) {
   }
 }
 
-// Both arms lift outwards on the Dodgers doll. The Cubs doll has a lower
-// free arm and a bent right arm supporting its cap.
+// Both jerseys rest with the paws down. Open the right wrist slightly to
+// hold the Cubs cap by the side of its crown.
 function standingPaws(cubs, holding = false) {
   const arms = new THREE.Group();
   for (const side of [-1, 1]) {
     const grip = holding && side < 0;
     const start = new THREE.Vector3(.632 * side, .728, .19);
-    const end = grip ? new THREE.Vector3(-.665, .665, .56)
-      : new THREE.Vector3((cubs ? .841 : .868) * side, cubs ? .516 : .807, .26);
+    const end = new THREE.Vector3((grip ? .836 : .782) * side, .493, .26);
     const axis = end.clone().sub(start);
     const length = axis.length();
     const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis.normalize());
@@ -300,7 +289,7 @@ function standingPaws(cubs, holding = false) {
     const cuff = samples(24, (u) => new THREE.Vector3(.12 * sin(tau * u), 0, .12 * cos(tau * u))
       .applyQuaternion(q).add(end).toArray());
     arms.add(piping(cuff, .012, true, '#ae9c95'));
-    const tip = grip ? new THREE.Vector3(-.584, .712, .74) : end.clone().addScaledVector(axis, .052);
+    const tip = new THREE.Vector3((grip ? .907 : .789) * side, .423, grip ? .262 : .277);
     mitten(arms, end.toArray(), tip.toArray(), .1, white, .022);
   }
   const pose = fabric(arms, (x, y, z) => .81 + .18 * cos(7 * (y - .76)) - .08 * x);

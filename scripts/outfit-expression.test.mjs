@@ -131,7 +131,7 @@ test('pajamas keep the default face and hand off the short sleeves to the live p
 });
 
 for (const id of ['mlb-cubs', 'mlb-dodgers']) {
-  test(id + ' matches the mascot cap placement, knit and live paws', async () => {
+  test(id + ' keeps both paws down and the cap clear of the jersey', async () => {
     const entry = market.official.find((item) => item.id === id);
     const data = await readFile(new URL(`../public/outfits/${entry.id}-${entry.version}.glb`, import.meta.url));
     assert.equal(data.length, entry.bytes);
@@ -153,6 +153,25 @@ for (const id of ['mlb-cubs', 'mlb-dodgers']) {
     assert.equal(Boolean(prop), cubs);
     assert.equal(poses.some((pose) => pose.name === 'standingPaws'), cubs);
     const suit = parts.find((node) => node !== sleeves && node !== boots && node !== prop);
+    function bounds(node) {
+      return gltf.accessors[gltf.meshes[node.mesh].primitives[0].attributes.POSITION];
+    }
+    if (cubs) {
+      const cap = bounds(prop);
+      // No part of the cap reaches the jersey or enters the neck blend.
+      assert.ok(cap.max[0] < bounds(suit).min[0]);
+      assert.ok(cap.min[1] > 0 && cap.max[1] <= .62);
+    }
+    for (const pose of poses) {
+      const { xyz } = vertexData(data, gltf, gltf.meshes[pose.mesh].primitives[0].attributes);
+      for (const side of [-1, 1]) {
+        let lowest = Infinity;
+        for (let i = 0; i < xyz.length; i += 3) {
+          if (side * xyz[i] > .72) lowest = Math.min(lowest, xyz[i + 1]);
+        }
+        assert.ok(lowest > .24 && lowest < .35, pose.name + ' should reach the hem on both sides');
+      }
+    }
     for (const { mesh } of [suit, ...poses, ...(prop ? [prop] : [])]) {
       const model = gltf.meshes[mesh];
       assert.deepEqual(model.extras.targetNames, ['seated']);
