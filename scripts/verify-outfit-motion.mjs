@@ -77,11 +77,24 @@ try {
       }
       return points;
     }
+    // A shared screen silhouette is intentional. Compare the actual surfaces
+    // along the torso's forward axis after head and seated deformation.
+    function chestClearance(cap) {
+      const jersey = outfit.body.getObjectByName('jersey');
+      const local = model.root.matrixWorld.clone().invert().multiply(jersey.matrixWorld);
+      const point = model.head.position.clone();
+      let front = -Infinity;
+      for (let i = 0; i < jersey.geometry.attributes.position.count; i++) {
+        front = Math.max(front, jersey.getVertexPosition(i, point).applyMatrix4(local).z);
+      }
+      return cap.reduce((gap, p) => Math.min(gap, p.z - front), Infinity);
+    }
     for (const seated of [false, true]) {
       engine.setKeyboardHidden(!seated);
       const pose = seated ? 'seated' : 'standing';
       let baseline;
       let drift = 0;
+      let clearance = Infinity;
       const yaw = [];
       for (const [dir, x, y] of [['left', .04, .05], ['right', .96, .95], ['up', .96, .05], ['down', .04, .95]]) {
         engine.onWindowCursor(x, y, false);
@@ -89,12 +102,14 @@ try {
         advance(70);
         yaw.push(model.head.rotation.y);
         const points = sample(seated);
+        if (checkCubs && !seated) clearance = Math.min(clearance, chestClearance(points));
         baseline ??= points;
         points.forEach((point, i) => { drift = Math.max(drift, baseline[i].distanceTo(point)); });
         await capture(pose + '-' + dir);
       }
       results.push({ pose, turn: Math.max(...yaw) - Math.min(...yaw), seat: model.palette.uSeated.value,
-        ...(baseline.length ? { vertices: baseline.length, drift } : {}) });
+        ...(baseline.length ? { vertices: baseline.length, drift } : {}),
+        ...(checkCubs && !seated ? { clearance } : {}) });
       if (window.capture) {
         for (const [view, angle] of [['left-side', 78], ['right-side', -78], ['back', 165]]) {
           engine.resetOrbit();
@@ -131,6 +146,7 @@ try {
     console.log(result);
     assert.ok(result.turn > .1);
     assert.ok(result.pose === 'standing' ? result.seat < .01 : result.seat > .99);
+    if (checkCubs && result.pose === 'standing') assert.ok(result.clearance > 0, '手持帽与球衣相交');
     if (sha256 === maid.sha256 || (checkCubs && result.pose === 'standing')) {
       assert.ok(result.vertices > 0 && result.drift < .001, '装扮相对挂点发生偏移');
     }

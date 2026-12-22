@@ -95,9 +95,9 @@ node scripts/verify-outfit-motion.mjs public/outfits/pajamas-1.glb .outfit-previ
 
 ### MLB 东京系列棒球衣
 
-在装扮页搜索「MLB」可分别试穿两套球衣。剪裁、配色和背字参考 Chiikawa × MLB Tokyo Series 2025 [公仔正背面及实拍图](https://universe.oneone.com.tw/posts/2251)。两套站姿都让双爪自然下垂。
+在装扮页搜索「MLB」可分别试穿两套球衣。剪裁、配色和背字参考 Chiikawa × MLB Tokyo Series 2025 [公仔正背面及实拍图](https://universe.oneone.com.tw/posts/2251)。站立时空着的爪子自然垂在短袖下方。
 
-- [小熊队](https://chiikawamarket.jp/products/4571609359272)穿白底蓝细条纹球衣，左胸有圆形队徽。右爪把深蓝 C 字帽提在身侧，帽檐朝外，转头时帽子跟随躯干。可以隐藏手持帽，打字时帽子会自动收起。
+- [小熊队](https://chiikawamarket.jp/products/4571609359272)穿白底蓝细条纹球衣，左胸有圆形队徽。右爪把深蓝 C 字帽抱在胸前，帽檐朝下，与球衣留有间隙。可以隐藏手持帽，打字时帽子会自动收起。
 - [道奇队](https://chiikawamarket.jp/en/collections/chiikawamlb/products/4571609359241)穿纯白球衣，前襟有蓝色 Dodgers 连笔字，头戴深蓝 LA 帽。
 
 两套背后都有弧形 HACHIWARE 字样。针织纹理由 `scripts/mlb-fabric.mjs` 生成并嵌入 GLB，缝线、下摆和标志用网格绘制。保留桌宠的头身、表情、尾巴和实时步态，省略公仔挂链。生成模型需先运行 `npm ci` 安装 PNG 编码依赖。

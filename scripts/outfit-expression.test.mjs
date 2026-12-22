@@ -44,17 +44,18 @@ test('both existing wands and the Halloween syringe retract independently from c
   }
 });
 
-function vertexData(bytes, gltf, attributes) {
+function triples(bytes, gltf, index) {
   const length = bytes.readUInt32LE(12);
   // The official exporter writes tightly packed float triples in the GLB BIN chunk.
-  function triples(index) {
-    const accessor = gltf.accessors[index];
-    const view = gltf.bufferViews[accessor.bufferView];
-    const offset = bytes.byteOffset + 28 + length + (view.byteOffset ?? 0) + (accessor.byteOffset ?? 0);
-    return new Float32Array(bytes.buffer, offset, accessor.count * 3);
-  }
-  const xyz = triples(attributes.POSITION);
-  const rgb = triples(attributes.COLOR_0);
+  const accessor = gltf.accessors[index];
+  const view = gltf.bufferViews[accessor.bufferView];
+  const offset = bytes.byteOffset + 28 + length + (view.byteOffset ?? 0) + (accessor.byteOffset ?? 0);
+  return new Float32Array(bytes.buffer, offset, accessor.count * 3);
+}
+
+function vertexData(bytes, gltf, attributes) {
+  const xyz = triples(bytes, gltf, attributes.POSITION);
+  const rgb = triples(bytes, gltf, attributes.COLOR_0);
   return { xyz, rgb };
 }
 
@@ -131,7 +132,7 @@ test('pajamas keep the default face and hand off the short sleeves to the live p
 });
 
 for (const id of ['mlb-cubs', 'mlb-dodgers']) {
-  test(id + ' keeps both paws down and the cap clear of the jersey', async () => {
+  test(id + ' keeps free paws short and the cap clear of the jersey', async () => {
     const entry = market.official.find((item) => item.id === id);
     const data = await readFile(new URL(`../public/outfits/${entry.id}-${entry.version}.glb`, import.meta.url));
     assert.equal(data.length, entry.bytes);
@@ -157,24 +158,40 @@ for (const id of ['mlb-cubs', 'mlb-dodgers']) {
       return gltf.accessors[gltf.meshes[node.mesh].primitives[0].attributes.POSITION];
     }
     if (cubs) {
-      const cap = bounds(prop);
-      // No part of the cap reaches the jersey or enters the neck blend.
-      assert.ok(cap.max[0] < bounds(suit).min[0]);
-      assert.ok(cap.min[1] > 0 && cap.max[1] <= .62);
+      const cap = gltf.meshes[prop.mesh];
+      assert.ok(bounds(prop).max[1] <= .62, 'cap rest shape must stay below the neck blend');
+      assert.deepEqual(cap.weights, [1, 0]);
+      const { attributes, targets } = cap.primitives[0];
+      const rest = triples(data, gltf, attributes.POSITION);
+      const carry = triples(data, gltf, targets[0].POSITION);
+      let left = Infinity, right = -Infinity, bottom = Infinity, top = -Infinity;
+      for (let i = 0; i < rest.length; i += 3) {
+        const x = rest[i] + carry[i], y = rest[i + 1] + carry[i + 1];
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        bottom = Math.min(bottom, y);
+        top = Math.max(top, y);
+        assert.ok(rest[i + 2] + carry[i + 2] > bounds(suit).max[2]);
+      }
+      assert.ok(Math.abs((left + right) / 2 + .16) < .02 && bottom > .32 && top > 1.1,
+        'hold cap across chest, slightly to the right paw');
+      const grip = prop.children.map((i) => gltf.nodes[i]).find((node) => node.name === 'capGrip');
+      assert.ok(grip && bounds(grip).max[0] < 0);
+      assert.deepEqual(gltf.meshes[grip.mesh].extras.targetNames, ['seated']);
     }
     for (const pose of poses) {
       const { xyz } = vertexData(data, gltf, gltf.meshes[pose.mesh].primitives[0].attributes);
-      for (const side of [-1, 1]) {
+      for (const side of pose.name === 'emptyPaws' ? [-1, 1] : [1]) {
         let lowest = Infinity;
         for (let i = 0; i < xyz.length; i += 3) {
           if (side * xyz[i] > .72) lowest = Math.min(lowest, xyz[i + 1]);
         }
-        assert.ok(lowest > .24 && lowest < .35, pose.name + ' should reach the hem on both sides');
+        assert.ok(lowest > .41 && lowest < .49, pose.name + ' should hang above the hem');
       }
     }
     for (const { mesh } of [suit, ...poses, ...(prop ? [prop] : [])]) {
       const model = gltf.meshes[mesh];
-      assert.deepEqual(model.extras.targetNames, ['seated']);
+      assert.deepEqual(model.extras.targetNames, mesh === prop?.mesh ? ['carry', 'seated'] : ['seated']);
       const { attributes, material } = model.primitives[0];
       assert.ok(Number.isInteger(attributes.TEXCOORD_0));
       assert.equal(gltf.materials[material].pbrMetallicRoughness.baseColorTexture.index, 0);

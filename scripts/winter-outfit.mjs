@@ -97,12 +97,15 @@ export async function save(id, head, body, exporter) {
   // Body vertices are in model space. Follow the seated hip compression and raised cheeks.
   body.traverse((part) => {
     if (!part.isMesh || ['boots', 'sleeves'].includes(part.name)) return;
+    // A prop with a default carry morph supplies its own seated correction.
+    if (part.morphTargetDictionary?.seated !== undefined) return;
     const p = part.geometry.attributes.position;
     const seated = p.clone();
     for (let i = 0; i < p.count; i++) {
       // Mouse and keyboard both use the seated pose. Retract handheld
       // accessories inside the torso before the paw reaches the desk.
-      if (part.name === 'heldProp' || part.name === 'standingPaws' || part.name === 'emptyPaws') {
+      if (part.name === 'heldProp' || part.parent.name === 'heldProp' ||
+          part.name === 'standingPaws' || part.name === 'emptyPaws') {
         seated.setXYZ(i, 0, .78, 0);
         continue;
       }
