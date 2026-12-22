@@ -13,7 +13,6 @@ const maid = market.official.find((item) => item.id === 'halloween-maid');
 const bytes = await readFile(file ?? `public/outfits/${maid.id}-${maid.version}.glb`);
 const { expression } = await validateModel(bytes);
 const sha256 = digest(bytes);
-const checkCubs = market.official.some((item) => item.id === 'mlb-cubs' && item.sha256 === sha256);
 if (!file) assert.equal(sha256, maid.sha256);
 if (output) await mkdir(output, { recursive: true });
 const server = await createServer({ server: { host: '127.0.0.1', port: 0 }, appType: 'custom' });
@@ -33,7 +32,7 @@ try {
   if (output) await page.exposeFunction('capture', (name, png) =>
     writeFile(join(output, name + '.png'), Buffer.from(png, 'base64')));
   await page.goto(new URL('motion.html', server.resolvedUrls.local[0]).href);
-  const results = await page.evaluate(async ({ expression, sha256, checkMaid, checkCubs }) => {
+  const results = await page.evaluate(async ({ expression, sha256, checkMaid }) => {
     const { KuroCatEngine3D } = await import('/vendor/kurocat/src/catEngine3d.ts');
     const { HACHIWARE } = await import('/vendor/kurocat/src/catSkins.ts');
     const { HACHIWARE_EXPRESSIONS } = await import('/vendor/kurocat/src/hachiwareFace.ts');
@@ -62,9 +61,9 @@ try {
     }
     // Measure in bone-local space to ignore the pet's own movement.
     function sample(seated) {
-      if (!checkMaid && (!checkCubs || seated)) return [];
+      if (!checkMaid) return [];
       const points = [];
-      const targets = checkCubs ? [['heldProp', model.root]] : [['neckline', model.head], ['skirt', model.root]];
+      const targets = [['neckline', model.head], ['skirt', model.root]];
       for (const [name, anchor] of targets) {
         const mesh = outfit.body.getObjectByName(name);
         if (!mesh?.visible) throw Error('Missing or hidden outfit mesh: ' + name);
@@ -77,60 +76,25 @@ try {
       }
       return points;
     }
-    // Check the full depth envelope after skinning. The chin can extend
-    // beyond the front of the jersey when the head tilts toward the cap.
-    function frontDepth(mesh) {
-      const local = model.root.matrixWorld.clone().invert().multiply(mesh.matrixWorld);
-      const point = model.head.position.clone();
-      let front = -Infinity;
-      for (let i = 0; i < mesh.geometry.attributes.position.count; i++) {
-        front = Math.max(front, mesh.getVertexPosition(i, point).applyMatrix4(local).z);
-      }
-      return front;
-    }
-    // The wrist bends with the sleeve. Check the posed paw against the
-    // cap rim to catch a floating cap even if both clear the body.
-    function checkGrip(cap, rear) {
-      const grip = outfit.heldProp.getObjectByName('capGrip');
-      const local = model.root.matrixWorld.clone().invert().multiply(grip.matrixWorld);
-      const point = model.head.position.clone();
-      const rim = cap.filter((p) => p.x < -.4);
-      for (let i = 0; i < grip.geometry.attributes.position.count; i++) {
-        grip.getVertexPosition(i, point).applyMatrix4(local);
-        if (point.z >= rear && rim.some((p) => point.distanceToSquared(p) < .01 ** 2)) return;
-      }
-      throw Error('右爪没有握住帽子');
-    }
     for (const seated of [false, true]) {
       engine.setKeyboardHidden(!seated);
       const pose = seated ? 'seated' : 'standing';
       let baseline;
       let drift = 0;
-      let clearance = Infinity;
-      let headClearance = Infinity;
       const yaw = [];
       const directions = [['left', .04, .05], ['right', .96, .95], ['up', .96, .05], ['down', .04, .95]];
-      if (checkCubs && !seated) directions.push(['center', .5, .5], ['low', .5, 1], ['high', .5, 0]);
       for (const [dir, x, y] of directions) {
         engine.onWindowCursor(x, y, false);
         engine.onGlobalMouseMove(x, y);
         advance(70);
         yaw.push(model.head.rotation.y);
         const points = sample(seated);
-        if (checkCubs && !seated) {
-          const rear = points.reduce((z, p) => Math.min(z, p.z), Infinity);
-          checkGrip(points, rear);
-          clearance = Math.min(clearance, rear - frontDepth(outfit.body.getObjectByName('jersey')));
-          // The coat outline shader inflates its surface by .042.
-          headClearance = Math.min(headClearance, rear - frontDepth(model.coat) - .042);
-        }
         baseline ??= points;
         points.forEach((point, i) => { drift = Math.max(drift, baseline[i].distanceTo(point)); });
         await capture(pose + '-' + dir);
       }
       results.push({ pose, turn: Math.max(...yaw) - Math.min(...yaw), seat: model.palette.uSeated.value,
-        ...(baseline.length ? { vertices: baseline.length, drift } : {}),
-        ...(checkCubs && !seated ? { clearance, headClearance } : {}) });
+        ...(baseline.length ? { vertices: baseline.length, drift } : {}) });
       if (window.capture) {
         for (const [view, angle] of [['left-side', 78], ['right-side', -78], ['back', 165]]) {
           engine.resetOrbit();
@@ -148,30 +112,18 @@ try {
     advance(65);
     engine.onKeyDown(71);
     advance(10);
-    if (checkCubs && outfit.heldProp.visible) throw Error('打字时没有收起手持帽');
     await capture('typing');
     engine.onKeyUp(71);
     engine.setKeyboardHidden(true);
-    engine.setHachiwareHeldPropsHidden(true);
     advance(75);
     await capture('empty');
-    if (checkCubs) {
-      if (outfit.heldProp.visible || !outfit.emptyPaws.visible) throw Error('隐藏帽子后没有切换到空手姿势');
-      engine.setHachiwareHeldPropsHidden(false);
-      advance(5);
-      if (!outfit.heldProp.visible || !outfit.standingPaws.visible) throw Error('手持帽没有恢复');
-    }
     return results;
-  }, { expression, sha256, checkMaid: sha256 === maid.sha256, checkCubs });
+  }, { expression, sha256, checkMaid: sha256 === maid.sha256 });
   for (const result of results) {
     console.log(result);
     assert.ok(result.turn > .1);
     assert.ok(result.pose === 'standing' ? result.seat < .01 : result.seat > .99);
-    if (checkCubs && result.pose === 'standing') {
-      assert.ok(result.clearance > 0, '手持帽与球衣相交');
-      assert.ok(result.headClearance > .08, '手持帽后沿离下巴太近');
-    }
-    if (sha256 === maid.sha256 || (checkCubs && result.pose === 'standing')) {
+    if (sha256 === maid.sha256) {
       assert.ok(result.vertices > 0 && result.drift < .001, '装扮相对挂点发生偏移');
     }
   }

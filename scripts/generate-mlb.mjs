@@ -1,12 +1,10 @@
-// Chiikawa × MLB Tokyo Series 2025 plush mascots 4571609359241 and 4571609359272.
+// Chiikawa × MLB Tokyo Series 2025 plush mascot 4571609359241.
 import { THREE, ink, white, tau, mesh, shell, outlined, piping, save } from './winter-outfit.mjs';
 import { mitten } from './outfit-ink.mjs';
 import { fabric, fabricExporter } from './mlb-fabric.mjs';
 
 const { sin, cos, PI, sqrt } = Math;
 const { smoothstep } = THREE.MathUtils;
-const red = '#da1439';
-const stripe = '#294a8e';
 const navy = '#223e7c';
 const seam = '#cfcdca';
 const samples = (n, fn) => Array.from({ length: n }, (_, i) => fn(i / n));
@@ -17,10 +15,6 @@ function patch(parent, geometry, color, project) {
   const p = geometry.attributes.position;
   for (let i = 0; i < p.count; i++) p.setXYZ(i, ...project(p.getX(i), p.getY(i)));
   parent.add(mesh(geometry, color));
-}
-
-function letterC(inner, outer, gap) {
-  return new THREE.RingGeometry(inner, outer, 64, 4, gap, tau - 2 * gap);
 }
 
 function dodgersCap(mark) {
@@ -78,10 +72,7 @@ function dodgersScript(embroider, blue) {
   stroke([[10, -8], [14, -7.4], [22, -6.7]], 7);
 }
 
-// Anchor the Cubs cap and wrist together, ahead of the chin even at full tilt.
-const carryCenter = new THREE.Vector3(-.16, .81, .97);
-
-function baseballCap(cubs) {
+function baseballCap() {
   const cap = new THREE.Group();
   const band = '#102046';
   // Flatten the bottom of the crown where the brim is sewn on.
@@ -91,12 +82,10 @@ function baseballCap(cubs) {
   }
   cap.add(mesh(shell(28, 80, (u, a) => crown(u * PI / 2, a)), '#1c3066'));
   // Extend the rear band down to the nape, keeping the front off the fringe.
-  if (!cubs) {
-    cap.add(mesh(shell(5, 80, (u, a) => {
-      const r = .356 + .039 * u;
-      return [r * sin(a), -.151 * (1 - u), r * cos(a)];
-    }), band));
-  }
+  cap.add(mesh(shell(5, 80, (u, a) => {
+    const r = .356 + .039 * u;
+    return [r * sin(a), -.151 * (1 - u), r * cos(a)];
+  }), band));
   cap.add(mesh(new THREE.CircleGeometry(.395, 80).rotateX(PI / 2), band));
   cap.add(piping(samples(64, (u) => crown(0, u * tau)), .017, true, band));
   for (let i = 0; i < 6; i++) {
@@ -107,7 +96,7 @@ function baseballCap(cubs) {
     const r = sin(PI * u);
     const x = .382 * r * sin(a);
     const z = .374 + .286 * r * cos(a);
-    return [x, -.022 * cos(PI * u) - .31 * x * x - (cubs ? .34 : .19) * (z - .31) - .015, z];
+    return [x, -.022 * cos(PI * u) - .31 * x * x - .19 * (z - .31) - .015, z];
   });
   cap.add(outlined(bill, '#1a3062', .018));
   for (let i = 0; i < 48; i++) {
@@ -115,51 +104,15 @@ function baseballCap(cubs) {
   }
   function mark(shape, color, lift) {
     patch(cap, shape, color, (x, y) => {
-      y += cubs ? .146 : .193;
+      y += .193;
       return [x, y, sqrt(.395 ** 2 * (1 - (y / .438) ** 2) ** .84 - x * x) + lift];
     });
   }
-  if (cubs) {
-    mark(letterC(.051, .106, .46), white, .003);
-    mark(letterC(.059, .098, .55), red, .006);
-  } else {
-    dodgersCap(mark);
-  }
+  dodgersCap(mark);
   const hat = fabric(cap, (x, y, z) => .72 + .64 * smoothstep(y, -.07, .4) - .48 * x + .23 * z);
-  if (cubs) {
-    // Gather the cloth across the top of the cap, as on the sewn mascot.
-    const { position, color, uv } = hat.geometry.attributes;
-    for (let i = 0; i < position.count; i++) {
-      const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
-      const fold = Math.exp(-((z - .025 * cos(9 * x)) ** 2) / .0024) * smoothstep(y, .08, .32);
-      position.setY(i, y - .092 * fold);
-      const shade = 1 - .42 * fold;
-      color.setXYZ(i, color.getX(i) * shade, color.getY(i) * shade, color.getZ(i) * shade);
-      uv.setXY(i, x * 3.4, (z + .28 * y) * 3.4);
-    }
-    hat.name = 'heldProp';
-    // The rig assigns head weights from the rest shape. Keep the resting
-    // cap upright below the neck blend, and pitch it forward at chest level
-    // with a default glTF morph. All vertices stay on the same torso bone.
-    const geometry = hat.geometry.scale(.979, .82, .718);
-    const held = geometry.clone().rotateX(1.1).rotateZ(-.07).translate(...carryCenter).attributes.position;
-    geometry.translate(carryCenter.x, .235, carryCenter.z);
-    const seated = position.clone();
-    // Both morph deltas add to the rest position. At full seat, cancel
-    // the carried shape and retract the cap inside the torso.
-    for (let i = 0; i < position.count; i++) {
-      seated.setXYZ(i, position.getX(i) - held.getX(i), position.getY(i) - held.getY(i) + .78,
-        position.getZ(i) - held.getZ(i));
-    }
-    geometry.morphAttributes.position = [held, seated];
-    hat.updateMorphTargets();
-    hat.morphTargetDictionary = { carry: 0, seated: 1 };
-    hat.morphTargetInfluences[0] = 1;
-  } else {
-    hat.rotation.x = .055;
-    hat.scale.y = .95;
-    hat.position.set(0, .782, .141);
-  }
+  hat.rotation.x = .055;
+  hat.scale.y = .95;
+  hat.position.set(0, .782, .141);
   return hat;
 }
 
@@ -188,25 +141,21 @@ function angleAt(angle) {
   const index = Math.round(angle * sides / tau);
   return (Math.floor(index / repeat.length) + repeat[index % repeat.length]) * tau / 48;
 }
-function panelColor(triangle) {
-  return Math.floor(triangle / 2) % repeat.length === 2 ? stripe : white;
-}
 
-function jerseyMesh(cubs) {
+function jerseyMesh() {
   const parts = new THREE.Group();
-  const color = cubs ? panelColor : white;
   // Trousers tuck under a separate rolled hem.
   parts.add(outlined(shell(14, sides, (u, angle) => {
     const a = angleAt(angle);
     const r = sin(u * PI / 2);
     return [.608 * r * sin(a), .11 + .218 * (1 - cos(u * PI / 2)), .396 * r * cos(a)];
-  }), color, .018));
+  }), white, .018));
   const suit = shell(24, sides, (u, angle) => {
     const a = angleAt(angle);
     const y = THREE.MathUtils.lerp(hem(a), collar(a), u);
     return panel(y, a);
   });
-  const top = outlined(suit, color, .022);
+  const top = outlined(suit, white, .022);
   // Close the outline against the rim to prevent gaps at oblique angles.
   const hull = top.children[0].geometry.attributes.position;
   for (let i = hull.count - sides; i < hull.count; i++) hull.copyAt(i, suit.attributes.position, i);
@@ -221,10 +170,8 @@ function jerseyMesh(cubs) {
     });
     parts.add(piping(line, .006, false, seam));
   }
-  if (!cubs) {
-    for (const a of [-.062, .062]) {
-      parts.add(piping(samples(28, (u) => panel(.25 + .57 * u, a)), .006, false, seam));
-    }
+  for (const a of [-.062, .062]) {
+    parts.add(piping(samples(28, (u) => panel(.25 + .57 * u, a)), .006, false, seam));
   }
   function embroidery(shape, color, lift, dx = 0, dy = 0) {
     patch(parts, shape, color, (x, y) => {
@@ -234,9 +181,8 @@ function jerseyMesh(cubs) {
       return [x, y, rz * sqrt(1 - (x / rx) ** 2) + lift];
     });
   }
-  if (cubs) cubsBadge(embroidery);
-  else dodgersScript(embroidery, '#214383');
-  backName(parts, cubs);
+  dodgersScript(embroidery, '#214383');
+  backName(parts);
   return fabric(parts, (x, y, z) => {
     const shadow = .18 * smoothstep(y, .69, .83) + .24 * (1 - smoothstep(y, .18, .32));
     const fold = .04 * cos(22 * x + 4 * y) * smoothstep(Math.abs(x), .35, .64);
@@ -244,28 +190,9 @@ function jerseyMesh(cubs) {
   });
 }
 
-function cubsBadge(embroider) {
-  function badge(shape, color, lift) {
-    embroider(shape.scale(1.22, 1.22, 1), color, lift, .39, .547);
-  }
-  badge(new THREE.RingGeometry(0, .135, 64, 10), navy, .004);
-  badge(new THREE.RingGeometry(0, .104, 64, 8), white, .007);
-  badge(letterC(.047, .087, .58), red, .01);
-  for (const [offset, rows] of [
-    [-4, ['101', '101', '101', '101', '111']],
-    [0, ['110', '101', '110', '101', '110']],
-    [4, ['111', '100', '111', '001', '111']],
-  ]) {
-    rows.forEach((row, j) => [...row].forEach((pixel, i) => {
-      if (pixel === '1') badge(new THREE.PlaneGeometry(.012, .010)
-        .translate(.024 + .011 * (offset + i - 1), .009 * (2 - j), 0), red, .012);
-    }));
-  }
-}
-
 // Each pair of digits encodes a point on a 4 × 6 lettering grid.
 // Wrap the strokes around the shirt and arch the baseline across the back.
-function backName(parts, cubs) {
+function backName(parts) {
   const letters = {
     H: ['0600', '4640', '0343'],
     A: ['002640', '1232'],
@@ -289,23 +216,19 @@ function backName(parts, cubs) {
             return panel(y, PI + Math.asin(x / radii(y)[0]), lift);
           });
         }
-        if (cubs) pen(.037, .006, red);
         pen(.024, .011, navy);
       }
     }
   }
 }
 
-// The free paws hang close to the short sleeves. Only the Cubs right
-// wrist bends forward to grip the rim of the cap at chest height.
-function standingPaws(cubs, name) {
+// The free paws hang close to the short sleeves.
+function standingPaws(name) {
   const arms = new THREE.Group();
-  const grip = name === 'capGrip';
-  const sides = grip ? [-1] : name === 'standingPaws' ? [1] : [-1, 1];
+  const sides = [-1, 1];
   for (const side of sides) {
-    const start = new THREE.Vector3(.66 * side, .724, grip ? .236 : .19);
-    const end = grip ? new THREE.Vector3(-.466, -.204, -.146).add(carryCenter)
-      : new THREE.Vector3(.772 * side, .587, .25);
+    const start = new THREE.Vector3(.66 * side, .724, .19);
+    const end = new THREE.Vector3(.772 * side, .587, .25);
     const axis = end.clone().sub(start);
     const length = axis.length();
     const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis.normalize());
@@ -313,13 +236,11 @@ function standingPaws(cubs, name) {
       const r = .113 - .023 * u;
       return [r * sin(a), u * length, r * cos(a)];
     }).applyQuaternion(q).translate(...start);
-    const sleeveColor = (triangle) => Math.floor(triangle / 64) % 7 === 4 ? stripe : white;
-    arms.add(outlined(sleeve, cubs ? sleeveColor : white, .016));
+    arms.add(outlined(sleeve, white, .016));
     const cuff = samples(24, (u) => new THREE.Vector3(.09 * sin(tau * u), 0, .09 * cos(tau * u))
       .applyQuaternion(q).add(end).toArray());
     arms.add(piping(cuff, .009, true, '#ae9c95'));
-    const tip = grip ? new THREE.Vector3(-.405, -.146, .03).add(carryCenter)
-      : new THREE.Vector3(.786 * side, .535, .268);
+    const tip = new THREE.Vector3(.786 * side, .535, .268);
     mitten(arms, end.toArray(), tip.toArray(), .074, white, .016);
   }
   const pose = fabric(arms, (x, y, z) => .81 + .18 * cos(7 * (y - .76)) - .08 * x);
@@ -327,26 +248,16 @@ function standingPaws(cubs, name) {
   return pose;
 }
 
-for (const id of ['mlb-cubs', 'mlb-dodgers']) {
-  const cubs = id === 'mlb-cubs';
-  const head = cubs ? null : new THREE.Group();
-  const body = new THREE.Group();
-  const cap = baseballCap(cubs);
-  // Pose meshes follow the head rigidly. Keep the gripping arm with the
-  // prop so its wrist stays at the rim when the head turns.
-  if (cubs) cap.add(standingPaws(true, 'capGrip'));
-  (head ?? body).add(cap);
-  const jersey = jerseyMesh(cubs);
-  jersey.name = 'jersey';
-  body.add(jersey);
-  for (const [name, color] of [['sleeves', white], ['boots', navy]]) {
-    const swatch = mesh(new THREE.BoxGeometry(.01, .01, .01), color);
-    swatch.name = name;
-    if (name === 'sleeves') {
-      swatch.add(standingPaws(cubs, 'emptyPaws'));
-      if (cubs) swatch.add(standingPaws(true, 'standingPaws'));
-    }
-    body.add(swatch);
-  }
-  await save(id, head, body, fabricExporter());
+const head = new THREE.Group();
+const body = new THREE.Group();
+head.add(baseballCap());
+const jersey = jerseyMesh();
+jersey.name = 'jersey';
+body.add(jersey);
+for (const [name, color] of [['sleeves', white], ['boots', navy]]) {
+  const swatch = mesh(new THREE.BoxGeometry(.01, .01, .01), color);
+  swatch.name = name;
+  if (name === 'sleeves') swatch.add(standingPaws('emptyPaws'));
+  body.add(swatch);
 }
+await save('mlb-dodgers', head, body, fabricExporter());

@@ -153,22 +153,6 @@
       "publishedAt": "2026-12-19"
     },
     {
-      "id": "mlb-cubs",
-      "name": "MLB 小熊队棒球衣",
-      "version": 1,
-      "rigVersion": 1,
-      "thumbnail": true,
-      "sha256": "6f846fca7d7a88fbf73931b103e1b60a2233452e120ed0d7ed609ec78237ef45",
-      "bytes": 3466324,
-      "author": "桌宠原作者",
-      "tags": [
-        "棒球",
-        "MLB",
-        "小熊队"
-      ],
-      "publishedAt": "2026-12-22"
-    },
-    {
       "id": "mlb-dodgers",
       "name": "MLB 道奇队棒球衣",
       "version": 1,
