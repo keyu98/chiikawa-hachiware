@@ -9,6 +9,7 @@ import { digest, validateModel } from './outfit-submission.mjs';
 
 const [file, output] = process.argv.slice(2);
 const market = JSON.parse(await readFile('market.json'));
+const guangdong = market.official.find((item) => item.id === 'guangdong');
 const maid = market.official.find((item) => item.id === 'halloween-maid');
 const bytes = await readFile(file ?? `public/outfits/${maid.id}-${maid.version}.glb`);
 const { expression } = await validateModel(bytes);
@@ -32,7 +33,7 @@ try {
   if (output) await page.exposeFunction('capture', (name, png) =>
     writeFile(join(output, name + '.png'), Buffer.from(png, 'base64')));
   await page.goto(new URL('motion.html', server.resolvedUrls.local[0]).href);
-  const results = await page.evaluate(async ({ expression, sha256, checkMaid }) => {
+  const results = await page.evaluate(async ({ expression, sha256, checkMaid, training }) => {
     const { KuroCatEngine3D } = await import('/vendor/kurocat/src/catEngine3d.ts');
     const { HACHIWARE } = await import('/vendor/kurocat/src/catSkins.ts');
     const { HACHIWARE_EXPRESSIONS } = await import('/vendor/kurocat/src/hachiwareFace.ts');
@@ -54,13 +55,53 @@ try {
     function advance(frames) {
       for (let i = 0; i < frames; i++) engine.update(1 / 60);
       model.root.updateMatrixWorld(true);
-      if (expression && (model.palette.uExpression.value !== HACHIWARE_EXPRESSIONS[expression] ||
+      if (!outfit.performance?.cycles && expression && (model.palette.uExpression.value !== HACHIWARE_EXPRESSIONS[expression] ||
           model.palette.uFocusTongue.value !== 0)) throw Error('装扮表情被动作覆盖');
     }
     async function capture(name) {
       if (!window.capture) return;
       engine.renderer.render(engine.scene, engine.camera);
       await window.capture(name, engine.renderer.domElement.toDataURL().split(',')[1]);
+    }
+    function checkStrike(impact) {
+      const posed = model.palette.uExpression.value === HACHIWARE_EXPRESSIONS.custom;
+      if (posed !== impact) throw Error('击桩与表情不同步');
+      if (model.palette.uOutfitOffset.value.toArray().join() !== (impact ? '0,13,0,10' : '0,0,0,0'))
+        throw Error('五官偏移未随表情切换');
+    }
+    if (training) {
+      if (!engine.hasHachiwareOutfitAction || !outfit.performance?.hasAction) throw Error('缺失装扮动作或五官偏移');
+      const weight = (mesh, pose) => mesh.morphTargetInfluences[mesh.morphTargetDictionary[pose]];
+      engine.setKeyboardHidden(true);
+      advance(60);
+      checkStrike(false);
+      await capture('rest');
+      advance(229);
+      if (weight(outfit.standingPaws, 'drawLeft') < .95) throw Error('未自动收拳');
+      checkStrike(false);
+      await capture('draw-left');
+      advance(13);
+      checkStrike(true);
+      if (weight(outfit.heldProp, 'impactLeft') < .9) throw Error('左击未带动木桩');
+      await capture('impact-left');
+      advance(28);
+      checkStrike(false);
+      await capture('draw-right');
+      advance(12);
+      checkStrike(true);
+      if (weight(outfit.heldProp, 'impactRight') < .9) throw Error('右击未带动木桩');
+      await capture('impact-right');
+      advance(20);
+      checkStrike(false);
+      engine.playHachiwareOutfitAction();
+      advance(32);
+      checkStrike(true);
+      engine.setHachiwareHeldPropsHidden(true);
+      advance(1);
+      checkStrike(false);
+      if (weight(outfit.heldProp, 'impactLeft') !== 0) throw Error('中断未复位');
+      engine.setHachiwareHeldPropsHidden(false);
+      advance(2);
     }
     // Measure in bone-local space to ignore the pet's own movement.
     function sample(seated) {
@@ -89,6 +130,8 @@ try {
       const yaw = [];
       const directions = [['left', .04, .05], ['right', .96, .95], ['up', .96, .05], ['down', .04, .95]];
       for (const [dir, x, y] of directions) {
+        // Compare the same resting prop shape across different head turns.
+        if (training) outfit.performance.reset();
         engine.onWindowCursor(x, y, false);
         engine.onGlobalMouseMove(x, y);
         advance(70);
@@ -117,6 +160,7 @@ try {
     advance(65);
     engine.onKeyDown(71);
     advance(10);
+    if (training) checkStrike(false);
     if (outfit.heldProp?.visible) throw Error('打字时手持物仍可见');
     await capture('typing');
     engine.onKeyUp(71);
@@ -136,17 +180,18 @@ try {
     if (custom) {
       engine.petHead(0, .36);
       advance(9);
+      if (training) checkStrike(false);
       await capture('pat');
       model.poseFace('privacy', 1, 0, 0, 0, 0);
       if (model.palette.uFace.value.x !== 0) throw Error('隐私模式应闭眼');
       await capture('closed');
       model.setOutfit(null);
       model.poseFace('neutral', 1, 0, 0, 0, 0);
-      if (model.palette.uOutfitFace.value || model.palette.uExpression.value !== HACHIWARE_EXPRESSIONS.neutral)
+      if (model.palette.uOutfitOffset.value.lengthSq() || model.palette.uOutfitFace.value || model.palette.uExpression.value !== HACHIWARE_EXPRESSIONS.neutral)
         throw Error('卸装后未恢复原版表情');
     }
     return results;
-  }, { expression, sha256, checkMaid: sha256 === maid.sha256 });
+  }, { expression, sha256, checkMaid: sha256 === maid.sha256, training: sha256 === guangdong.sha256 });
   for (const result of results) {
     console.log(result);
     assert.ok(result.turn > .1);

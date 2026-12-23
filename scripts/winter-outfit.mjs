@@ -115,9 +115,10 @@ export async function save(id, head, body, exporter) {
       seated.setXYZ(i, p.getX(i) * (1 + .23 * hip + .055 * cheek),
         y - .115 * hip + .055 * cheek, p.getZ(i) * (1 + .12 * hip + .06 * cheek) - .058 * hip);
     }
-    part.geometry.morphAttributes.position = [seated];
+    // Keep any named outfit action targets alongside the desk pose.
+    seated.name = 'seated';
+    (part.geometry.morphAttributes.position ??= []).push(seated);
     part.updateMorphTargets();
-    part.morphTargetDictionary = { seated: 0 };
   });
   globalThis.FileReader = class {
     async readAsArrayBuffer(blob) {

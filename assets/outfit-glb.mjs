@@ -1,5 +1,34 @@
 export const MAX_MODEL_BYTES = 4 * 1024 * 1024;
 
+// Submission checks run without the engine submodule. Keep these bounds in
+// sync with OutfitPerformance, which also guards locally installed models.
+function checkPerformance(config, expression, model, body) {
+  if (config === undefined) return;
+  if (!config || typeof config !== 'object' || Array.isArray(config)) throw new Error('装扮表情配置无效');
+  for (const pair of [config.offset, config.eyeOffset]) {
+    if (pair !== undefined && !(Array.isArray(pair) && pair.length === 2 &&
+        pair.every((n) => Number.isFinite(n) && Math.abs(n) <= 64))) throw new Error('装扮表情偏移应为 ±64 以内的坐标对');
+  }
+  const steps = config.cycle;
+  if (steps === undefined) return;
+  const faces = ['auto', 'idleSmile', 'surprise', 'tearful', 'angry', 'halloween'];
+  if (expression === 'custom') faces.push('custom');
+  if (!Array.isArray(steps) || steps.length < 2 || steps.length > 24 ||
+      steps.some((step) => !faces.includes(step?.face) || !Number.isFinite(step.seconds) ||
+        step.seconds < .05 || step.seconds > 60)) throw new Error('表情轮换需要 2～24 步，每步须指定有效表情和 0.05～60 秒的时长');
+  const poses = steps.map((step) => step.pose).filter((pose) => pose !== undefined);
+  if (!poses.length) return;
+  const child = (node, name) => node?.children?.map((i) => model.nodes[i]).find((n) => n?.name === name);
+  const paws = child(child(body, 'sleeves'), 'standingPaws');
+  const prop = child(body, 'heldProp');
+  const names = (node) => model.meshes?.[node?.mesh]?.extras?.targetNames ?? [];
+  if (!paws || !prop || !names(paws).includes('seated') || steps[0].pose || steps.at(-1).pose ||
+      poses.some((name) => typeof name !== 'string' || !/^[a-zA-Z][a-zA-Z0-9_]{0,31}$/.test(name) ||
+        name === 'seated' || !(names(paws).includes(name) || names(prop).includes(name)))) {
+    throw new Error('专属动作首尾应为静止姿势，中间只可引用持物双爪或道具的非 seated 形变');
+  }
+}
+
 export function inspectOutfitGlb(bytes) {
   if (bytes.byteLength < 32 || bytes.byteLength > MAX_MODEL_BYTES) {
     throw new Error('GLB 文件必须小于或等于 4 MiB');
@@ -49,6 +78,8 @@ export function inspectOutfitGlb(bytes) {
   }
   const head = roots.find((index) => nodes[index].name === 'head');
   const expression = nodes[head]?.extras?.hachiwareExpression;
+  const body = roots.find((index) => nodes[index].name === 'body');
+  checkPerformance(nodes[head]?.extras?.hachiwarePerformance, expression, model, nodes[body]);
   if (expression === 'custom') {
     const swatches = (nodes[head].children ?? []).map((i) => nodes[i]).filter((node) => node?.name === 'faceAtlas');
     const parts = model.meshes?.[swatches[0]?.mesh]?.primitives;
@@ -77,8 +108,8 @@ export function inspectOutfitGlb(bytes) {
       const node = nodes[index];
       if (!node || visited.has(index)) throw new Error('模型节点树无效');
       visited.add(index);
-      if (index !== head && node.extras?.hachiwareExpression !== undefined) {
-        throw new Error('请将 hachiwareExpression 写入 head 根节点的 extras');
+      if (index !== head && (node.extras?.hachiwareExpression !== undefined || node.extras?.hachiwarePerformance !== undefined)) {
+        throw new Error('请将 hachiwareExpression 和 hachiwarePerformance 写入 head 根节点的 extras');
       }
       for (const child of node.children ?? []) stack.push(child);
       if (node.mesh === undefined) continue;

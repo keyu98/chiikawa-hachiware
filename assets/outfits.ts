@@ -27,6 +27,7 @@ const peekEdgeTools = document.querySelector<HTMLElement>('#peek-edge-tools')!;
 const peekEdgeButtons = [...peekEdgeTools.querySelectorAll<HTMLButtonElement>('[data-edge]')];
 const peekCanvas = document.querySelector<HTMLCanvasElement>('#outfit-peek-canvas')!;
 const peekPaws = document.querySelector<HTMLElement>('#outfit-peek-paws')!;
+const actionButton = document.querySelector<HTMLButtonElement>('#outfit-action')!;
 const patButton = document.querySelector<HTMLButtonElement>('#pat-btn')!;
 const hideHeldButton = document.querySelector<HTMLButtonElement>('#hide-held-props')!;
 const resetButton = document.querySelector<HTMLButtonElement>('#reset-view-btn')!;
@@ -210,6 +211,13 @@ for (const button of peekEdgeButtons) {
   button.addEventListener('click', () => setPeekEdge(button.dataset.edge as ScreenEdge));
 }
 
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+motionPreference.addEventListener('change', syncActionButton);
+function syncActionButton(): void {
+  actionButton.disabled = motionPreference.matches || typing || peeking || hideHeldButton.getAttribute('aria-pressed') === 'true';
+  actionButton.title = motionPreference.matches ? '已开启减少动态效果' : '站立并显示手持物时可演示';
+}
+
 function setPose(next: 'stand' | 'type' | 'peek'): void {
   typing = next === 'type';
   peeking = next === 'peek';
@@ -223,6 +231,7 @@ function setPose(next: 'stand' | 'type' | 'peek'): void {
   }
   peekEdgeTools.hidden = !peeking;
   patButton.disabled = peeking;
+  syncActionButton();
   engine?.setKeyboardHidden(!typing);
   engine?.setHachiwareDeskPropsHidden(true);
   for (const button of poseButtons) {
@@ -280,7 +289,7 @@ async function selectOutfit(option: OfficialOutfit): Promise<void> {
   const seq = ++loadSeq;
   selected = option;
   delete stage.dataset.loadedOutfit;
-  hideHeldButton.hidden = true;
+  hideHeldButton.hidden = actionButton.hidden = true;
   updateSelectionUi();
   const url = new URL(location.href);
   if (option.id === CLASSIC.id || option.id === LOCAL_ID) url.searchParams.delete('outfit');
@@ -303,6 +312,8 @@ async function selectOutfit(option: OfficialOutfit): Promise<void> {
     if (seq !== loadSeq) return;
     stage.dataset.loadedOutfit = option.id;
     hideHeldButton.hidden = !engine.hasHachiwareHeldProp;
+    actionButton.hidden = !engine.hasHachiwareOutfitAction;
+    syncActionButton();
     loadingOverlay.hidden = true;
     status.textContent = poseHint();
   } catch (error) {
@@ -323,7 +334,7 @@ async function previewLocal(file: File): Promise<void> {
   engine.setHachiwareOutfit('classic');
   selected = CLASSIC;
   delete stage.dataset.loadedOutfit;
-  hideHeldButton.hidden = true;
+  hideHeldButton.hidden = actionButton.hidden = true;
   updateSelectionUi();
   showLoading('正在读取本地文件…');
   try {
@@ -380,7 +391,9 @@ hideHeldButton.addEventListener('click', () => {
   const hidden = hideHeldButton.getAttribute('aria-pressed') !== 'true';
   engine?.setHachiwareHeldPropsHidden(hidden);
   hideHeldButton.setAttribute('aria-pressed', String(hidden));
+  syncActionButton();
 });
+actionButton.addEventListener('click', () => engine?.playHachiwareOutfitAction());
 resetButton.addEventListener('click', () => engine?.resetOrbit());
 
 let rubTimer = 0;

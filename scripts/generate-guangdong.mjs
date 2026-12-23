@@ -83,7 +83,7 @@ function collar() {
 function dummy() {
   const parts = new THREE.Group();
   const wood = '#ba573c', grain = '#843a2b';
-  const trunk = shell(40, 160, (u, a) => {
+  const trunk = shell(32, 128, (u, a) => {
     const bevel = Math.max(0, .045 - .91 * Math.min(u, 1 - u));
     const r = .18 + sqrt(.045 ** 2 - bevel ** 2) + .002 * cos(32 * a);
     return [r * sin(a), .91 * u, r * cos(a)];
@@ -113,11 +113,12 @@ function dummy() {
       .translate(0, (length + .18) / 2, 0).rotateZ(-side * 1.41).translate(0, y, 0);
     parts.add(outlined(arm, '#ad5035', .012));
   }
+  parts.scale.y = .93;
   parts.rotation.x = .105;
   parts.position.set(-.156, .125, .814);
   const prop = bake(parts);
   prop.name = 'heldProp';
-  prop.userData.grips = [[-.475, .816, .903], [.334, .908, .92]];
+  prop.userData.grips = [[-.475, .776, .903], [.334, .855, .92]];
   return prop;
 }
 
@@ -168,17 +169,20 @@ async function expressionPng() {
         ctx.fill();
       }
       // Asymmetric brows, including the detached stitch on the left.
-      line('M147 48 Q155 34 165 49 T184 46', 8);
-      oval(197, 51, 5, 6, ink);
-      line('M310 31 Q312 48 330 36 L339 40', 8);
+      line('M147 35 Q155 21 165 36 T184 33', 8);
+      oval(197, 38, 5, 6, ink);
+      line('M310 20 Q312 37 330 25 L339 29', 8);
+      ctx.save();
+      ctx.translate(0, 7);
       line('M221 156 C227 174 255 174 256 150 C255 175 286 174 292 156', 10);
       line('M246 188 Q256 195 266 188', 8);
+      ctx.restore();
       for (const side of [-1, 1]) {
         const x = 256 + side * 177;
-        oval(x, 146, 47, 39, '#ffb0b4');
+        oval(x, 155, 47, 39, '#ffb0b4');
         for (let i = 0; i < 4; i++) {
           const dx = x + (i - 1.5) * 18;
-          line('M' + (dx - 5) + ' 159 l10 -26', 8);
+          line('M' + (dx - 5) + ' 168 l10 -26', 8);
         }
         const cx = 256 + side * 92;
         oval(cx, 352, 36, 35, ink);
@@ -193,6 +197,40 @@ async function expressionPng() {
   }
 }
 
+// Keep the shoulder sewn into the tunic while the cuff and paw move as one.
+// Impact tips the post about its foot. Both grips follow the same rotation.
+function trainingPoses(prop, pair) {
+  const pivot = new THREE.Vector3(-.156, .125, .814);
+  const point = new THREE.Vector3();
+  for (const part of [pair, prop]) {
+    const source = part.geometry.attributes.position;
+    const targets = [];
+    const add = (name, deform) => {
+      const target = source.clone();
+      target.name = name;
+      for (let i = 0; i < source.count; i++) {
+        point.fromBufferAttribute(source, i);
+        const reach = part === prop ? 1 : smoothstep(point.z, .32, .76);
+        const next = deform(point.clone());
+        point.lerp(next, reach);
+        target.setXYZ(i, point.x, point.y, point.z);
+      }
+      targets.push(target);
+    };
+    for (const [side, hand] of [[-1, 'Left'], [1, 'Right']]) {
+      const pull = new THREE.Vector3(.204 * side, .055, -.113);
+      const axis = new THREE.Vector3(0, 0, 1);
+      if (part === pair) add('draw' + hand, (p) => {
+        if (side * p.x > 0) p.add(pull);
+        return p;
+      });
+      add('impact' + hand, (p) => p.sub(pivot).applyAxisAngle(axis, side * .083).add(pivot));
+    }
+    part.geometry.morphAttributes.position = targets;
+    part.updateMorphTargets();
+  }
+}
+
 const exporter = fabricExporter();
 const head = new THREE.Group();
 head.add(collar());
@@ -200,6 +238,21 @@ attachFace(head, exporter, await expressionPng());
 const body = new THREE.Group();
 const prop = dummy();
 const sleeves = dressSleeves(paws(prop.userData.grips), paws());
+trainingPoses(prop, sleeves.getObjectByName('standingPaws'));
+head.userData.hachiwarePerformance = {
+  offset: [0, 13], eyeOffset: [0, 10],
+  cycle: [
+    { seconds: 4.5, face: 'auto' },
+    { seconds: .32, face: 'auto', pose: 'drawLeft' },
+    { seconds: .12, face: 'auto' },
+    { seconds: .09, face: 'custom', pose: 'impactLeft' },
+    { seconds: .23, face: 'custom' },
+    { seconds: .24, face: 'auto', pose: 'drawRight' },
+    { seconds: .11, face: 'auto' },
+    { seconds: .09, face: 'custom', pose: 'impactRight' },
+    { seconds: .25, face: 'custom' },
+  ],
+};
 const boots = mesh(new THREE.BoxGeometry(.01, .01, .01), pants);
 boots.name = 'boots';
 body.add(jacket(), sleeves, boots, prop);

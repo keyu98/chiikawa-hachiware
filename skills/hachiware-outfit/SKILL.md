@@ -49,6 +49,23 @@ node scripts/verify-outfit-motion.mjs ./pin.glb .outfit-preview/pin
 
 正式装扮可调用 `scripts/outfit-face.mjs` 的 `attachFace(head, exporter, pngBytes)`，导出时使用同一个 exporter 并保留 UV。对应 GLB 的 `head.extras.hachiwareExpression` 为 `custom`，`head` 下直接放一个叫 `faceAtlas` 的叶网格，只有一个图元，无光照材质的基础颜色贴图为上述内嵌 PNG。引擎读取材质后移除样本网格。旧版会忽略自定义表情，把样本放在头内可避免露出。实例见 `scripts/generate-guangdong.mjs`。
 
+## 调整五官、轮换表情和演示动作
+
+在 `head.userData.hachiwarePerformance` 设置下列可选项。未设置 `cycle` 时仍使用固定的 `hachiwareExpression`。下面的例子让站立时的表情每隔 4 秒切到装扮自带的表情，1 秒后恢复。
+
+```js
+head.userData.hachiwarePerformance = {
+  offset: [0, 13],
+  eyeOffset: [0, 10],
+  cycle: [{ seconds: 4, face: 'auto' }, { seconds: 1, face: 'custom' }],
+};
+```
+
+- `offset` 移动整张装扮脸，`eyeOffset` 额外移动双眼，闭眼时仍对齐。按 512 设计尺寸计，正值向右、向下，各轴范围为 −64 到 64。`auto` 使用原来的动作表情和位置。
+- `cycle` 依次循环 2～24 步。每步的 `seconds` 为 0.05～60，`face` 可用 `auto`、已有装扮预设或 `custom`（需要内嵌双层贴图）。只换表情时无需持物。
+- 如需动作，在中间步骤用 `pose` 指定 `body/sleeves/standingPaws` 或 `body/heldProp` 的命名形变，双爪和手持物都需要存在。名称以英文字母开头，后接英文、数字或下划线，总长不超过 32，保留 `seated` 给坐姿。每步开始时切换表情，网格在该步时长内平滑过渡到目标。省略 `pose` 回到原形。首尾不填 `pose`，首步设定等待时间，试穿页「演示动作」会跳过这段等待。
+- 参考 `scripts/generate-guangdong.mjs` 的左右收拳与击桩。测试自动播放、手动重播、打字、摸头、探头、隐藏手持物和换装中断。开启系统「减少动态效果」时不播放轮换或动作。
+
 ## 需要投稿时
 
 准备 UTF-8 JSON，填写 `id`（`community-` 开头，小写字母、数字和单连字符分段，共 ≤ 48 字符）、`version`（从 1 开始，更新取已合并最高版加一）、`name`（≤ 48）、`author`（公开署名 ≤ 64）、`tags`（最多 8 个不重复标签，每个 ≤ 24）、`assetSource`（具体素材来源）、`license`（实际取得的公开分发授权）。后两项每项 ≤ 320 字符。来源或授权不清时向用户核实。原图与私密信息留在本地。
