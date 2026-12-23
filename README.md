@@ -32,6 +32,18 @@ node scripts/render-feature-images.mjs
 
 `market.json` 的 `official` 列表记录桌宠原作者的装扮。GLB 和预览 PNG 与目录一起发布到 `outfits/`。每个条目使用稳定的小写 ID，`classic` 保留给客户端的原版外观。更新模型时递增版本并写入对应的文件大小与 SHA-256。`rigVersion: 1` 对应第一版小八挂点，支持 GLB 根节点 `head` 和 `body`，身体网格可提供 `seated` 形变与名为 `sleeves`（前爪）或 `boots`（后脚）的无光照材质网格。开启 `thumbnail` 后，客户端读取与 GLB 同名的 PNG。可选的 `holidayDates` 以本地日期的月、日为一组，供已下载的装扮自动换装。
 
+### 官方装扮专属台词包
+
+官方装扮的专属台词放在独立的 `public/outfits/speech/<id>-<台词版本>.json`（例如 `guangdong-1.json`），**不内嵌进 GLB，也不写进 `market.json` 或主目录 `outfits/index.json`**。文件名中的台词版本独立于模型版本：只改台词时递增台词版本即可，无需修改 GLB 或重传模型。
+
+`node scripts/publish-market.mjs` 会校验台词包（大小上限 64 KiB、字段与权重合法性），按每个装扮最高的台词版本生成独立清单 `outfits/speech/index.json`（`schemaVersion: 1`，`packs` 记录各装扮的 `version`、`sha256`、`bytes`）并把台词包写到 `outfits/speech/<id>-<台词版本>.json`。支持该功能的桌宠会在下载/更新装扮时一并下载并校验台词包，也会为此前已安装、缺少本地台词缓存的装扮补下载缓存；主目录 schema 保持不变，旧版客户端不受影响。
+
+台词包顶层为 `{ "schemaVersion": 1, "scenes": [...] }`，场景字段复用桌宠 `SpeechSceneDef`：`scene`、`priority`（0～1000 整数）、`cooldownSec`、`lines`（`{ "text": "...", "weight"?: 1 }`，文本 ≤120 字符并支持 `{fish}`、`{holiday}` 等请求变量占位符）、可选 `durationSec`（0.5～30 秒）和可选 `condition`。JSON 里的 `condition` 用键值对象表示变量相等判断，例如 `{ "rarity": "稀有" }` 对应 `vars.rarity === '稀有'`（最多 8 个键，值为字符串、有限数值或布尔值）。示例见 `public/outfits/speech/guangdong-1.json`。
+
+台词包只覆盖其中列出的场景，未列出的场景继续使用内置文案；切换装扮或切到原版会卸载覆盖并恢复内置台词。仍受「小八台词气泡」总开关与仅小八外观生效的规则约束。若台词文件下载失败、SHA-256 不符、JSON 损坏或 `schemaVersion` 不受当前客户端支持，客户端会安全回退到内置台词，不影响模型穿戴。
+
+运行 `npm run test:speech` 可执行台词包校验与发布测试。
+
 准备子模块依赖后，可运行 `node scripts/generate-raincoat.mjs` 和 `node scripts/generate-christmas.mjs` 重出对应模型和目录条目。已发布的资源应使用新版本号。预览图使用 `node scripts/render-outfit-thumbnails.mjs` 从桌面端 3D 引擎实渲染生成（含 `classic.png` 原版，统一 420×440 透明背景、无键盘站姿和相同相机比例），只更新预览图时无需递增模型版本号。
 
 ### 圣诞装扮

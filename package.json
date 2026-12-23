@@ -1,6 +1,9 @@
 {
   "name": "chiikawa-hachiware",
   "private": true,
+  "scripts": {
+    "test:speech": "node --test scripts/speech-pack.test.mjs"
+  },
   "dependencies": {
     "gltf-validator": "2.0.0-dev.3.10"
   },

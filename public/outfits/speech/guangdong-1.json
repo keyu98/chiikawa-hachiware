@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "scenes": [
+    {
+      "scene": "fishCatch",
+      "priority": 20,
+      "cooldownSec": 8,
+      "durationSec": 3,
+      "lines": [
+        { "text": "小试身手！{fish}到手！", "weight": 3 },
+        { "text": "拳影一出，{fish}跑不掉！", "weight": 2 },
+        { "text": "好耶！钓到{fish}，这招练成了！", "weight": 1 }
+      ]
+    },
+    {
+      "scene": "fishCatchRare",
+      "priority": 26,
+      "cooldownSec": 10,
+      "durationSec": 3.2,
+      "condition": { "rarity": "稀有" },
+      "lines": [
+        { "text": "大事件！稀有{fish}！一定不能放弃！！" }
+      ]
+    },
+    {
+      "scene": "idle",
+      "priority": 5,
+      "cooldownSec": 120,
+      "lines": [
+        { "text": "木人桩旁歇一口气…" },
+        { "text": "桩步站稳，出拳才有力气！" },
+        { "text": "今日也要好好练功呀！" }
+      ]
+    },
+    {
+      "scene": "sleep",
+      "priority": 30,
+      "cooldownSec": 240,
+      "lines": [
+        { "text": "练完功了…收桩睡觉…" },
+        { "text": "好困啊…明天再练…" }
+      ]
+    }
+  ]
+}

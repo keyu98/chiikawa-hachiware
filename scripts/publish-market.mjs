@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { checkText, digest, readSubmission, validTags } from './outfit-submission.mjs';
+import { MAX_SPEECH_BYTES, parseSpeechPackBytes, speechPackFileName, validSpeechOutfitId } from './speech-pack.mjs';
 
 const [output, targetsFile] = process.argv.slice(2);
 if (!output || !targetsFile) throw new Error('用法：node scripts/publish-market.mjs dist/outfits thumbnail-targets.json');
@@ -50,11 +51,43 @@ for (const id of ids) {
   if (current) entries.push(current);
 }
 
+const speechSource = join('public/outfits', 'speech');
+const speechOutput = join(output, 'speech');
+await rm(speechOutput, { recursive: true, force: true });
+await mkdir(speechOutput, { recursive: true });
+const officialIds = new Set(entries.map((entry) => entry.id));
+const speechCandidates = new Map();
+for (const file of await readdir(speechSource).catch((error) => {
+  if (error.code === 'ENOENT') return [];
+  throw error;
+})) {
+  const match = /^([a-z0-9-]+)-([1-9][0-9]*)\.json$/.exec(file);
+  if (!match || !validSpeechOutfitId(match[1]) || !officialIds.has(match[1])) {
+    throw new Error(`台词包文件名或对应装扮无效：${file}`);
+  }
+  const version = Number(match[2]);
+  const id = match[1];
+  if (version > 0xffffffff) throw new Error(`台词包版本号超出范围：${file}`);
+  if (!speechCandidates.has(id) || speechCandidates.get(id).version < version) {
+    speechCandidates.set(id, { id, version, file });
+  }
+}
+const speechPacks = {};
+for (const id of [...speechCandidates.keys()].sort()) {
+  const { version, file } = speechCandidates.get(id);
+  const bytes = await readFile(join(speechSource, file));
+  if (bytes.length > MAX_SPEECH_BYTES) throw new Error(`台词包文件过大：${file}`);
+  parseSpeechPackBytes(bytes);
+  await writeFile(join(speechOutput, file), bytes);
+  speechPacks[id] = { version, sha256: digest(bytes), bytes: bytes.length };
+}
+
 entries.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.id.localeCompare(b.id));
 const catalog = JSON.stringify({ schemaVersion: 2, outfits: entries }) + '\n';
 if (entries.length > 500 || Buffer.byteLength(catalog) > 512 * 1024) throw new Error('装扮目录超出 500 条或 512 KiB');
 await Promise.all([
   writeFile(join(output, 'index.json'), catalog),
+  writeFile(join(speechOutput, 'index.json'), JSON.stringify({ schemaVersion: 1, packs: speechPacks }) + '\n'),
   writeFile(targetsFile, JSON.stringify(targets)),
 ]);
-console.log(`目录已生成：${entries.length} 套`);
+console.log(`目录已生成：${entries.length} 套，${Object.keys(speechPacks).length} 个专属台词包`);
