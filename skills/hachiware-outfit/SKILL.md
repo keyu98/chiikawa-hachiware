@@ -29,10 +29,25 @@ node scripts/verify-outfit-motion.mjs ./pin.glb .outfit-preview/motion
 
 - rigVersion 1，+Z 朝前、+Y 朝上。场景直接子节点为 `head` 和/或 `body`，每个挂点只出现一次且含网格。头饰以头骨为原点（站姿模型 Y=1.26），衣服用模型坐标。`body` 网格可带 `seated` 形变。用无光照网格 `sleeves`、`boots` 给前爪、后脚提供材质。
 - 引擎按站姿模型空间的 Y 范围决定每个网格如何跟随头颈。套装里的硬领、领结和描边一起导出成独立网格，最低点 ≥ 0.54 且最高点 ≥ 0.78，避免与裙摆一起 `bake`。只有围巾时，整个衣身范围最低点 ≥ 0.40 且最高点 ≥ 0.94 也会整体随动。其余衣片在 Y ≤ 0.62 时跟随躯干，Y ≥ 0.94 时跟随头部，中间平滑过渡。跨肩腰的背带跟衣身一起变形，贴在裙摆上的图案尽量放在躯干区。按坐姿身体宽度给衣片两侧留余量。
-- 需要独立隐藏的手持物合成一个 `body` 下的 `heldProp` 网格，把手、衣服和翅膀留在外面。参考 `scripts/generate-magical.mjs` 的法杖，网格整体位于 Y ≥ 0.54、最高点 ≥ 0.78，并用 `seated` 形变将道具收进身体。双爪抱物可参考 `scripts/generate-halloween-maid.mjs`，在该网格节点的 `extras.grips` 写入两个站姿模型坐标，按画面左爪、右爪排列，每个坐标为三个绝对值不超过 2 的有限数。试穿时切换「隐藏手持物」，检查双爪复位、坐姿收起、站起恢复和换装后的显示状态。
+- 需要独立隐藏的手持物合成一个 `body` 下的 `heldProp` 网格，把手、衣服和翅膀留在外面。参考 `scripts/generate-magical.mjs` 的法杖，网格整体位于 Y ≥ 0.54、最高点 ≥ 0.78，并用 `seated` 形变将道具收进身体。双爪抱物可参考 `scripts/generate-halloween-maid.mjs`，在该网格节点的 `extras.grips` 写入两个站姿模型坐标，按画面左爪、右爪排列，每个坐标为三个绝对值不超过 2 的有限数。新版引擎会让带有效双爪握点的整个道具刚性随动，此时桩底可以低于 0.54。试穿时切换「隐藏手持物」，检查双爪复位、坐姿收起、站起恢复和换装后的显示状态。
 - 有专属站姿时，先对照该版本的正面插画确认袖口、爪尖和道具的遮挡关系。可用 `scripts/outfit-ink.mjs` 的 `dressSleeves` 在无变换的 `body/sleeves` 材质样本网格下放置 `standingPaws`（持物）和 `emptyPaws`（空手）。每个都是包含双爪的独立叶网格，使用模型坐标并带 `seated` 形变。保留原有打字动作，检查正侧面及隐藏道具时是否有重叠或悬空。
 - 可选表情写在 `head` 根节点的 `extras.hachiwareExpression`。用 Three.js 导出时设置 `head.userData.hachiwareExpression = 'halloween'`。可选 `idleSmile`、`surprise`、`tearful`、`angry`、`halloween`。发夹命令的最后一个参数可省略。仅有身体的装扮沿用默认表情。新版引擎在打字、用鼠标和其他互动时都保留装扮脸，仍可眨眼、移动视线，睡眠和隐私模式会闭眼。早期版本可能仅待机生效或忽略此字段。避免在脸前叠加第二套五官。
 - 单一内嵌缓冲区的 GLB 2.0 ≤ 4 MiB。只用三角网格，最多 256 个节点、160 个图元、160,000 个顶点。纹理限内嵌 PNG/JPEG，每边 ≤ 2048。只支持 `KHR_materials_unlit` 扩展，去掉骨骼和动画。
+
+## 自定义装扮表情
+
+新表情可随 GLB 一起发布。制作正方形 RGBA PNG（建议 1024×1024，最大 2048×2048）。以 512×512 为设计尺寸，导出 1024 时所有坐标乘二。分成上下两张 512×256 图层，分别从各自左上角起算，四周留透明空白。
+
+- 上层绘制眉毛、嘴、脸颊和其他固定图案，眼睛位置留空。中线 X=256，嘴部中心可从 (256,160) 开始调整。
+- 下层只画睁开的眼睛和高光。双眼中心为 (164,96)、(348,96)，对应整图 (164,352)、(348,352)。视线、眨眼及睡眠闭眼由引擎接管。
+- 用发夹快速试脸，最后一个参数传 PNG 文件路径。
+
+```sh
+node scripts/generate-accessory.mjs ./pin.glb star-pin "#ecab48" "#744913" 1 ./face.png
+node scripts/verify-outfit-motion.mjs ./pin.glb .outfit-preview/pin
+```
+
+正式装扮可调用 `scripts/outfit-face.mjs` 的 `attachFace(head, exporter, pngBytes)`，导出时使用同一个 exporter 并保留 UV。对应 GLB 的 `head.extras.hachiwareExpression` 为 `custom`，`head` 下直接放一个叫 `faceAtlas` 的叶网格，只有一个图元，无光照材质的基础颜色贴图为上述内嵌 PNG。引擎读取材质后移除样本网格。旧版会忽略自定义表情，把样本放在头内可避免露出。实例见 `scripts/generate-guangdong.mjs`。
 
 ## 需要投稿时
 

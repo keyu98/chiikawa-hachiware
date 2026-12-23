@@ -49,6 +49,23 @@ export function inspectOutfitGlb(bytes) {
   }
   const head = roots.find((index) => nodes[index].name === 'head');
   const expression = nodes[head]?.extras?.hachiwareExpression;
+  if (expression === 'custom') {
+    const swatches = (nodes[head].children ?? []).map((i) => nodes[i]).filter((node) => node?.name === 'faceAtlas');
+    const parts = model.meshes?.[swatches[0]?.mesh]?.primitives;
+    const material = model.materials?.[parts?.[0]?.material];
+    const texture = model.textures?.[material?.pbrMetallicRoughness?.baseColorTexture?.index];
+    const image = model.images?.[texture?.source];
+    const buffer = model.bufferViews?.[image?.bufferView];
+    const start = bin + 8 + (buffer?.byteOffset ?? 0);
+    if (swatches.length !== 1 || swatches[0].children?.length || parts?.length !== 1 ||
+        !material?.extensions?.KHR_materials_unlit || image?.mimeType !== 'image/png' ||
+        !buffer || !Number.isSafeInteger(start) || start < bin + 8 || buffer.byteLength < 26 ||
+        start + 26 > bytes.byteLength || view.getUint32(start) !== 0x89504e47 ||
+        !view.getUint32(start + 16) || view.getUint32(start + 16) !== view.getUint32(start + 20) || view.getUint32(start + 16) > 2048 ||
+        view.getUint8(start + 25) !== 6) {
+      throw new Error('custom 表情需要 head 下的 faceAtlas 无光照网格和内嵌 RGBA 正方形 PNG（最大 2048 像素）');
+    }
+  }
   const visited = new Set();
   let vertices = 0;
   let primitives = 0;

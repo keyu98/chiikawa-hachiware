@@ -47,6 +47,9 @@ try {
     await engine.loadHachiwareOutfit('local-preview', async () => (await fetch('/motion.glb')).arrayBuffer());
     const model = engine.hachiware;
     const outfit = model.activeOutfit;
+    const custom = expression === 'custom';
+    if (custom && (!outfit.faceAtlas || model.palette.uOutfitFace.value !== outfit.faceAtlas ||
+        outfit.head.getObjectByName('faceAtlas'))) throw Error('自定义表情贴图未绑定或材质样本仍可见');
     const results = [];
     function advance(frames) {
       for (let i = 0; i < frames; i++) engine.update(1 / 60);
@@ -61,9 +64,11 @@ try {
     }
     // Measure in bone-local space to ignore the pet's own movement.
     function sample(seated) {
-      if (!checkMaid) return [];
+      const checkGrip = !seated && outfit.grips && outfit.heldProp?.visible;
+      if (!checkMaid && !checkGrip) return [];
       const points = [];
-      const targets = [['neckline', model.head], ['skirt', model.root]];
+      const targets = checkMaid ? [['neckline', model.head], ['skirt', model.root]] : [];
+      if (checkGrip) targets.push(['heldProp', model.head]);
       for (const [name, anchor] of targets) {
         const mesh = outfit.body.getObjectByName(name);
         if (!mesh?.visible) throw Error('Missing or hidden outfit mesh: ' + name);
@@ -112,18 +117,41 @@ try {
     advance(65);
     engine.onKeyDown(71);
     advance(10);
+    if (outfit.heldProp?.visible) throw Error('打字时手持物仍可见');
     await capture('typing');
     engine.onKeyUp(71);
     engine.setKeyboardHidden(true);
     advance(75);
-    await capture('empty');
+    await capture('standing');
+    if (outfit.heldProp) {
+      if (!outfit.heldProp.visible) throw Error('站起后未恢复手持物');
+      engine.setHachiwareHeldPropsHidden(true);
+      advance(20);
+      if (outfit.heldProp.visible || outfit.standingPaws?.visible ||
+          (outfit.emptyPaws && !outfit.emptyPaws.visible)) throw Error('隐藏手持物未复位双爪');
+      await capture('empty');
+      engine.setHachiwareHeldPropsHidden(false);
+      advance(20);
+    }
+    if (custom) {
+      engine.petHead(0, .36);
+      advance(9);
+      await capture('pat');
+      model.poseFace('privacy', 1, 0, 0, 0, 0);
+      if (model.palette.uFace.value.x !== 0) throw Error('隐私模式应闭眼');
+      await capture('closed');
+      model.setOutfit(null);
+      model.poseFace('neutral', 1, 0, 0, 0, 0);
+      if (model.palette.uOutfitFace.value || model.palette.uExpression.value !== HACHIWARE_EXPRESSIONS.neutral)
+        throw Error('卸装后未恢复原版表情');
+    }
     return results;
   }, { expression, sha256, checkMaid: sha256 === maid.sha256 });
   for (const result of results) {
     console.log(result);
     assert.ok(result.turn > .1);
     assert.ok(result.pose === 'standing' ? result.seat < .01 : result.seat > .99);
-    if (sha256 === maid.sha256) {
+    if (sha256 === maid.sha256 || result.vertices) {
       assert.ok(result.vertices > 0 && result.drift < .001, '装扮相对挂点发生偏移');
     }
   }

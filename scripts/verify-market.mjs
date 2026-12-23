@@ -142,6 +142,7 @@ try {
     await page.getByRole('button', { name, exact: true }).click();
     assert.equal(await peekStage.getAttribute('data-peek-edge'), edge);
     assert.equal(new URL(page.url()).searchParams.get('peek'), edge);
+    if (capture) await peekStage.screenshot({ path: join(dirname(capture), 'peek-' + edge + '.png') });
     const drawn = await page.locator('#outfit-peek-canvas').evaluate((canvas) => {
       const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
       let opaque = 0;
@@ -182,13 +183,13 @@ try {
   await deepLink.locator('#outfit-peek-canvas').waitFor();
   await deepLink.close();
 
-  // Use the actual catalog to exercise the new prop and both previously published wands.
+  // Use the actual catalog to exercise all handheld props.
   await page.unroute('**/outfits/index.json');
   await page.evaluate(() => localStorage.removeItem('hachiware-market'));
   await page.goto(new URL('outfits.html?outfit=halloween-maid', base).href);
   const held = page.getByRole('button', { name: '隐藏手持物' });
   const stage = page.locator('#outfit-stage');
-  for (const id of ['halloween-maid', 'magical-charge', 'magical-power-up']) {
+  for (const id of ['halloween-maid', 'magical-charge', 'magical-power-up', 'guangdong']) {
     if (id !== 'halloween-maid') {
       await page.getByRole('searchbox').fill(market.outfits.find((item) => item.id === id).name);
       await page.locator(`[data-outfit="${id}"]`).click();
@@ -208,7 +209,7 @@ try {
   await page.locator('[data-loaded-outfit="classic"]').waitFor();
   assert.equal(await held.count(), 0);
   assert.deepEqual(errors, []);
-  console.log('300 条网页目录、分页、筛选、焦点、按需 GLB、快速切换、剪贴板、本地试穿/拖放、四边缘探头预览、目录缓存与三款手持物切换通过');
+  console.log('300 条网页目录、分页、筛选、焦点、按需 GLB、快速切换、剪贴板、本地试穿/拖放、四边缘探头预览、目录缓存与四款手持物切换通过');
 } finally {
   await browser?.close();
   await new Promise((resolve) => server.httpServer.close(resolve));
