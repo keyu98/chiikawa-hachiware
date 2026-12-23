@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "scenes": [
+    {
+      "scene": "fishCatch",
+      "priority": 20,
+      "cooldownSec": 8,
+      "durationSec": 3,
+      "lines": [
+        { "text": "小试身手！{fish}到手！", "weight": 3 },
+        { "text": "拳影一出，{fish}跑不掉！", "weight": 2 },
+        { "text": "好耶！钓到{fish}，这招练成了！", "weight": 1 }
+      ]
+    },
+    {
+      "scene": "fishCatchRare",
+      "priority": 26,
+      "cooldownSec": 10,
+      "durationSec": 3.2,
+      "condition": { "rarity": "稀有" },
+      "lines": [
+        { "text": "大事件！稀有{fish}！一定不能放弃！！", "weight": 2 },
+        { "text": "连木人桩都拦不住的{fish}，被我拿下啦！", "weight": 1 }
+      ]
+    },
+    {
+      "scene": "holiday",
+      "priority": 28,
+      "cooldownSec": 3600,
+      "durationSec": 3.4,
+      "lines": [
+        { "text": "{holiday}到啦！给你露两手助助兴！", "weight": 2 },
+        { "text": "{holiday}快乐！今天也得闲饮茶、好好庆祝！", "weight": 1 },
+        { "text": "大事件！{holiday}！木人桩也要过节！", "weight": 1 }
+      ]
+    },
+    {
+      "scene": "sleep",
+      "priority": 30,
+      "cooldownSec": 240,
+      "durationSec": 2.8,
+      "lines": [
+        { "text": "练完功了…收桩睡觉…" },
+        { "text": "好困啊…明天再练…" },
+        { "text": "木人桩替我守夜…晚安…" }
+      ]
+    },
+    {
+      "scene": "idle",
+      "priority": 5,
+      "cooldownSec": 120,
+      "durationSec": 2.8,
+      "lines": [
+        { "text": "木人桩旁歇一口气…" },
+        { "text": "桩步站稳，出拳才有力气！" },
+        { "text": "今日也要好好练功呀！" },
+        { "text": "得闲饮杯茶，再继续练～" }
+      ]
+    },
+    {
+      "scene": "pat",
+      "priority": 16,
+      "cooldownSec": 30,
+      "durationSec": 2.8,
+      "lines": [
+        { "text": "嘿嘿，摸头归摸头，桩步不能乱～" },
+        { "text": "哇，好舒服…再拍两下也没关系！" },
+        { "text": "手法不错嘛！换我教你两招？" }
+      ]
+    },
+    {
+      "scene": "wake",
+      "priority": 12,
+      "cooldownSec": 180,
+      "durationSec": 2.8,
+      "lines": [
+        { "text": "我醒啦！刚才梦见在打木人桩…" },
+        { "text": "伸个懒腰——筋骨活动开，开练！" },
+        { "text": "早呀！一觉醒来精神百倍！" }
+      ]
+    },
+    {
+      "scene": "photo",
+      "priority": 19,
+      "cooldownSec": 30,
+      "durationSec": 2.8,
+      "lines": [
+        { "text": "咔嚓！把我最神气的姿势拍下来！" },
+        { "text": "拍照要站稳，看镜头——耶！" },
+        { "text": "这张留念好，回头拿给吉伊看！" }
+      ]
+    },
+    {
+      "scene": "outfitAction",
+      "priority": 15,
+      "cooldownSec": 90,
+      "durationSec": 3.2,
+      "lines": [
+        { "text": "看招！灵春拳影——正中木人桩！" },
+        { "text": "桩来！今日让你见识下我的真功夫！", "weight": 1 },
+        { "text": "看准了，这套连打很帅的！", "weight": 1 }
+      ]
+    },
+    {
+      "scene": "cross",
+      "priority": 18,
+      "cooldownSec": 60,
+      "durationSec": 2.8,
+      "lines": [
+        { "text": "喂喂！手速太快，木人桩都要跟不上了！" },
+        { "text": "莫急莫急！稳住节奏才好出拳！", "weight": 2 },
+        { "text": "键盘都要冒火啦！让我喘口气！", "weight": 1 }
+      ]
+    }
+  ]
+}

@@ -34,11 +34,13 @@ node scripts/render-feature-images.mjs
 
 ### 官方装扮专属台词包
 
-官方装扮的专属台词放在独立的 `public/outfits/speech/<id>-<台词版本>.json`（例如 `guangdong-1.json`），**不内嵌进 GLB，也不写进 `market.json` 或主目录 `outfits/index.json`**。文件名中的台词版本独立于模型版本：只改台词时递增台词版本即可，无需修改 GLB 或重传模型。
+官方装扮的专属台词放在独立的 `public/outfits/speech/<id>-<台词版本>.json`（例如 `guangdong-2.json`），**不内嵌进 GLB，也不写进 `market.json` 或主目录 `outfits/index.json`**。文件名中的台词版本独立于模型版本：只改台词时递增台词版本即可，无需修改 GLB 或重传模型。
 
 `node scripts/publish-market.mjs` 会校验台词包（大小上限 64 KiB、字段与权重合法性），按每个装扮最高的台词版本生成独立清单 `outfits/speech/index.json`（`schemaVersion: 1`，`packs` 记录各装扮的 `version`、`sha256`、`bytes`）并把台词包写到 `outfits/speech/<id>-<台词版本>.json`。支持该功能的桌宠会在下载/更新装扮时一并下载并校验台词包，也会为此前已安装、缺少本地台词缓存的装扮补下载缓存；主目录 schema 保持不变，旧版客户端不受影响。
 
-台词包顶层为 `{ "schemaVersion": 1, "scenes": [...] }`，场景字段复用桌宠 `SpeechSceneDef`：`scene`、`priority`（0～1000 整数）、`cooldownSec`、`lines`（`{ "text": "...", "weight"?: 1 }`，文本 ≤120 字符并支持 `{fish}`、`{holiday}` 等请求变量占位符）、可选 `durationSec`（0.5～30 秒）和可选 `condition`。JSON 里的 `condition` 用键值对象表示变量相等判断，例如 `{ "rarity": "稀有" }` 对应 `vars.rarity === '稀有'`（最多 8 个键，值为字符串、有限数值或布尔值）。示例见 `public/outfits/speech/guangdong-1.json`。
+台词包顶层为 `{ "schemaVersion": 1, "scenes": [...] }`，场景字段复用桌宠 `SpeechSceneDef`：`scene`、`priority`（0～1000 整数）、`cooldownSec`、`lines`（`{ "text": "...", "weight"?: 1 }`，文本 ≤120 字符并支持 `{fish}`、`{holiday}` 等请求变量占位符）、可选 `durationSec`（0.5～30 秒）和可选 `condition`。JSON 里的 `condition` 用键值对象表示变量相等判断，例如 `{ "rarity": "稀有" }` 对应 `vars.rarity === '稀有'`（最多 8 个键，值为字符串、有限数值或布尔值）。示例见 `public/outfits/speech/guangdong-2.json`。
+
+除内置场景（`fishCatch` / `fishCatchRare` 在钓鱼窗口触发，`holiday`、`sleep`、`idle` 在主窗口触发）外，客户端还会发出扩展互动场景：`pat`（摸头开始）、`wake`（睡着后被输入叫醒）、`photo`（截图保存成功）、`outfitAction`（支持动作的装扮进入自动动作段或手动重播动作段）、`cross`（高速输入把猫惹急眼）。这些扩展场景不放进内置默认台词库，只有当前装扮的台词包提供对应场景时才会显示；其他场景 id 注册后也可由 `triggerSpeechScene` 调用。
 
 台词包只覆盖其中列出的场景，未列出的场景继续使用内置文案；切换装扮或切到原版会卸载覆盖并恢复内置台词。仍受「小八台词气泡」总开关与仅小八外观生效的规则约束。若台词文件下载失败、SHA-256 不符、JSON 损坏或 `schemaVersion` 不受当前客户端支持，客户端会安全回退到内置台词，不影响模型穿戴。
 

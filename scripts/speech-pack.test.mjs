@@ -24,9 +24,11 @@ function validPack() {
 }
 
 test('guangdong official speech pack is valid and overrides several scenes', async () => {
-  const bytes = await readFile('public/outfits/speech/guangdong-1.json');
+  const bytes = await readFile('public/outfits/speech/guangdong-2.json');
   const pack = parseSpeechPackBytes(bytes);
-  assert.deepEqual(pack.scenes.map(({ scene }) => scene), ['fishCatch', 'fishCatchRare', 'idle', 'sleep']);
+  assert.deepEqual(pack.scenes.map(({ scene }) => scene), [
+    'fishCatch', 'fishCatchRare', 'holiday', 'sleep', 'idle', 'pat', 'wake', 'photo', 'outfitAction', 'cross',
+  ]);
   assert.equal(pack.scenes[1].condition.rarity, '稀有');
 });
 
@@ -67,11 +69,11 @@ test('publish-market emits separate speech manifest and files without changing o
     assert.equal(speechIndex.schemaVersion, 1);
     assert.deepEqual(Object.keys(speechIndex.packs), ['guangdong']);
     const spec = speechIndex.packs.guangdong;
-    assert.equal(spec.version, 1);
+    assert.equal(spec.version, 2);
     const published = await readFile(join(dist, 'speech', `guangdong-${spec.version}.json`));
     assert.equal(spec.bytes, published.length);
     assert.equal(spec.sha256, digest(published));
-    assert.equal(published.toString('utf8'), await readFile('public/outfits/speech/guangdong-1.json', 'utf8'));
+    assert.equal(published.toString('utf8'), await readFile('public/outfits/speech/guangdong-2.json', 'utf8'));
   } finally {
     await rm(out, { recursive: true, force: true });
   }
