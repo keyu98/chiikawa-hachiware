@@ -167,6 +167,24 @@
         "道奇队"
       ],
       "publishedAt": "2026-12-22"
+    },
+    {
+      "id": "guangdong",
+      "name": "广东限定·灵春拳影",
+      "version": 1,
+      "rigVersion": 1,
+      "thumbnail": true,
+      "sha256": "a2f23a6afb334b4070e02f8d21458425186340b5134cc08d91e1cabbc5c42159",
+      "bytes": 3758732,
+      "author": "桌宠原作者",
+      "tags": [
+        "广东限定",
+        "灵春拳影",
+        "咏春",
+        "功夫",
+        "木人桩"
+      ],
+      "publishedAt": "2026-12-23"
     }
   ],
   "withdrawn": []

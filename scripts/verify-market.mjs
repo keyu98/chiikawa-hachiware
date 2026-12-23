@@ -125,7 +125,11 @@ try {
   await page.locator('#local-outfit-file').setInputFiles(localModel);
   await page.locator('[data-loaded-outfit="local-preview"]').waitFor();
   assert.equal(await page.locator('#current-outfit-name').textContent(), basename(localModel));
+  const action = page.getByRole('button', { name: '演示动作' });
+  const training = await action.isVisible();
+  if (training) await action.click();
   await page.getByRole('button', { name: '坐姿打字' }).click();
+  if (training) assert.ok(await action.isDisabled());
   assert.equal(await page.getByRole('button', { name: '坐姿打字' }).getAttribute('aria-pressed'), 'true');
   await page.locator('#outfit-stage').focus();
   await page.keyboard.press('ArrowLeft');
@@ -142,6 +146,7 @@ try {
     await page.getByRole('button', { name, exact: true }).click();
     assert.equal(await peekStage.getAttribute('data-peek-edge'), edge);
     assert.equal(new URL(page.url()).searchParams.get('peek'), edge);
+    if (capture) await peekStage.screenshot({ path: join(dirname(capture), 'peek-' + edge + '.png') });
     const drawn = await page.locator('#outfit-peek-canvas').evaluate((canvas) => {
       const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
       let opaque = 0;
@@ -160,9 +165,9 @@ try {
   await page.locator('#outfit-stage').dispatchEvent('drop', {
     dataTransfer: await page.evaluateHandle(async (model) => {
       const data = new DataTransfer();
-      data.items.add(new File([new Uint8Array(model)], 'renamed-local.glb', { type: 'model/gltf-binary' }));
+      data.items.add(new File([Uint8Array.from(atob(model), (c) => c.charCodeAt(0))], 'renamed-local.glb', { type: 'model/gltf-binary' }));
       return data;
-    }, Array.from(await readFile(localModel))),
+    }, (await readFile(localModel)).toString('base64')),
   });
   await page.locator('[data-loaded-outfit="local-preview"]').waitFor();
   assert.equal(await page.locator('#current-outfit-name').textContent(), 'renamed-local.glb');
@@ -182,13 +187,13 @@ try {
   await deepLink.locator('#outfit-peek-canvas').waitFor();
   await deepLink.close();
 
-  // Use the actual catalog to exercise the new prop and both previously published wands.
+  // Use the actual catalog to exercise all handheld props.
   await page.unroute('**/outfits/index.json');
   await page.evaluate(() => localStorage.removeItem('hachiware-market'));
   await page.goto(new URL('outfits.html?outfit=halloween-maid', base).href);
   const held = page.getByRole('button', { name: '隐藏手持物' });
   const stage = page.locator('#outfit-stage');
-  for (const id of ['halloween-maid', 'magical-charge', 'magical-power-up']) {
+  for (const id of ['halloween-maid', 'magical-charge', 'magical-power-up', 'guangdong']) {
     if (id !== 'halloween-maid') {
       await page.getByRole('searchbox').fill(market.outfits.find((item) => item.id === id).name);
       await page.locator(`[data-outfit="${id}"]`).click();
@@ -197,9 +202,12 @@ try {
     await held.waitFor();
     assert.equal(await held.getAttribute('aria-pressed'), String(id !== 'halloween-maid'));
     if (id !== 'halloween-maid') await held.click();
+    assert.equal(await action.isVisible(), id === 'guangdong');
+    if (id === 'guangdong') await action.click();
     const requestsBefore = modelRequests().length;
     if (capture) await stage.screenshot({ path: join(dirname(capture), id + '-shown.png') });
     await held.click();
+    if (id === 'guangdong') assert.ok(await action.isDisabled());
     assert.equal(await held.getAttribute('aria-pressed'), 'true');
     if (capture) await stage.screenshot({ path: join(dirname(capture), id + '-hidden.png') });
     assert.equal(modelRequests().length, requestsBefore, 'Toggling does not fetch the GLB again');
@@ -207,8 +215,9 @@ try {
   await page.getByRole('button', { name: '原版', exact: true }).click();
   await page.locator('[data-loaded-outfit="classic"]').waitFor();
   assert.equal(await held.count(), 0);
+  assert.equal(await action.count(), 0);
   assert.deepEqual(errors, []);
-  console.log('300 条网页目录、分页、筛选、焦点、按需 GLB、快速切换、剪贴板、本地试穿/拖放、四边缘探头预览、目录缓存与三款手持物切换通过');
+  console.log('300 条网页目录、分页、筛选、焦点、按需 GLB、快速切换、剪贴板、本地试穿/拖放、四边缘探头预览、目录缓存与四款手持物切换通过');
 } finally {
   await browser?.close();
   await new Promise((resolve) => server.httpServer.close(resolve));

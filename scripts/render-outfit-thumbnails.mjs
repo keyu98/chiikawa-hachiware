@@ -140,6 +140,14 @@ try {
       const model = engine.hachiware;
       model.setSeatedPose(0);
       model.poseHead({ x: 0, z: 0, squash: 0 }, { pitch: 0, yaw: 0, roll: 0 }, 0);
+      // Sample the first custom expression during an action for the catalog.
+      if (model.outfitPerformance?.hasAction) {
+        model.outfitPerformance.replay();
+        for (let i = 0; i < 180; i++) {
+          model.advanceOutfit(1 / 60, true);
+          if (model.outfitPerformance.face === 'custom') break;
+        }
+      }
       model.poseFace('neutral', 1, 0, 0, 0, 0);
       model.poseFeet(0, 0);
       model.wagTail(0, 0, 0);

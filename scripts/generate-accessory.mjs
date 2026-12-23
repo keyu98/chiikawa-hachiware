@@ -1,5 +1,6 @@
 import { validateModel } from './outfit-submission.mjs';
-import { writeFile } from 'node:fs/promises';
+import { attachFace } from './outfit-face.mjs';
+import { readFile, writeFile } from 'node:fs/promises';
 import * as THREE from '../vendor/kurocat/node_modules/three/build/three.module.js';
 import { GLTFExporter } from '../vendor/kurocat/node_modules/three/examples/jsm/exporters/GLTFExporter.js';
 
@@ -21,6 +22,7 @@ function mesh(geometry, tone) {
   return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: tone }));
 }
 
+const exporter = new GLTFExporter();
 const scene = new THREE.Scene();
 const anchor = new THREE.Group();
 const accessory = new THREE.Group();
@@ -30,7 +32,8 @@ accessory.scale.setScalar(size);
 
 if (style === 'star-pin') {
   anchor.name = 'head';
-  if (expression !== undefined) anchor.userData.hachiwareExpression = expression;
+  if (expression?.endsWith('.png')) attachFace(anchor, exporter, await readFile(expression));
+  else if (expression !== undefined) anchor.userData.hachiwareExpression = expression;
   // Head origin is the head bone. +Z faces forward and +Y points up.
   accessory.position.set(.62, .67, .52);
   accessory.rotation.y = .24;
@@ -62,7 +65,7 @@ if (style === 'star-pin') {
   accessory.add(mesh(new THREE.SphereGeometry(.12, 24, 16).scale(1, .85, .61).translate(0, 0, .061), trim));
 }
 
-const buffer = Buffer.from(await new GLTFExporter().parseAsync(scene, { binary: true }));
+const buffer = Buffer.from(await exporter.parseAsync(scene, { binary: true }));
 await validateModel(buffer);
 await writeFile(output, buffer);
 console.log(`${output} · ${anchor.name} · ${buffer.length} bytes`);

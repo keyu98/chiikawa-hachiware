@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { PNG } from 'pngjs';
 import { digest, validateModel } from './outfit-submission.mjs';
 
 const market = JSON.parse(await readFile(new URL('../market.json', import.meta.url)));
@@ -86,7 +87,7 @@ test('both syringe paws share a cuff seam with the black sleeves', () => {
 });
 
 test('each dress provides separate held and empty standing poses under the sleeve swatch', async () => {
-  for (const id of ['magical-charge', 'magical-power-up', 'halloween-maid']) {
+  for (const id of ['magical-charge', 'magical-power-up', 'halloween-maid', 'guangdong']) {
     const entry = market.official.find((item) => item.id === id);
     const data = await readFile(new URL(`../public/outfits/${id}-${entry.version}.glb`, import.meta.url));
     assert.equal(data.length, entry.bytes);
@@ -101,7 +102,7 @@ test('each dress provides separate held and empty standing poses under the sleev
     for (const pose of poses) {
       assert.ok(!pose.children?.length);
       const model = gltf.meshes[pose.mesh];
-      assert.deepEqual(model.extras.targetNames, ['seated']);
+      assert.ok(model.extras.targetNames.includes('seated'));
       assert.ok(gltf.accessors[model.primitives[0].attributes.POSITION].count > 0);
     }
   }
@@ -200,4 +201,66 @@ test('reject unsupported presets and misplaced face extras at submission time', 
   swapped.write('"body"', bytes.indexOf('"head"'));
   swapped.write('"head"', bytes.indexOf('"body"'));
   await assert.rejects(validateModel(swapped), /head 根节点/);
+});
+
+test('Guangdong packs independent face layers and a full-height two-paw dummy', async () => {
+  const data = await readFile(new URL('../public/outfits/guangdong-1.glb', import.meta.url));
+  assert.equal((await validateModel(data)).expression, 'custom');
+  const length = data.readUInt32LE(12);
+  const gltf = JSON.parse(data.toString('utf8', 20, 20 + length));
+  const atlas = gltf.nodes.find((node) => node.name === 'faceAtlas');
+  const { material } = gltf.meshes[atlas.mesh].primitives[0];
+  const texture = gltf.materials[material].pbrMetallicRoughness.baseColorTexture.index;
+  const view = gltf.bufferViews[gltf.images[gltf.textures[texture].source].bufferView];
+  const start = 28 + length + (view.byteOffset ?? 0);
+  // GLTFExporter zero-pads buffer views to a four-byte boundary.
+  const image = data.subarray(start, start + view.byteLength);
+  const png = PNG.sync.read(image.subarray(0, image.lastIndexOf('IEND') + 8));
+  assert.equal(png.width, 1024);
+  assert.equal(png.height, 1024);
+  const alpha = (x, y) => png.data[(y * 2 * png.width + x * 2) * 4 + 3];
+  for (const x of [164, 348]) {
+    assert.equal(alpha(x, 96), 0);
+    assert.equal(alpha(x, 352), 255);
+  }
+  assert.equal(alpha(256, 158), 255);
+  assert.equal(alpha(256, 411), 0);
+  const prop = gltf.nodes.find((node) => node.name === 'heldProp');
+  const model = gltf.meshes[prop.mesh];
+  assert.deepEqual(model.extras.targetNames, ['impactLeft', 'impactRight', 'seated']);
+  const head = gltf.nodes.find((node) => node.name === 'head');
+  const { offset, eyeOffset, cycle } = head.extras.hachiwarePerformance;
+  assert.deepEqual(offset, [0, 13]);
+  assert.deepEqual(eyeOffset, [0, 10]);
+  assert.equal(cycle[0].face, 'auto');
+  assert.deepEqual(cycle.filter((step) => step.face === 'custom').map((step) => step.pose),
+    ['impactLeft', undefined, 'impactRight', undefined]);
+  const paws = gltf.nodes.find((node) => node.name === 'standingPaws');
+  assert.deepEqual(gltf.meshes[paws.mesh].extras.targetNames,
+    ['drawLeft', 'impactLeft', 'drawRight', 'impactRight', 'seated']);
+  const bounds = gltf.accessors[model.primitives[0].attributes.POSITION];
+  assert.ok(bounds.min[1] < .2 && bounds.max[1] > .95 && bounds.max[1] < 1.01);
+  const [left, right] = prop.extras.grips;
+  assert.ok(left[0] < -.4 && right[0] > .25 && right[1] > left[1]);
+  const invalid = Buffer.from(data);
+  invalid.write('lostAtlas', invalid.indexOf('faceAtlas'));
+  await assert.rejects(validateModel(invalid), /faceAtlas/);
+  const rectangular = Buffer.from(data);
+  rectangular.writeUInt32BE(512, start + 16);
+  await assert.rejects(validateModel(rectangular), /faceAtlas/);
+});
+
+test('reject invalid placement, expression timing and unknown outfit morphs', async () => {
+  const data = await readFile(new URL('../public/outfits/guangdong-1.glb', import.meta.url));
+  for (const [from, to, error] of [
+    ['"eyeOffset":[0,10]', '"eyeOffset":[0,99]', /偏移/],
+    ['"seconds":4.5', '"seconds":0.0', /轮换/],
+    ['"pose":"drawLeft"', '"pose":"lostLeft"', /专属动作/],
+  ]) {
+    const invalid = Buffer.from(data);
+    const i = invalid.indexOf(from);
+    assert.ok(i > 0);
+    invalid.write(to, i);
+    await assert.rejects(validateModel(invalid), error);
+  }
 });

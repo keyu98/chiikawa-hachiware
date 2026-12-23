@@ -109,6 +109,22 @@ node scripts/render-outfit-thumbnails.mjs public/outfits .outfit-preview/mlb.jso
 node scripts/verify-outfit-motion.mjs public/outfits/mlb-dodgers-1.glb .outfit-preview/dodgers-motion
 ```
 
+### 广东限定·灵春拳影
+
+在装扮页搜索「广东限定」。按[灵春拳影毛绒挂件正面图](https://www.ggb.com.tw/news/21295580)制作浅蓝立领、三排盘扣、深蓝腰带和偏左的木人桩。站立持桩 4.5 秒后会左右交替击桩，收拳时使用自然表情，碰到木桩时短暂切换高低眉圆眼。试穿页可点「演示动作」立即查看。隐藏手持物可查看完整衣襟，打字时收桩，站起后恢复。背部按正面剪裁延伸，省略挂链与布标。
+
+高低眉、脸颊、嘴形及圆眼高光来自 GLB 内嵌的双层透明贴图。支持 `custom` 的引擎会随视线移动眼睛并保留眨眼。旧版桌宠沿用动作表情，转头时桩底可能弯折。新装扮可自行配置五官偏移、轮换时长和持物动作，详见[制作指南](skills/hachiware-outfit/SKILL.md)。
+
+安装根目录、子模块依赖和 Playwright Chromium 后运行以下命令。
+
+```sh
+node scripts/generate-guangdong.mjs
+mkdir -p .outfit-preview
+node -e "console.log(JSON.stringify(require('./market.json').official.filter(o => o.id === 'guangdong')))" > .outfit-preview/guangdong.json
+node scripts/render-outfit-thumbnails.mjs public/outfits .outfit-preview/guangdong.json
+node scripts/verify-outfit-motion.mjs public/outfits/guangdong-1.glb .outfit-preview/motion
+```
+
 ## 装扮展示页
 
 `outfits.html`（`https://kyle-z.com/chiikawa-hachiware/outfits.html`）读取发布后的 `outfits/index.json`，用 `KuroCatEngine3D` 实时渲染装扮，支持按名称或作者搜索、按来源或主题筛选，与桌面端装扮市场一样每页显示 8 套。试穿区支持切换装扮、站立/坐姿打字、拖动 360° 旋转视角，以及「边缘偷看」预览（左、右、上、下四个屏幕边缘，与桌面端共用 `vendor/kurocat/src/edgePeekView.ts` 的画面合成与爪子样式）。支持 `?outfit=<id>` 参数直达指定装扮（如 `outfits.html?outfit=official-snail-raincoat`），可加 `&peek=left|right|top|bottom` 直达边缘探头预览；桌宠客户端的「实机演示」入口会跳转到该页面。
