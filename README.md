@@ -111,7 +111,7 @@ node scripts/verify-outfit-motion.mjs public/outfits/mlb-dodgers-1.glb .outfit-p
 
 ### 广东限定·灵春拳影
 
-在装扮页搜索「广东限定」。按[灵春拳影毛绒挂件正面图](https://www.ggb.com.tw/news/21295580)制作浅蓝立领、三排盘扣、深蓝腰带和偏左的木人桩。站立持桩 4.5 秒后会左右交替击桩，收拳时使用自然表情，碰到木桩时短暂切换高低眉圆眼。试穿页可点「演示动作」立即查看。隐藏手持物可查看完整衣襟，打字时收桩，站起后恢复。背部按正面剪裁延伸，省略挂链与布标。
+在装扮页搜索「广东限定」。按[灵春拳影毛绒挂件正面图](https://www.ggb.com.tw/news/21295580)制作浅蓝立领、三排盘扣、深蓝腰带和偏左的木人桩。第 2 版站立持桩 4.5 秒后先换上高低眉圆眼，停顿 0.3 秒，接下来 6 秒内双爪交替击桩 6 次。整组动作结束后才恢复自然表情。试穿页可点「演示动作」立即查看。隐藏手持物可查看完整衣襟，打字时收桩，站起后恢复。背部按正面剪裁延伸，省略挂链与布标。
 
 高低眉、脸颊、嘴形及圆眼高光来自 GLB 内嵌的双层透明贴图。支持 `custom` 的引擎会随视线移动眼睛并保留眨眼。旧版桌宠沿用动作表情，转头时桩底可能弯折。新装扮可自行配置五官偏移、轮换时长和持物动作，详见[制作指南](skills/hachiware-outfit/SKILL.md)。
 
@@ -122,7 +122,7 @@ node scripts/generate-guangdong.mjs
 mkdir -p .outfit-preview
 node -e "console.log(JSON.stringify(require('./market.json').official.filter(o => o.id === 'guangdong')))" > .outfit-preview/guangdong.json
 node scripts/render-outfit-thumbnails.mjs public/outfits .outfit-preview/guangdong.json
-node scripts/verify-outfit-motion.mjs public/outfits/guangdong-1.glb .outfit-preview/motion
+node scripts/verify-outfit-motion.mjs public/outfits/guangdong-2.glb .outfit-preview/motion
 ```
 
 ## 装扮展示页

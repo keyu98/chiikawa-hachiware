@@ -63,10 +63,10 @@ try {
       engine.renderer.render(engine.scene, engine.camera);
       await window.capture(name, engine.renderer.domElement.toDataURL().split(',')[1]);
     }
-    function checkStrike(impact) {
+    function checkTrainingFace(active) {
       const posed = model.palette.uExpression.value === HACHIWARE_EXPRESSIONS.custom;
-      if (posed !== impact) throw Error('击桩与表情不同步');
-      if (model.palette.uOutfitOffset.value.toArray().join() !== (impact ? '0,13,0,10' : '0,0,0,0'))
+      if (posed !== active) throw Error('击桩与表情不同步');
+      if (model.palette.uOutfitOffset.value.toArray().join() !== (active ? '0,13,0,10' : '0,0,0,0'))
         throw Error('五官偏移未随表情切换');
     }
     if (training) {
@@ -74,31 +74,43 @@ try {
       const weight = (mesh, pose) => mesh.morphTargetInfluences[mesh.morphTargetDictionary[pose]];
       engine.setKeyboardHidden(true);
       advance(60);
-      checkStrike(false);
+      checkTrainingFace(false);
       await capture('rest');
-      advance(229);
-      if (weight(outfit.standingPaws, 'drawLeft') < .95) throw Error('未自动收拳');
-      checkStrike(false);
-      await capture('draw-left');
-      advance(13);
-      checkStrike(true);
-      if (weight(outfit.heldProp, 'impactLeft') < .9) throw Error('左击未带动木桩');
-      await capture('impact-left');
-      advance(28);
-      checkStrike(false);
-      await capture('draw-right');
-      advance(12);
-      checkStrike(true);
-      if (weight(outfit.heldProp, 'impactRight') < .9) throw Error('右击未带动木桩');
-      await capture('impact-right');
-      advance(20);
-      checkStrike(false);
+      // Start on the first frame after 4.5 s. Check every frame, including
+      // the transitions where the old sequence briefly restored the idle face.
+      advance(209);
+      checkTrainingFace(false);
+      advance(2);
+      checkTrainingFace(true);
+      if (weight(outfit.standingPaws, 'drawLeft') !== 0) throw Error('换表情前已开始收拳');
+      await capture('ready');
+      const advanceRound = (frames) => {
+        for (let i = 0; i < frames; i++) {
+          advance(1);
+          checkTrainingFace(true);
+        }
+      };
+      advanceRound(17);
+      for (let i = 0; i < 6; i++) {
+        const hand = i % 2 === 0 ? 'Left' : 'Right';
+        advanceRound(24);
+        if (weight(outfit.standingPaws, 'draw' + hand) < .95) throw Error('未交替收拳');
+        if (i < 2) await capture('draw-' + hand.toLowerCase());
+        advanceRound(12);
+        if (weight(outfit.heldProp, 'impact' + hand) < .95) throw Error('击打未带动木桩');
+        if (i < 2) await capture('impact-' + hand.toLowerCase());
+        advanceRound(23);
+        if (i < 5) advanceRound(1);
+      }
+      advance(2);
+      checkTrainingFace(false);
+      await capture('recovered');
       engine.playHachiwareOutfitAction();
-      advance(32);
-      checkStrike(true);
+      advanceRound(54);
+      if (weight(outfit.heldProp, 'impactLeft') < .95) throw Error('演示动作未击中木桩');
       engine.setHachiwareHeldPropsHidden(true);
       advance(1);
-      checkStrike(false);
+      checkTrainingFace(false);
       if (weight(outfit.heldProp, 'impactLeft') !== 0) throw Error('中断未复位');
       engine.setHachiwareHeldPropsHidden(false);
       advance(2);
@@ -160,7 +172,7 @@ try {
     advance(65);
     engine.onKeyDown(71);
     advance(10);
-    if (training) checkStrike(false);
+    if (training) checkTrainingFace(false);
     if (outfit.heldProp?.visible) throw Error('打字时手持物仍可见');
     await capture('typing');
     engine.onKeyUp(71);
@@ -180,7 +192,7 @@ try {
     if (custom) {
       engine.petHead(0, .36);
       advance(9);
-      if (training) checkStrike(false);
+      if (training) checkTrainingFace(false);
       await capture('pat');
       model.poseFace('privacy', 1, 0, 0, 0, 0);
       if (model.palette.uFace.value.x !== 0) throw Error('隐私模式应闭眼');

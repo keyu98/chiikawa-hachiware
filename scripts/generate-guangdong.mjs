@@ -243,14 +243,16 @@ head.userData.hachiwarePerformance = {
   offset: [0, 13], eyeOffset: [0, 10],
   cycle: [
     { seconds: 4.5, face: 'auto' },
-    { seconds: .32, face: 'auto', pose: 'drawLeft' },
-    { seconds: .12, face: 'auto' },
-    { seconds: .09, face: 'custom', pose: 'impactLeft' },
-    { seconds: .23, face: 'custom' },
-    { seconds: .24, face: 'auto', pose: 'drawRight' },
-    { seconds: .11, face: 'auto' },
-    { seconds: .09, face: 'custom', pose: 'impactRight' },
-    { seconds: .25, face: 'custom' },
+    // Set the face before winding up and keep it through every recovery.
+    { seconds: .3, face: 'custom' },
+    ...Array.from({ length: 6 }, (_, i) => {
+      const hand = i % 2 === 0 ? 'Left' : 'Right';
+      return [
+        { seconds: .4, face: 'custom', pose: 'draw' + hand },
+        { seconds: .2, face: 'custom', pose: 'impact' + hand },
+        { seconds: .4, face: 'custom' },
+      ];
+    }).flat(),
   ],
 };
 const boots = mesh(new THREE.BoxGeometry(.01, .01, .01), pants);
