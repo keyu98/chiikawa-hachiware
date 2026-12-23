@@ -5,6 +5,8 @@ import { PNG } from 'pngjs';
 import { digest, validateModel } from './outfit-submission.mjs';
 
 const market = JSON.parse(await readFile(new URL('../market.json', import.meta.url)));
+const guangdong = market.official.find((entry) => entry.id === 'guangdong');
+const trainingModel = new URL(`../public/outfits/guangdong-${guangdong.version}.glb`, import.meta.url);
 const maid = market.official.find((entry) => entry.id === 'halloween-maid');
 const bytes = await readFile(new URL(`../public/outfits/${maid.id}-${maid.version}.glb`, import.meta.url));
 
@@ -204,7 +206,7 @@ test('reject unsupported presets and misplaced face extras at submission time', 
 });
 
 test('Guangdong packs independent face layers and a full-height two-paw dummy', async () => {
-  const data = await readFile(new URL('../public/outfits/guangdong-1.glb', import.meta.url));
+  const data = await readFile(trainingModel);
   assert.equal((await validateModel(data)).expression, 'custom');
   const length = data.readUInt32LE(12);
   const gltf = JSON.parse(data.toString('utf8', 20, 20 + length));
@@ -233,8 +235,13 @@ test('Guangdong packs independent face layers and a full-height two-paw dummy', 
   assert.deepEqual(offset, [0, 13]);
   assert.deepEqual(eyeOffset, [0, 10]);
   assert.equal(cycle[0].face, 'auto');
-  assert.deepEqual(cycle.filter((step) => step.face === 'custom').map((step) => step.pose),
-    ['impactLeft', undefined, 'impactRight', undefined]);
+  const round = cycle.slice(1);
+  assert.ok(round.every((step) => step.face === 'custom'));
+  assert.ok(!round[0].pose && round[0].seconds > 0, 'switch expressions before drawing the first paw');
+  const strikes = round.slice(1);
+  assert.ok(strikes.reduce((seconds, step) => seconds + step.seconds, 0) >= 5);
+  assert.deepEqual(strikes.filter((step) => step.pose?.startsWith('impact')).map((step) => step.pose),
+    ['impactLeft', 'impactRight', 'impactLeft', 'impactRight', 'impactLeft', 'impactRight']);
   const paws = gltf.nodes.find((node) => node.name === 'standingPaws');
   assert.deepEqual(gltf.meshes[paws.mesh].extras.targetNames,
     ['drawLeft', 'impactLeft', 'drawRight', 'impactRight', 'seated']);
@@ -251,7 +258,7 @@ test('Guangdong packs independent face layers and a full-height two-paw dummy', 
 });
 
 test('reject invalid placement, expression timing and unknown outfit morphs', async () => {
-  const data = await readFile(new URL('../public/outfits/guangdong-1.glb', import.meta.url));
+  const data = await readFile(trainingModel);
   for (const [from, to, error] of [
     ['"eyeOffset":[0,10]', '"eyeOffset":[0,99]', /偏移/],
     ['"seconds":4.5', '"seconds":0.0', /轮换/],
