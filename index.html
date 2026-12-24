@@ -361,14 +361,15 @@
   <div class="wrap">
     <div class="latest" id="latest">
       <h2>
-        最新版本 <span id="latest-version">v5.4.4</span>
-        <span class="tag ghost" id="latest-date">2026-12-18</span>
+        最新版本 <span id="latest-version">v5.5.0</span>
+        <span class="tag ghost" id="latest-date">2026-12-24</span>
       </h2>
       <div class="meta notes" id="latest-notes">
         <ul>
-          <li>在装扮市场更新万圣节女仆小八，短短的爪子就能稳稳抱住针筒。右键打开「装扮」，勾选「隐藏手持物」就能收起针筒或法杖。</li>
-          <li>换上带表情的装扮，打字、移动鼠标和互动时也会保留这张脸。</li>
-          <li>把小八拖到屏幕边缘，探头时会自动收起手里的道具，离开边缘后恢复原来的设置。</li>
+          <li>广东限定「灵春拳影」上架：浅蓝立领配三排盘扣，自带专属表情和木人桩，开练时先换表情再双爪交替击桩。</li>
+          <li>小八新增中文台词气泡：入睡、钓鱼、闲聊会自动搭话；右键菜单或装扮面板都能开关，气泡贴边也不会被裁切。</li>
+          <li>市场卡片支持单独补领专属台词（几 KB 大小，不用重新下载模型），广东小八摸头、睡醒、拍照、练拳都有专属台词。</li>
+          <li>新装扮「睡衣小八」和「MLB 道奇队棒球衣」上架，可直接在装扮市场下载或在线试穿。</li>
         </ul>
       </div>
       <div class="dl-row" id="latest-downloads"></div>
@@ -545,10 +546,22 @@
 const MAX_RELEASES = 4;
 const RELEASES = [
   {
+    version: "v5.5.0",
+    tag: "v5.5.0-hachiware",
+    date: "2026-12-24",
+    latest: true,
+    notes: ["广东限定「灵春拳影」上架：浅蓝立领配三排盘扣，自带专属表情和木人桩，开练时先换表情再双爪交替击桩。", "小八新增中文台词气泡：入睡、钓鱼、闲聊会自动搭话；右键菜单或装扮面板都能开关，气泡贴边也不会被裁切。", "市场卡片支持单独补领专属台词（几 KB 大小，不用重新下载模型），广东小八摸头、睡醒、拍照、练拳都有专属台词。", "新装扮「睡衣小八」和「MLB 道奇队棒球衣」上架，可直接在装扮市场下载或在线试穿。"],
+    assets: [
+      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.5.0.exe", size: "5.2 MB" },
+      { name: "macOS 安装包", file: "KuroCatHachiware-macOS-universal-v5.5.0.dmg", size: "6.7 MB" },
+      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.5.0.app.tar.gz", size: "6.1 MB" }
+    ]
+  },
+  {
     version: "v5.4.4",
     tag: "v5.4.4-hachiware",
     date: "2026-12-18",
-    latest: true,
+    latest: false,
     notes: [
       "在装扮市场更新万圣节女仆小八，短短的爪子就能稳稳抱住针筒。右键打开「装扮」，勾选「隐藏手持物」就能收起针筒或法杖。",
       "换上带表情的装扮，打字、移动鼠标和互动时也会保留这张脸。",
@@ -590,21 +603,6 @@ const RELEASES = [
       { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.4.2.exe", size: "5.2 MB" },
       { name: "macOS 安装包", file: "KuroCatHachiware-macOS-universal-v5.4.2.dmg", size: "6.6 MB" },
       { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.4.2.app.tar.gz", size: "6.1 MB" }
-    ]
-  },
-  {
-    version: "v5.4.1",
-    tag: "v5.4.1-hachiware",
-    date: "2026-12-14",
-    latest: false,
-    notes: [
-      "小八跟着鼠标转头时，围巾会贴着身体一起动，蝴蝶结、爱心和条纹都能保持原来的形状。",
-      "更新桌宠后，已下载的装扮直接生效，无需重新下载。"
-    ],
-    assets: [
-      { name: "Windows x64 便携版", file: "KuroCatHachiware-Windows-x64-v5.4.1.exe", size: "5.2 MB" },
-      { name: "macOS 安装包", file: "KuroCatHachiware-macOS-universal-v5.4.1.dmg", size: "6.6 MB" },
-      { name: "macOS 应用内更新包", file: "KuroCatHachiware-macOS-universal-v5.4.1.app.tar.gz", size: "6.1 MB" }
     ]
   },
 ];
